@@ -1,0 +1,1017 @@
+{
+  "schemaVersion": "1.1.0",
+  "datasetVersion": "0.2.0-data",
+  "lastDataUpdatedDate": "2026-12-26",
+  "lastDatasetReviewDate": "2026-12-26",
+  "dataDelivery": {
+    "mode": "bundled-release",
+    "isLive": false,
+    "noticeBn": "বান্ডেল্ড অফলাইন ডেটা (লাইভ নয়): এই অ্যাপের তথ্যগুলো অ্যাপের রিলিজের সাথে স্থানীয়ভাবে যুক্ত করা হয়েছে। কোনো লাইভ সার্ভার বা রিয়েল-টাইম ফিড নেই—নতুন সরকারি প্রজ্ঞাপন বা যাচাইকৃত তথ্য পরবর্তী রিলিজের মাধ্যমে হালনাগাদ হয়।",
+    "noticeEn": "Bundled offline data (not live): Data in this PWA is bundled locally with each release. There is no backend or live feed; updates ship through verified releases."
+  },
+  "policy": {
+    "noFabrication": true,
+    "reuseCheckRequired": true,
+    "summaryBn": "জনযাত্রায় কোনো কাল্পনিক ভাড়া, রুট, উৎস বা তারিখ তৈরি করা হয় না। প্রতিটি ভাড়া, রুট ও নির্দেশিকা আইটেমের সাথে উৎস সংস্থা, শিরোনাম, মূল লিংক, প্রকাশ/কার্যকর তারিখ, সর্বশেষ যাচাই তারিখ ও ডেটা হালনাগাদ তারিখ আলাদাভাবে দেখানো হয়। পুনর্ব্যবহারের শর্ত (reuse terms) যাচাই না হলে পিডিএফ বা সারণি অনুলিপি করা হয় না।",
+    "summaryEn": "JonoJatra never invents fares, routes, sources, or dates. Every fare, route, and guidance item displays its source organization, title, original link, publication/effective date, last verification date, and actual last data update date separately from the app version. Source PDFs/tables are not copied unless reuse terms are cleared."
+  },
+  "records": [
+    {
+      "id": "dhaka-metro-bus-brta",
+      "titleBn": "ঢাকা মেট্রো এলাকার বাস ও মিনিবাস ভাড়ার তালিকা",
+      "titleEn": "Dhaka Metro Area Bus & Minibus Fare Chart (BRTA)",
+      "scope": "district",
+      "divisionId": "dhaka",
+      "districtIds": ["dhaka"],
+      "cityOrAreaBn": "ঢাকা মহানগরী (মেট্রো এলাকা)",
+      "cityOrAreaEn": "Dhaka Metropolitan Area",
+      "modeId": "bus-city",
+      "verificationStatus": "source-linked",
+      "coverage": {
+        "level": "limited",
+        "labelBn": "সীমিত কভারেজ — কেবল অফিসিয়াল চার্ট পাতার লিংক",
+        "labelEn": "Limited coverage — official fare chart page link only",
+        "gapsBn": [
+          "রুটভিত্তিক ভাড়ার সংখ্যা স্থানীয়ভাবে আমদানি করা হয়নি।",
+          "বাসের রুট, স্টপেজ ও দিকনির্দেশনা এখনো যুক্ত হয়নি।"
+        ]
+      },
+      "lastVerifiedDate": null,
+      "lastVerificationNoteBn": "২৬ ডিসেম্বর ২০২৬-এ কঠোর HTTPS যাচাইয়ে BRTA সার্ভারের TLS সার্টিফিকেট চেইন অসম্পূর্ণ (UNABLE_TO_VERIFY_LEAF_SIGNATURE) হওয়ায় পাতার বর্তমান বিষয়বস্তু, কার্যকরের তারিখ ও পুনর্ব্যবহারের শর্ত সরাসরি যাচাই সম্পন্ন করা যায়নি।",
+      "lastDataUpdatedDate": "2026-12-26",
+      "source": {
+        "organizationBn": "বাংলাদেশ সড়ক পরিবহন কর্তৃপক্ষ (BRTA)",
+        "organizationEn": "Bangladesh Road Transport Authority (BRTA)",
+        "titleBn": "ঢাকা মেট্রো এলাকার বাস ভাড়ার তালিকা — BRTA স্ট্যাটিক পাতা",
+        "titleEn": "Dhaka Metro Area Bus Fare List — BRTA Static Page",
+        "originalUrl": "https://brta.gov.bd/pages/static-pages/6922de89933eb65569e1b600",
+        "additionalSources": [],
+        "publicationOrEffectiveDate": null,
+        "publicationDateNoteBn": "অজানা / অযাচাইকৃত — সরাসরি BRTA পাতায় সর্বশেষ সরকারি প্রজ্ঞাপনের তারিখ দেখুন।",
+        "reuseTermsStatus": "unverified",
+        "reuseTermsCheckedDate": "2026-12-26",
+        "reuseTermsNoteBn": "পুনর্ব্যবহারের উন্মুক্ত লাইসেন্স যাচাই করা যায়নি; তাই কোনো পিডিএফ বা ভাড়ার সংখ্যা অনুলিপি করা হয়নি।"
+      },
+      "fareInfo": {
+        "status": "not-imported",
+        "currency": "BDT",
+        "summaryBn": "কোনো স্থানীয় ভাড়ার সংখ্যা আমদানি করা হয়নি। পুনর্ব্যবহারের শর্ত ও সর্বশেষ প্রজ্ঞাপন যাচাই না হওয়া পর্যন্ত সরাসরি BRTA-এর মূল লিংক থেকে ভাড়া দেখুন।",
+        "summaryEn": "No local fare amounts imported. Check the original BRTA page directly until current gazette validity and reuse terms are verified.",
+        "entries": []
+      },
+      "routes": {
+        "status": "gap",
+        "summaryBn": "তথ্য অনুপস্থিত (ডেটা গ্যাপ): ঢাকা মেট্রো বাসের যাচাইকৃত রুট ও স্টপেজ তালিকা এখনো যুক্ত হয়নি।",
+        "summaryEn": "Data gap: Verified Dhaka metro bus routes and stops are not yet included.",
+        "entries": []
+      },
+      "guidanceItems": [
+        {
+          "id": "dhaka-metro-bus-g1",
+          "textBn": "যাত্রার আগে সরাসরি BRTA-এর অফিসিয়াল ঢাকা মেট্রো বাস ভাড়ার পাতা খুলে সংশ্লিষ্ট রুটের সর্বশেষ সরকারি তালিকা দেখুন।",
+          "textEn": "Open the official BRTA Dhaka metro bus fare chart page before travelling to check the current government list.",
+          "verificationStatus": "source-linked",
+          "sourceOrganizationBn": "বাংলাদেশ সড়ক পরিবহন কর্তৃপক্ষ (BRTA)",
+          "sourceOrganizationEn": "Bangladesh Road Transport Authority (BRTA)",
+          "sourceTitleBn": "ঢাকা মেট্রো এলাকার বাস ভাড়ার তালিকা — BRTA স্ট্যাটিক পাতা",
+          "sourceTitleEn": "Dhaka Metro Area Bus Fare List — BRTA Static Page",
+          "originalUrl": "https://brta.gov.bd/pages/static-pages/6922de89933eb65569e1b600",
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-26",
+          "sourceNoteBn": "অফিসিয়াল পাতার লিংক সংযুক্ত; পাতার বর্তমান বিষয়বস্তু ও কার্যকরের তারিখ কঠোর HTTPS যাচাইয়ে নিশ্চিত করা যায়নি।"
+        },
+        {
+          "id": "dhaka-metro-bus-g2",
+          "textBn": "বাসের ভেতরে প্রদর্শিত সরকারি ভাড়ার তালিকা মিলিয়ে দেখুন এবং অনানুষ্ঠানিক বা অযাচাইকৃত তৃতীয় পক্ষের চার্টের ওপর নির্ভর করবেন না।",
+          "textEn": "Cross-check with the posted fare chart inside the bus and avoid relying on unofficial third-party tables.",
+          "verificationStatus": "unverified",
+          "sourceOrganizationBn": "জনযাত্রা — সাধারণ যাত্রী নির্দেশিকা (সরকারি প্রজ্ঞাপন নয়)",
+          "sourceOrganizationEn": "JonoJatra — General Passenger Guidance (Not an official regulation)",
+          "sourceTitleBn": "জনযাত্রা সাধারণ গণপরিবহন যাচাইকরণ নির্দেশিকা",
+          "sourceTitleEn": "JonoJatra General Public-Transport Verification Guidance",
+          "originalUrl": null,
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-26",
+          "sourceNoteBn": "সাধারণ সচেতনতামূলক নির্দেশিকা; কোনো নির্দিষ্ট সরকারি প্রজ্ঞাপনের উদ্ধৃতি নয়।"
+        }
+      ],
+      "keywords": ["ঢাকা", "dhaka", "bus", "বাস", "metro bus", "brta", "বিআরটিএ", "মিনিবাস", "সিটি বাস"]
+    },
+    {
+      "id": "bangladesh-interdistrict-bus-brta",
+      "titleBn": "আন্তঃজেলা ও দূরপাল্লার বাস ভাড়ার তালিকা (দেশব্যাপী)",
+      "titleEn": "Nationwide Interdistrict & Long-Distance Bus Fare Charts (BRTA)",
+      "scope": "national",
+      "divisionId": null,
+      "districtIds": [],
+      "cityOrAreaBn": "সারাদেশের আন্তঃজেলা রুট",
+      "cityOrAreaEn": "Nationwide Interdistrict Routes",
+      "modeId": "bus-interdistrict",
+      "verificationStatus": "source-linked",
+      "coverage": {
+        "level": "limited",
+        "labelBn": "সীমিত কভারেজ — কেবল BRTA পাতার লিংক সংযুক্ত",
+        "labelEn": "Limited coverage — BRTA chart index link only",
+        "gapsBn": [
+          "জেলা-থেকে-জেলা রুটভিত্তিক ভাড়া ও সেতু/ফেরি টোল তালিকা আমদানি করা হয়নি।",
+          "টার্মিনাল ও কাউন্টারের যাচাইকৃত দিকনির্দেশনা এখনো নেই।"
+        ]
+      },
+      "lastVerifiedDate": null,
+      "lastVerificationNoteBn": "২৬ ডিসেম্বর ২০২৬-এ কঠোর HTTPS যাচাইয়ে BRTA সার্ভারের TLS সার্টিফিকেট চেইন অসম্পূর্ণ (UNABLE_TO_VERIFY_LEAF_SIGNATURE) হওয়ায় চার্টের সর্বশেষ তারিখ ও পুনর্ব্যবহার শর্ত সরাসরি যাচাই করা যায়নি।",
+      "lastDataUpdatedDate": "2026-12-26",
+      "source": {
+        "organizationBn": "বাংলাদেশ সড়ক পরিবহন কর্তৃপক্ষ (BRTA)",
+        "organizationEn": "Bangladesh Road Transport Authority (BRTA)",
+        "titleBn": "আন্তঃজেলা ও দূরপাল্লার রুটের বাস ভাড়ার তালিকা — BRTA স্ট্যাটিক পাতা",
+        "titleEn": "Interdistrict & Long-Distance Bus Fare Charts — BRTA Static Page",
+        "originalUrl": "https://brta.gov.bd/pages/static-pages/6922de1b933eb65569e184a9",
+        "additionalSources": [],
+        "publicationOrEffectiveDate": null,
+        "publicationDateNoteBn": "অজানা / অযাচাইকৃত — প্রতিটি টার্মিনাল ও রুটের চার্টের কার্যকর তারিখ BRTA পাতায় দেখুন।",
+        "reuseTermsStatus": "unverified",
+        "reuseTermsCheckedDate": "2026-12-26",
+        "reuseTermsNoteBn": "উন্মুক্ত পুনর্ব্যবহার লাইসেন্স নিশ্চিত না হওয়ায় কোনো পিডিএফ বা সংখ্যাগত সারণি অনুলিপি করা হয়নি।"
+      },
+      "fareInfo": {
+        "status": "not-imported",
+        "currency": "BDT",
+        "summaryBn": "কোনো আন্তঃজেলা ভাড়ার সংখ্যা স্থানীয়ভাবে আমদানি করা হয়নি। সরাসরি BRTA-এর মূল লিংক থেকে আপনার টার্মিনাল ও রুটের সরকারি চার্ট দেখুন।",
+        "summaryEn": "No interdistrict fare figures imported locally. Consult the linked BRTA page for official route charts.",
+        "entries": []
+      },
+      "routes": {
+        "status": "gap",
+        "summaryBn": "তথ্য অনুপস্থিত (ডেটা গ্যাপ): জেলা-ভিত্তিক আন্তঃজেলা বাস টার্মিনাল ও রুট নির্দেশিকা এখনো যুক্ত হয়নি।",
+        "summaryEn": "Data gap: District-level bus terminal and route directions are not yet included.",
+        "entries": []
+      },
+      "guidanceItems": [
+        {
+          "id": "interdistrict-bus-g1",
+          "textBn": "দূরপাল্লার বাসের টিকিট কেনার আগে BRTA-এর মূল আন্তঃজেলা ভাড়ার পাতায় আপনার গন্তব্য রুটের সর্বশেষ সরকারি তালিকা যাচাই করুন।",
+          "textEn": "Check the official BRTA interdistrict fare chart page for your destination route before buying a ticket.",
+          "verificationStatus": "source-linked",
+          "sourceOrganizationBn": "বাংলাদেশ সড়ক পরিবহন কর্তৃপক্ষ (BRTA)",
+          "sourceOrganizationEn": "Bangladesh Road Transport Authority (BRTA)",
+          "sourceTitleBn": "আন্তঃজেলা ও দূরপাল্লার রুটের বাস ভাড়ার তালিকা — BRTA স্ট্যাটিক পাতা",
+          "sourceTitleEn": "Interdistrict & Long-Distance Bus Fare Charts — BRTA Static Page",
+          "originalUrl": "https://brta.gov.bd/pages/static-pages/6922de1b933eb65569e184a9",
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-26",
+          "sourceNoteBn": "অফিসিয়াল পাতা সংযুক্ত; বর্তমান চার্টের তারিখ ও পুনর্ব্যবহার শর্ত এখনো যাচাই হয়নি।"
+        },
+        {
+          "id": "interdistrict-bus-g2",
+          "textBn": "নন-এসি ও এসি কোচের ভাড়ার নিয়ম ভিন্ন হতে পারে; টিকিট কেনার সময় আসন শ্রেণি ও মোট ভাড়া উল্লেখসহ লিখিত রসিদ/টিকিট সংগ্রহ করুন।",
+          "textEn": "Fare rules may differ between regulated non-AC and AC coaches; request a printed ticket receipt showing class and total fare.",
+          "verificationStatus": "unverified",
+          "sourceOrganizationBn": "জনযাত্রা — সাধারণ যাত্রী নির্দেশিকা (সরকারি প্রজ্ঞাপন নয়)",
+          "sourceOrganizationEn": "JonoJatra — General Passenger Guidance (Not an official regulation)",
+          "sourceTitleBn": "জনযাত্রা সাধারণ গণপরিবহন যাচাইকরণ নির্দেশিকা",
+          "sourceTitleEn": "JonoJatra General Public-Transport Verification Guidance",
+          "originalUrl": null,
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-26",
+          "sourceNoteBn": "সাধারণ সচেতনতামূলক যাত্রী পরামর্শ; সরকারি প্রজ্ঞাপন হিসেবে গণ্য নয়।"
+        }
+      ],
+      "keywords": ["আন্তঃজেলা", "দূরপাল্লা", "interdistrict", "highway", "brta", "বিআরটিএ", "টার্মিনাল", "bus", "বাস", "দেশব্যাপী"]
+    },
+    {
+      "id": "dhaka-metro-rail-mrt6-dmtcl",
+      "titleBn": "ঢাকা মেট্রোরেল (এমআরটি লাইন-৬) — ২০২২ নোটিশ (বর্তমান বৈধতা অযাচাইকৃত)",
+      "titleEn": "Dhaka Metro Rail (MRT Line-6) — 2022 Notice (Current Validity Unverified)",
+      "scope": "district",
+      "divisionId": "dhaka",
+      "districtIds": ["dhaka"],
+      "cityOrAreaBn": "ঢাকা মহানগরী (এমআরটি লাইন-৬)",
+      "cityOrAreaEn": "Dhaka Metropolitan Area (MRT Line-6)",
+      "modeId": "metro",
+      "verificationStatus": "stale",
+      "coverage": {
+        "level": "limited",
+        "labelBn": "পুরনো রেফারেন্স — বর্তমান ভাড়া ও স্টেশন তথ্য অযাচাইকৃত",
+        "labelEn": "Stale reference — current fares and station data unverified",
+        "gapsBn": [
+          "২০২২ সালের নোটিশের বর্তমান প্রযোজ্যতা যাচাই করা হয়নি।",
+          "স্টেশনভিত্তিক ভাড়া, সময়সূচি ও ফিডার সংযোগ যুক্ত হয়নি।"
+        ]
+      },
+      "lastVerifiedDate": null,
+      "lastVerificationNoteBn": "প্রাথমিক অনুসন্ধানে ২০২২ সালের একটি DMTCL-সংশ্লিষ্ট মেট্রো নোটিশ পাওয়া গিয়েছিল, তবে ২৬ ডিসেম্বর ২০২৬-এ কঠোর HTTPS যাচাইয়ে dmtcl.gov.bd-এ TLS সার্টিফিকেট চেইন অসম্পূর্ণ (UNABLE_TO_VERIFY_LEAF_SIGNATURE) থাকায় বর্তমান প্রযোজ্যতা ও পুনর্ব্যবহার শর্ত যাচাই করা যায়নি।",
+      "lastDataUpdatedDate": "2026-12-26",
+      "source": {
+        "organizationBn": "ঢাকা ম্যাস ট্রানজিট কোম্পানি লিমিটেড (DMTCL)",
+        "organizationEn": "Dhaka Mass Transit Company Limited (DMTCL)",
+        "titleBn": "ডিএমটিসিএল অফিসিয়াল পোর্টাল ও ২০২২ মেট্রো নোটিশ রেফারেন্স (বর্তমান প্রযোজ্যতা অযাচাইকৃত)",
+        "titleEn": "DMTCL Official Portal & 2022 Metro Notice Reference (Current Validity Unverified)",
+        "originalUrl": "https://dmtcl.gov.bd",
+        "additionalSources": [
+          {
+            "organizationBn": "ঢাকা ম্যাস ট্রানজিট কোম্পানি লিমিটেড (DMTCL)",
+            "titleBn": "ভাড়ার তালিকা / ঢাকা মেট্রোরেলের ভাড়া আদায় নির্দেশিকা পাতা (লিংক অযাচাইকৃত)",
+            "originalUrl": "https://dmtcl.gov.bd/site/page/e4733939-c471-4353-af8f-928ccdfd8fb8"
+          }
+        ],
+        "publicationOrEffectiveDate": "2022",
+        "publicationDateNoteBn": "২০২২ সালের নোটিশের কথা জানা আছে; সঠিক প্রকাশের দিন-মাস ও বর্তমান কার্যকারিতা অযাচাইকৃত।",
+        "reuseTermsStatus": "unverified",
+        "reuseTermsCheckedDate": "2026-12-26",
+        "reuseTermsNoteBn": "বর্তমান বৈধতা ও পুনর্ব্যবহারের শর্ত অযাচাইকৃত থাকায় কোনো স্টেশনভিত্তিক ভাড়া অনুলিপি করা হয়নি।"
+      },
+      "fareInfo": {
+        "status": "unverified-stale",
+        "currency": "BDT",
+        "summaryBn": "সতর্কতা (মেয়াদোত্তীর্ণ/অযাচাইকৃত): ২০২২ সালের মেট্রো নোটিশের বর্তমান প্রযোজ্যতা যাচাই হয়নি। কোনো ভাড়ার সংখ্যা দেখানো হয়নি—সরাসরি DMTCL বা স্টেশনের ভাড়ার বোর্ড দেখুন।",
+        "summaryEn": "Stale/unverified warning: Current validity of the 2022 DMTCL-linked notice is unverified. No fare figures are bundled; check dmtcl.gov.bd or station fare boards.",
+        "entries": []
+      },
+      "routes": {
+        "status": "gap",
+        "summaryBn": "তথ্য অনুপস্থিত (ডেটা গ্যাপ): স্টেশনভিত্তিক প্রবেশপথ, সময়সূচি ও ফিডার সংযোগ নির্দেশিকা এখনো যাচাইকৃত আকারে যুক্ত হয়নি।",
+        "summaryEn": "Data gap: Verified station entrances, schedules, and feeder directions are not yet included.",
+        "entries": []
+      },
+      "guidanceItems": [
+        {
+          "id": "dhaka-metro-g1",
+          "textBn": "২০২২ সালের পুরনো নোটিশের ওপর ভিত্তি করে বর্তমান মেট্রোরেল ভাড়া অনুমান করবেন না; সরাসরি DMTCL অফিসিয়াল পোর্টাল বা স্টেশনের ভাড়ার বোর্ড দেখুন।",
+          "textEn": "Do not assume the 2022 notice still reflects current MRT fares; check dmtcl.gov.bd or official station fare boards.",
+          "verificationStatus": "stale",
+          "sourceOrganizationBn": "ঢাকা ম্যাস ট্রানজিট কোম্পানি লিমিটেড (DMTCL)",
+          "sourceOrganizationEn": "Dhaka Mass Transit Company Limited (DMTCL)",
+          "sourceTitleBn": "ডিএমটিসিএল অফিসিয়াল পোর্টাল ও ২০২২ মেট্রো নোটিশ রেফারেন্স",
+          "sourceTitleEn": "DMTCL Official Portal & 2022 Metro Notice Reference",
+          "originalUrl": "https://dmtcl.gov.bd",
+          "publicationOrEffectiveDate": "2022",
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-26",
+          "sourceNoteBn": "২০২২ নোটিশের বর্তমান প্রযোজ্যতা এখনো সরাসরি যাচাই করা যায়নি।"
+        },
+        {
+          "id": "dhaka-metro-g2",
+          "textBn": "একক যাত্রার টিকিট এবং স্থায়ী পাস (MRT Pass / Rapid Pass) সংক্রান্ত হালনাগাদ নিয়মাবলি ও ছাড় স্টেশন কাউন্টার বা অফিসিয়াল নোটিশ থেকে নিশ্চিত করুন।",
+          "textEn": "Confirm current Single Journey Ticket and MRT/Rapid Pass rules directly at station counters or official announcements.",
+          "verificationStatus": "unverified",
+          "sourceOrganizationBn": "জনযাত্রা — সাধারণ যাত্রী নির্দেশিকা (সরকারি প্রজ্ঞাপন নয়)",
+          "sourceOrganizationEn": "JonoJatra — General Passenger Guidance (Not an official regulation)",
+          "sourceTitleBn": "জনযাত্রা সাধারণ গণপরিবহন যাচাইকরণ নির্দেশিকা",
+          "sourceTitleEn": "JonoJatra General Public-Transport Verification Guidance",
+          "originalUrl": null,
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-26",
+          "sourceNoteBn": "সাধারণ সচেতনতামূলক পরামর্শ; স্টেশনের হালনাগাদ নিয়মাবলিই চূড়ান্ত।"
+        }
+      ],
+      "keywords": ["মেট্রোরেল", "metro", "mrt", "mrt-6", "dmtcl", "ডিএমটিসিএল", "ঢাকা", "dhaka", "র‍্যাপিড পাস", "২০২২"]
+    },
+    {
+      "id": "bangladesh-railway-nationwide",
+      "titleBn": "বাংলাদেশ রেলওয়ে — দেশব্যাপী ট্রেনের ভাড়া ও ই-টিকিট পোর্টাল",
+      "titleEn": "Bangladesh Railway — Nationwide Passenger Trains & Official E-Ticket Portal",
+      "scope": "national",
+      "divisionId": null,
+      "districtIds": [],
+      "cityOrAreaBn": "সারাদেশের রেল সংযুক্ত জেলা ও স্টেশন",
+      "cityOrAreaEn": "Rail-Connected Districts & Stations Nationwide",
+      "modeId": "train",
+      "verificationStatus": "source-linked",
+      "coverage": {
+        "level": "limited",
+        "labelBn": "সীমিত কভারেজ — কেবল অফিসিয়াল পোর্টাল সংযুক্ত (সব জেলায় রেলপথ নেই)",
+        "labelEn": "Limited coverage — official portals linked only (not all districts have rail)",
+        "gapsBn": [
+          "রুট ও শ্রেণিভিত্তিক ট্রেনের ভাড়ার সারণি আমদানি করা হয়নি।",
+          "ট্রেনের সময়সূচি, সাপ্তাহিক ছুটি ও স্টেশন-সংযোগ নির্দেশিকা যুক্ত হয়নি।"
+        ]
+      },
+      "lastVerifiedDate": "2026-12-26",
+      "lastVerificationNoteBn": "২৬ ডিসেম্বর ২০২৬-এ https://eticket.railway.gov.bd এবং https://railway.gov.bd উভয় পোর্টালের HTTPS সক্রিয়তা (HTTP 200) ও মূল শিরোনাম সরাসরি যাচাই করা হয়েছে। তবে কোনো উন্মুক্ত পুনর্ব্যবহার লাইসেন্স না থাকায় ভাড়ার সারণি আমদানি করা হয়নি।",
+      "lastDataUpdatedDate": "2026-12-26",
+      "source": {
+        "organizationBn": "বাংলাদেশ রেলওয়ে (Bangladesh Railway)",
+        "organizationEn": "Bangladesh Railway",
+        "titleBn": "Bangladesh Railway E-Ticketing Service (অফিসিয়াল ই-টিকিট পোর্টাল)",
+        "titleEn": "Bangladesh Railway E-Ticketing Service",
+        "originalUrl": "https://eticket.railway.gov.bd",
+        "additionalSources": [
+          {
+            "organizationBn": "বাংলাদেশ রেলওয়ে (Bangladesh Railway)",
+            "titleBn": "হোম | বাংলাদেশ রেলওয়ে (অফিসিয়াল ওয়েবসাইট)",
+            "originalUrl": "https://railway.gov.bd"
+          },
+          {
+            "organizationBn": "বাংলাদেশ রেলওয়ে (Bangladesh Railway)",
+            "titleBn": "Bangladesh Railway E-Ticketing Terms and Conditions",
+            "originalUrl": "https://eticket.railway.gov.bd/terms-and-conditions/en"
+          }
+        ],
+        "publicationOrEffectiveDate": null,
+        "publicationDateNoteBn": "অনির্দিষ্ট (চলমান অফিসিয়াল পোর্টাল) — রুট ও শ্রেণিভেদে সর্বশেষ ভাড়া ই-টিকিট পোর্টালে প্রদর্শিত হয়।",
+        "reuseTermsStatus": "not-cleared",
+        "reuseTermsCheckedDate": "2026-12-26",
+        "reuseTermsNoteBn": "২৬ ডিসেম্বর ২০২৬-এ পোর্টাল পর্যালোচনায় কোনো উন্মুক্ত ডেটা পুনর্ব্যবহার লাইসেন্স পাওয়া যায়নি; তাই শুধুমাত্র মূল লিংক রাখা হয়েছে এবং ভাড়ার টেবিল অনুলিপি করা হয়নি।"
+      },
+      "fareInfo": {
+        "status": "not-imported",
+        "currency": "BDT",
+        "summaryBn": "রুট ও শ্রেণিভিত্তিক ভাড়ার সংখ্যা বান্ডেল করা হয়নি। সর্বশেষ ভাড়া ও আসন প্রাপ্যতা সরাসরি বাংলাদেশ রেলওয়ের অফিসিয়াল ই-টিকিট পোর্টালে দেখুন।",
+        "summaryEn": "Route and seat-class fares are not bundled locally. Check current fares directly on the official Bangladesh Railway e-ticketing portal.",
+        "entries": []
+      },
+      "routes": {
+        "status": "gap",
+        "summaryBn": "তথ্য অনুপস্থিত (ডেটা গ্যাপ): স্টেশনভিত্তিক ট্রেন রুট, বিরতি ও সংযোগকারী সড়ক পরিবহনের তালিকা এখনো যুক্ত হয়নি।",
+        "summaryEn": "Data gap: Station-level train routes, stops, and onward road connections are not yet included.",
+        "entries": []
+      },
+      "guidanceItems": [
+        {
+          "id": "railway-g1",
+          "textBn": "ট্রেনের সর্বশেষ ভাড়া, আসন শ্রেণি ও টিকিটের জন্য শুধুমাত্র অফিসিয়াল Bangladesh Railway E-Ticketing Service পোর্টাল বা স্টেশন কাউন্টার ব্যবহার করুন।",
+          "textEn": "Use only the official Bangladesh Railway E-Ticketing Service portal or station counters for current fares and tickets.",
+          "verificationStatus": "source-linked",
+          "sourceOrganizationBn": "বাংলাদেশ রেলওয়ে (Bangladesh Railway)",
+          "sourceOrganizationEn": "Bangladesh Railway",
+          "sourceTitleBn": "Bangladesh Railway E-Ticketing Service",
+          "sourceTitleEn": "Bangladesh Railway E-Ticketing Service",
+          "originalUrl": "https://eticket.railway.gov.bd",
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": "2026-12-26",
+          "lastDataUpdatedDate": "2026-12-26",
+          "sourceNoteBn": "২৬ ডিসেম্বর ২০২৬-এ পোর্টালের HTTPS সক্রিয়তা ও শিরোনাম সরাসরি যাচাইকৃত; ট্রেনের ভাড়া লাইভ পোর্টালে দেখতে হবে।"
+        },
+        {
+          "id": "railway-g2",
+          "textBn": "পূর্বাঞ্চল ও পশ্চিমাঞ্চল রেলওয়ের সাধারণ নোটিশ ও ভাড়ার তালিকা খুঁজতে বাংলাদেশ রেলওয়ের মূল ওয়েবসাইট দেখুন।",
+          "textEn": "Consult the main Bangladesh Railway website for official zone notices and published fare documents.",
+          "verificationStatus": "source-linked",
+          "sourceOrganizationBn": "বাংলাদেশ রেলওয়ে (Bangladesh Railway)",
+          "sourceOrganizationEn": "Bangladesh Railway",
+          "sourceTitleBn": "হোম | বাংলাদেশ রেলওয়ে",
+          "sourceTitleEn": "Home | Bangladesh Railway",
+          "originalUrl": "https://railway.gov.bd",
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": "2026-12-26",
+          "lastDataUpdatedDate": "2026-12-26",
+          "sourceNoteBn": "২৬ ডিসেম্বর ২০২৬-এ মূল ওয়েবসাইটের HTTPS সক্রিয়তা ও শিরোনাম যাচাইকৃত; পিডিএফ পুনর্ব্যবহার শর্ত অনুমোদিত নয়।"
+        },
+        {
+          "id": "railway-g3",
+          "textBn": "বাংলাদেশের সব ৬৪ জেলায় সরাসরি রেলস্টেশন নেই—যাত্রার আগে নিকটস্থ রেলওয়ে জংশন ও সংযোগকারী স্থানীয় পরিবহন নিশ্চিত করে নিন।",
+          "textEn": "Not all 64 districts have direct rail stations; confirm the nearest junction and onward local transport before travelling.",
+          "verificationStatus": "unverified",
+          "sourceOrganizationBn": "জনযাত্রা — সাধারণ যাত্রী নির্দেশিকা (সরকারি প্রজ্ঞাপন নয়)",
+          "sourceOrganizationEn": "JonoJatra — General Passenger Guidance (Not an official regulation)",
+          "sourceTitleBn": "জনযাত্রা সাধারণ গণপরিবহন যাচাইকরণ নির্দেশিকা",
+          "sourceTitleEn": "JonoJatra General Public-Transport Verification Guidance",
+          "originalUrl": null,
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-26",
+          "sourceNoteBn": "সাধারণ ভ্রমণ-পরিকল্পনা পরামর্শ; জেলাভিত্তিক রেলস্টেশন তালিকা এখনো ডেটা গ্যাপ।"
+        }
+      ],
+      "keywords": ["ট্রেন", "রেল", "রেলওয়ে", "train", "railway", "eticket", "আন্তঃনগর", "দেশব্যাপী"]
+    },
+    {
+      "id": "bangladesh-waterway-biwta-biwtc",
+      "titleBn": "অভ্যন্তরীণ নৌপথ — লঞ্চ, ফেরি ও স্পিডবোটের সরকারি পোর্টাল",
+      "titleEn": "Inland & Coastal Waterways — Launch, Ferry & Speedboat Official Portals",
+      "scope": "national",
+      "divisionId": null,
+      "districtIds": [],
+      "cityOrAreaBn": "সারাদেশের অভ্যন্তরীণ নদী ও উপকূলীয় নৌপথ",
+      "cityOrAreaEn": "Inland River & Coastal Waterway Routes Nationwide",
+      "modeId": "waterway",
+      "verificationStatus": "source-linked",
+      "coverage": {
+        "level": "limited",
+        "labelBn": "সীমিত কভারেজ — কেবল BIWTA ও BIWTC পোর্টাল লিংক",
+        "labelEn": "Limited coverage — BIWTA & BIWTC portal links only",
+        "gapsBn": [
+          "ঘাটভিত্তিক লঞ্চ, স্পিডবোট ও ফেরি ভাড়ার সারণি আমদানি করা হয়নি।",
+          "নদীবন্দর ও ফেরিঘাটের সময়সূচি ও সংযোগ নির্দেশিকা যুক্ত হয়নি।"
+        ]
+      },
+      "lastVerifiedDate": null,
+      "lastVerificationNoteBn": "২৬ ডিসেম্বর ২০২৬-এ কঠোর HTTPS যাচাইয়ে biwta.gov.bd ও biwtc.gov.bd উভয় সার্ভারে স্ব-স্বাক্ষরিত সার্টিফিকেট ত্রুটি (DEPTH_ZERO_SELF_SIGNED_CERT) দেখা যাওয়ায় পাতার বিষয়বস্তু, ভাড়ার তারিখ ও পুনর্ব্যবহার শর্ত সরাসরি যাচাই করা যায়নি।",
+      "lastDataUpdatedDate": "2026-12-26",
+      "source": {
+        "organizationBn": "বাংলাদেশ অভ্যন্তরীণ নৌ-পরিবহন কর্তৃপক্ষ (BIWTA)",
+        "organizationEn": "Bangladesh Inland Water Transport Authority (BIWTA)",
+        "titleBn": "বিআইডব্লিউটিএ অফিসিয়াল পোর্টাল (ভাড়াসূচি ও নৌ-সতর্কতা)",
+        "titleEn": "BIWTA Official Portal (Fare Schedules & Advisories)",
+        "originalUrl": "https://biwta.gov.bd",
+        "additionalSources": [
+          {
+            "organizationBn": "বাংলাদেশ অভ্যন্তরীণ নৌ-পরিবহন কর্পোরেশন (BIWTC)",
+            "titleBn": "বিআইডব্লিউটিসি অফিসিয়াল পোর্টাল (ফেরি ও উপকূলীয় জাহাজ ভাড়া)",
+            "originalUrl": "https://biwtc.gov.bd"
+          }
+        ],
+        "publicationOrEffectiveDate": null,
+        "publicationDateNoteBn": "অজানা / অযাচাইকৃত — ঘাটভিত্তিক সর্বশেষ ভাড়া প্রজ্ঞাপনের তারিখ BIWTA/BIWTC পোর্টালে দেখুন।",
+        "reuseTermsStatus": "unverified",
+        "reuseTermsCheckedDate": "2026-12-26",
+        "reuseTermsNoteBn": "পুনর্ব্যবহারের শর্ত ও সর্বশেষ প্রজ্ঞাপন যাচাই করা যায়নি; তাই কোনো ভাড়ার তালিকা অনুলিপি করা হয়নি।"
+      },
+      "fareInfo": {
+        "status": "not-imported",
+        "currency": "BDT",
+        "summaryBn": "লঞ্চ, স্পিডবোট ও ফেরির কোনো ভাড়ার সংখ্যা স্থানীয়ভাবে আমদানি করা হয়নি। সরাসরি BIWTA ও BIWTC পোর্টাল বা ঘাট কাউন্টারে সর্বশেষ সরকারি ভাড়া যাচাই করুন।",
+        "summaryEn": "No launch, speedboat, or ferry fares are imported locally. Verify current fares on BIWTA/BIWTC portals or official ghat counters.",
+        "entries": []
+      },
+      "routes": {
+        "status": "gap",
+        "summaryBn": "তথ্য অনুপস্থিত (ডেটা গ্যাপ): ঘাটভিত্তিক নৌরুট, সময়সূচি ও টার্মিনাল সংযোগ নির্দেশিকা এখনো যুক্ত হয়নি।",
+        "summaryEn": "Data gap: Ghat-level waterway routes, schedules, and terminal access directions are not yet included.",
+        "entries": []
+      },
+      "guidanceItems": [
+        {
+          "id": "waterway-g1",
+          "textBn": "অভ্যন্তরীণ নদীপথে লঞ্চ ও স্পিডবোটের সরকারি ভাড়ার প্রজ্ঞাপন ও আবহাওয়া সতর্কতা BIWTA পোর্টাল থেকে যাচাই করুন।",
+          "textEn": "Check BIWTA for official inland launch/speedboat fare notices and river weather advisories.",
+          "verificationStatus": "source-linked",
+          "sourceOrganizationBn": "বাংলাদেশ অভ্যন্তরীণ নৌ-পরিবহন কর্তৃপক্ষ (BIWTA)",
+          "sourceOrganizationEn": "Bangladesh Inland Water Transport Authority (BIWTA)",
+          "sourceTitleBn": "বিআইডব্লিউটিএ অফিসিয়াল পোর্টাল",
+          "sourceTitleEn": "BIWTA Official Portal",
+          "originalUrl": "https://biwta.gov.bd",
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-26",
+          "sourceNoteBn": "কঠোর HTTPS যাচাইয়ে সার্টিফিকেট ত্রুটির কারণে সরাসরি পাতার বিষয়বস্তু যাচাই করা যায়নি।"
+        },
+        {
+          "id": "waterway-g2",
+          "textBn": "ফেরি (যাত্রী ও যানবাহন) এবং উপকূলীয় জাহাজের ভাড়া ও তথ্য জানতে BIWTC পোর্টাল বা অফিসিয়াল ঘাট কাউন্টার দেখুন।",
+          "textEn": "Consult BIWTC or official ghat counters for state ferry (passenger/vehicle) and coastal vessel fares.",
+          "verificationStatus": "source-linked",
+          "sourceOrganizationBn": "বাংলাদেশ অভ্যন্তরীণ নৌ-পরিবহন কর্পোরেশন (BIWTC)",
+          "sourceOrganizationEn": "Bangladesh Inland Water Transport Corporation (BIWTC)",
+          "sourceTitleBn": "বিআইডব্লিউটিসি অফিসিয়াল পোর্টাল",
+          "sourceTitleEn": "BIWTC Official Portal",
+          "originalUrl": "https://biwtc.gov.bd",
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-26",
+          "sourceNoteBn": "কঠোর HTTPS যাচাইয়ে সার্টিফিকেট ত্রুটির কারণে সরাসরি পাতার বিষয়বস্তু যাচাই করা যায়নি।"
+        }
+      ],
+      "keywords": ["লঞ্চ", "ফেরি", "স্পিডবোট", "নৌপথ", "launch", "ferry", "boat", "biwta", "biwtc", "ঘাট", "বরিশাল", "চাঁদপুর", "ভোলা"]
+    },
+    {
+      "id": "rajshahi-local-auto-rickshaw-gap",
+      "titleBn": "রাজশাহী মহানগরী — অটোরিকশা ও ব্যাটারিচালিত ইজিবাইক (তথ্য অনুপস্থিত)",
+      "titleEn": "Rajshahi City — Auto-Rickshaws & Battery Easy-Bikes (Data Gap)",
+      "scope": "district",
+      "divisionId": "rajshahi",
+      "districtIds": ["rajshahi"],
+      "cityOrAreaBn": "রাজশাহী মহানগরী ও সংলগ্ন এলাকা",
+      "cityOrAreaEn": "Rajshahi City & Surrounding Areas",
+      "modeId": "local-auto",
+      "verificationStatus": "gap",
+      "coverage": {
+        "level": "none",
+        "labelBn": "ডেটা গ্যাপ — কোনো যাচাইকৃত সরকারি ভাড়া বা রুট নেই",
+        "labelEn": "Data gap — no verified official fare chart or routes",
+        "gapsBn": [
+          "রাজশাহী অটোরিকশা ও ব্যাটারি ইজিবাইকের যাচাইকৃত সরকারি ভাড়ার তালিকা নেই।",
+          "শহরের প্রধান অটো স্ট্যান্ড ও শেয়ার্ড রুটের যাচাইকৃত তালিকা নেই।"
+        ]
+      },
+      "lastVerifiedDate": null,
+      "lastVerificationNoteBn": "কোনো বর্তমান ও যাচাইকৃত সরকারি/সিটি কর্পোরেশন ভাড়ার তালিকা এখনো পাওয়া ও যাচাই করা হয়নি।",
+      "lastDataUpdatedDate": "2026-12-26",
+      "source": {
+        "organizationBn": "যাচাইকৃত অফিসিয়াল উৎস এখনো যুক্ত হয়নি (রাজশাহী সিটি কর্পোরেশন / স্থানীয় কর্তৃপক্ষ পর্যালোচনা বাকি)",
+        "organizationEn": "No verified official source yet (Rajshahi City Corporation / local authority review pending)",
+        "titleBn": "কোনো অফিসিয়াল ভাড়ার নথি এখনো সংযুক্ত নয়",
+        "titleEn": "No official fare document linked yet",
+        "originalUrl": null,
+        "additionalSources": [],
+        "publicationOrEffectiveDate": null,
+        "publicationDateNoteBn": "অজানা — কোনো সরকারি নথি এখনো যুক্ত হয়নি।",
+        "reuseTermsStatus": "not-applicable",
+        "reuseTermsCheckedDate": null,
+        "reuseTermsNoteBn": "কোনো অফিসিয়াল উৎসের ডেটা অন্তর্ভুক্ত না থাকায় পুনর্ব্যবহারের শর্ত এখনো প্রযোজ্য নয়।"
+      },
+      "fareInfo": {
+        "status": "gap",
+        "currency": "BDT",
+        "summaryBn": "তথ্য অনুপস্থিত (ডেটা গ্যাপ): রাজশাহী শহরের অটোরিকশা/ইজিবাইকের কোনো যাচাইকৃত ভাড়া এই রিলিজে নেই। অনুমানভিত্তিক কোনো অঙ্ক যুক্ত করা হয়নি।",
+        "summaryEn": "Data gap: No verified official fare chart for Rajshahi auto-rickshaws or easy-bikes is bundled in this release.",
+        "entries": []
+      },
+      "routes": {
+        "status": "gap",
+        "summaryBn": "তথ্য অনুপস্থিত (ডেটা গ্যাপ): রাজশাহী শহরের অটো স্ট্যান্ড ও শেয়ার্ড রুটের যাচাইকৃত দিকনির্দেশনা এখনো যুক্ত হয়নি।",
+        "summaryEn": "Data gap: Verified auto stands and shared routes in Rajshahi are not yet included.",
+        "entries": []
+      },
+      "guidanceItems": [
+        {
+          "id": "rajshahi-auto-g1",
+          "textBn": "অটোরিকশা বা ইজিবাইকে ওঠার আগে যাত্রাটি শেয়ার্ড নাকি রিজার্ভ তা নিশ্চিত হয়ে ভাড়া স্পষ্টভাবে ঠিক করে নিন।",
+          "textEn": "Confirm whether the ride is shared or reserved and agree on the fare upfront before boarding.",
+          "verificationStatus": "gap",
+          "sourceOrganizationBn": "জনযাত্রা — সাধারণ যাত্রী নির্দেশিকা (সরকারি প্রজ্ঞাপন নয়)",
+          "sourceOrganizationEn": "JonoJatra — General Passenger Guidance (Not an official regulation)",
+          "sourceTitleBn": "জনযাত্রা অমিটারযুক্ত স্থানীয় পরিবহন সাধারণ নির্দেশিকা",
+          "sourceTitleEn": "JonoJatra General Unmetered Local-Transport Guidance",
+          "originalUrl": null,
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-26",
+          "sourceNoteBn": "সরকারি ভাড়ার তালিকা অনুপস্থিত থাকায় কেবল সাধারণ সচেতনতামূলক নির্দেশিকা দেওয়া হয়েছে।"
+        }
+      ],
+      "keywords": ["রাজশাহী", "rajshahi", "অটো", "অটোরিকশা", "ইজিবাইক", "auto", "rickshaw", "easy-bike", "স্থানীয়", "gap"]
+    },
+    {
+      "id": "chattogram-metro-bus-unverified",
+      "titleBn": "চট্টগ্রাম মেট্রো এলাকার বাস ও মিনিবাস ভাড়া (উৎস যাচাই বাকি)",
+      "titleEn": "Chattogram Metro Area Bus & Minibus Fares (Verification Pending)",
+      "scope": "district",
+      "divisionId": "chattogram",
+      "districtIds": ["chattogram"],
+      "cityOrAreaBn": "চট্টগ্রাম মহানগরী",
+      "cityOrAreaEn": "Chattogram Metropolitan Area",
+      "modeId": "bus-city",
+      "verificationStatus": "unverified",
+      "coverage": {
+        "level": "limited",
+        "labelBn": "অযাচাইকৃত ও সীমিত — সুনির্দিষ্ট চার্ট URL এখনো যাচাই হয়নি",
+        "labelEn": "Unverified & limited — specific chart URL not yet confirmed",
+        "gapsBn": [
+          "চট্টগ্রাম মেট্রো বাস চার্টের স্থায়ী অফিসিয়াল URL ও কার্যকরের তারিখ যাচাই বাকি।",
+          "ভাড়া ও রুট তালিকা এখনো অনুপস্থিত।"
+        ]
+      },
+      "lastVerifiedDate": null,
+      "lastVerificationNoteBn": "BRTA-এর মূল ডোমেইন উল্লেখ আছে, তবে চট্টগ্রাম মেট্রো বাস ভাড়ার স্থায়ী পাতার URL, কার্যকরের তারিখ ও পুনর্ব্যবহার শর্ত এখনো সরাসরি যাচাই হয়নি।",
+      "lastDataUpdatedDate": "2026-12-26",
+      "source": {
+        "organizationBn": "বাংলাদেশ সড়ক পরিবহন কর্তৃপক্ষ (BRTA)",
+        "organizationEn": "Bangladesh Road Transport Authority (BRTA)",
+        "titleBn": "বিআরটিএ মূল পোর্টাল (চট্টগ্রাম মেট্রো বাস চার্ট পাতা যাচাই বাকি)",
+        "titleEn": "BRTA Main Portal (Chattogram Metro Bus Chart URL Pending Verification)",
+        "originalUrl": "https://brta.gov.bd",
+        "additionalSources": [],
+        "publicationOrEffectiveDate": null,
+        "publicationDateNoteBn": "অজানা / অযাচাইকৃত — সুনির্দিষ্ট সরকারি চার্ট যাচাই বাকি।",
+        "reuseTermsStatus": "unverified",
+        "reuseTermsCheckedDate": "2026-12-26",
+        "reuseTermsNoteBn": "পুনর্ব্যবহারের শর্ত ও সুনির্দিষ্ট চার্ট পাতা যাচাই হয়নি।"
+      },
+      "fareInfo": {
+        "status": "not-imported",
+        "currency": "BDT",
+        "summaryBn": "অযাচাইকৃত: চট্টগ্রাম মেট্রো বাসের কোনো ভাড়ার সংখ্যা যুক্ত করা হয়নি। সরাসরি BRTA পোর্টালে সর্বশেষ চার্ট খুঁজুন।",
+        "summaryEn": "Unverified: No Chattogram metro bus fares are bundled; search brta.gov.bd for current official charts.",
+        "entries": []
+      },
+      "routes": {
+        "status": "gap",
+        "summaryBn": "তথ্য অনুপস্থিত (ডেটা গ্যাপ): চট্টগ্রাম মহানগরীর বাস রুট ও স্টপেজ তালিকা এখনো যুক্ত হয়নি।",
+        "summaryEn": "Data gap: Chattogram city bus routes and stops are not yet included.",
+        "entries": []
+      },
+      "guidanceItems": [
+        {
+          "id": "chattogram-bus-g1",
+          "textBn": "যাত্রার আগে BRTA-এর অফিসিয়াল পোর্টালে চট্টগ্রাম মেট্রো এলাকার সর্বশেষ বাস ভাড়ার তালিকা যাচাই করুন এবং বাসের ভেতরের চার্ট মিলিয়ে দেখুন।",
+          "textEn": "Check brta.gov.bd for the latest Chattogram metro bus fare chart and verify posted charts inside buses.",
+          "verificationStatus": "unverified",
+          "sourceOrganizationBn": "বাংলাদেশ সড়ক পরিবহন কর্তৃপক্ষ (BRTA)",
+          "sourceOrganizationEn": "Bangladesh Road Transport Authority (BRTA)",
+          "sourceTitleBn": "বিআরটিএ মূল পোর্টাল",
+          "sourceTitleEn": "BRTA Main Portal",
+          "originalUrl": "https://brta.gov.bd",
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-26",
+          "sourceNoteBn": "মূল পোর্টাল লিংক দেওয়া আছে; নির্দিষ্ট চট্টগ্রাম চার্টের স্থায়ী URL ও তারিখ এখনো যাচাই বাকি।"
+        }
+      ],
+      "keywords": ["চট্টগ্রাম", "chattogram", "chittagong", "বাস", "bus", "brta", "মেট্রো বাস"]
+    },
+    {
+      "id": "dhaka-cng-local-transport-gap",
+      "titleBn": "ঢাকা — সিএনজি অটোরিকশা, লেগুনা ও স্থানীয় পরিবহন (তথ্য অনুপস্থিত)",
+      "titleEn": "Dhaka — CNG Auto-Rickshaws, Laguna & Local Transport (Data Gap)",
+      "scope": "district",
+      "divisionId": "dhaka",
+      "districtIds": ["dhaka"],
+      "cityOrAreaBn": "ঢাকা মহানগরী",
+      "cityOrAreaEn": "Dhaka Metropolitan Area",
+      "modeId": "local-auto",
+      "verificationStatus": "gap",
+      "coverage": {
+        "level": "none",
+        "labelBn": "ডেটা গ্যাপ — সিএনজি মিটার ও স্থানীয় ভাড়া যুক্ত নয়",
+        "labelEn": "Data gap — CNG meter rates and local fares not bundled",
+        "gapsBn": [
+          "বর্তমান BRTA সিএনজি মিটার প্রজ্ঞাপন যাচাই ও যুক্ত করা হয়নি।",
+          "লেগুনা ও স্থানীয় সংযোগ রুটের যাচাইকৃত তথ্য নেই।"
+        ]
+      },
+      "lastVerifiedDate": null,
+      "lastVerificationNoteBn": "সিএনজি মিটার প্রজ্ঞাপন ও স্থানীয় রুটের বর্তমান সরকারি নথি এখনো সরাসরি যাচাই করা হয়নি।",
+      "lastDataUpdatedDate": "2026-12-26",
+      "source": {
+        "organizationBn": "বাংলাদেশ সড়ক পরিবহন কর্তৃপক্ষ (BRTA)",
+        "organizationEn": "Bangladesh Road Transport Authority (BRTA)",
+        "titleBn": "বিআরটিএ মূল পোর্টাল (সিএনজি মিটার প্রজ্ঞাপন যাচাই বাকি)",
+        "titleEn": "BRTA Main Portal (CNG Meter Circular Pending Verification)",
+        "originalUrl": "https://brta.gov.bd",
+        "additionalSources": [],
+        "publicationOrEffectiveDate": null,
+        "publicationDateNoteBn": "অজানা / অযাচাইকৃত — সর্বশেষ সিএনজি প্রজ্ঞাপন যাচাই বাকি।",
+        "reuseTermsStatus": "unverified",
+        "reuseTermsCheckedDate": "2026-12-26",
+        "reuseTermsNoteBn": "সর্বশেষ প্রজ্ঞাপন ও পুনর্ব্যবহার শর্ত যাচাই না হওয়া পর্যন্ত কোনো মিটার হার যুক্ত করা হয়নি।"
+      },
+      "fareInfo": {
+        "status": "gap",
+        "currency": "BDT",
+        "summaryBn": "তথ্য অনুপস্থিত (ডেটা গ্যাপ): ঢাকার সিএনজি মিটার হার বা লেগুনা/রিকশার যাচাইকৃত ভাড়া এই রিলিজে নেই।",
+        "summaryEn": "Data gap: Current Dhaka CNG meter rates and local laguna fares are not bundled in this release.",
+        "entries": []
+      },
+      "routes": {
+        "status": "gap",
+        "summaryBn": "তথ্য অনুপস্থিত (ডেটা গ্যাপ): স্থানীয় লেগুনা ও সংযোগ রুট নির্দেশিকা এখনো যুক্ত হয়নি।",
+        "summaryEn": "Data gap: Local laguna and feeder route directions are not yet included.",
+        "entries": []
+      },
+      "guidanceItems": [
+        {
+          "id": "dhaka-cng-g1",
+          "textBn": "সিএনজি অটোরিকশার সর্বশেষ সরকারি মিটার নীতিমালা জানতে BRTA-এর অফিসিয়াল পোর্টাল দেখুন এবং অমিটারযুক্ত স্থানীয় বাহনে ওঠার আগে ভাড়া ঠিক করে নিন।",
+          "textEn": "Check brta.gov.bd for current CNG meter regulations and agree on fares upfront for unmetered local rides.",
+          "verificationStatus": "gap",
+          "sourceOrganizationBn": "জনযাত্রা — সাধারণ যাত্রী নির্দেশিকা (BRTA পোর্টাল রেফারেন্সসহ)",
+          "sourceOrganizationEn": "JonoJatra — General Passenger Guidance (with BRTA portal reference)",
+          "sourceTitleBn": "বিআরটিএ মূল পোর্টাল ও সাধারণ যাত্রী নির্দেশিকা",
+          "sourceTitleEn": "BRTA Main Portal & General Passenger Guidance",
+          "originalUrl": "https://brta.gov.bd",
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-26",
+          "sourceNoteBn": "কোনো নির্দিষ্ট সিএনজি প্রজ্ঞাপনের তারিখ বা হার যাচাই করে যুক্ত করা হয়নি।"
+        }
+      ],
+      "keywords": ["ঢাকা", "dhaka", "cng", "সিএনজি", "অটোরিকশা", "লেগুনা", "রিকশা", "স্থানীয়"]
+    },
+    {
+      "id": "khulna-division-local-gap",
+      "titleBn": "খুলনা বিভাগ — নগর ও জেলা পর্যায়ের স্থানীয় পরিবহন (তথ্য অনুপস্থিত)",
+      "titleEn": "Khulna Division — City & District Local Transport (Data Gap)",
+      "scope": "division",
+      "divisionId": "khulna",
+      "districtIds": [],
+      "cityOrAreaBn": "খুলনা বিভাগের ১০টি জেলা",
+      "cityOrAreaEn": "All 10 Districts of Khulna Division",
+      "modeId": "local-auto",
+      "verificationStatus": "gap",
+      "coverage": {
+        "level": "none",
+        "labelBn": "ডেটা গ্যাপ — ১০টি জেলার স্থানীয় পরিবহন তথ্য অনুপস্থিত",
+        "labelEn": "Data gap — local transport data missing across all 10 districts",
+        "gapsBn": [
+          "খুলনা মহানগরী ও ১০ জেলার স্থানীয় বাস, ইজিবাইক ও মাহিন্দ্রার যাচাইকৃত ভাড়া নেই।",
+          "স্থানীয় স্ট্যান্ড ও রুট নির্দেশিকা নেই।"
+        ]
+      },
+      "lastVerifiedDate": null,
+      "lastVerificationNoteBn": "খুলনা বিভাগের স্থানীয় পরিবহনের কোনো সরকারি ভাড়ার তালিকা এখনো সংগ্রহ ও যাচাই করা হয়নি।",
+      "lastDataUpdatedDate": "2026-12-26",
+      "source": {
+        "organizationBn": "যাচাইকৃত অফিসিয়াল উৎস এখনো যুক্ত হয়নি (স্থানীয় কর্তৃপক্ষ / সিটি কর্পোরেশন / BRTA)",
+        "organizationEn": "No verified official source yet (Local Authorities / City Corporation / BRTA)",
+        "titleBn": "কোনো অফিসিয়াল স্থানীয় ভাড়ার নথি সংযুক্ত নয়",
+        "titleEn": "No official local fare document linked yet",
+        "originalUrl": null,
+        "additionalSources": [],
+        "publicationOrEffectiveDate": null,
+        "publicationDateNoteBn": "অজানা — এখনো কোনো সরকারি নথি যুক্ত হয়নি।",
+        "reuseTermsStatus": "not-applicable",
+        "reuseTermsCheckedDate": null,
+        "reuseTermsNoteBn": "ডেটা গ্যাপ হিসেবে নথিভুক্ত; কোনো সরকারি নথি অনুলিপি করা হয়নি।"
+      },
+      "fareInfo": {
+        "status": "gap",
+        "currency": "BDT",
+        "summaryBn": "তথ্য অনুপস্থিত (ডেটা গ্যাপ): খুলনা বিভাগের স্থানীয় পরিবহনের যাচাইকৃত ভাড়া এখনো নেই। আন্তঃজেলা ভ্রমণের জন্য জাতীয় BRTA ও রেলওয়ে রেকর্ড দেখুন।",
+        "summaryEn": "Data gap: No verified local transport fares for Khulna division yet. See national BRTA and Railway records for interdistrict travel.",
+        "entries": []
+      },
+      "routes": {
+        "status": "gap",
+        "summaryBn": "তথ্য অনুপস্থিত (ডেটা গ্যাপ): খুলনা বিভাগের স্থানীয় স্ট্যান্ড ও রুট নির্দেশিকা এখনো যুক্ত হয়নি।",
+        "summaryEn": "Data gap: Local stands and route directions in Khulna division are not yet included.",
+        "entries": []
+      },
+      "guidanceItems": [
+        {
+          "id": "khulna-gap-g1",
+          "textBn": "স্থানীয় ইজিবাইক, মাহিন্দ্রা বা অটোরিকশায় ওঠার আগে গন্তব্য ও ভাড়া নিশ্চিত করুন; আন্তঃজেলা বাস ও ট্রেনের জন্য জাতীয় অফিসিয়াল পোর্টাল ব্যবহার করুন।",
+          "textEn": "Confirm destination and fare before boarding local easy-bikes or auto-rickshaws; use national portals for interdistrict trips.",
+          "verificationStatus": "gap",
+          "sourceOrganizationBn": "জনযাত্রা — সাধারণ যাত্রী নির্দেশিকা (সরকারি প্রজ্ঞাপন নয়)",
+          "sourceOrganizationEn": "JonoJatra — General Passenger Guidance (Not an official regulation)",
+          "sourceTitleBn": "জনযাত্রা অমিটারযুক্ত স্থানীয় পরিবহন সাধারণ নির্দেশিকা",
+          "sourceTitleEn": "JonoJatra General Unmetered Local-Transport Guidance",
+          "originalUrl": null,
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-26",
+          "sourceNoteBn": "খুলনা বিভাগের স্থানীয় সরকারি ভাড়ার তালিকা অনুপস্থিত থাকায় সাধারণ নির্দেশিকা প্রদর্শিত।"
+        }
+      ],
+      "keywords": ["খুলনা", "khulna", "যশোর", "সাতক্ষীরা", "কুষ্টিয়া", "স্থানীয়", "ইজিবাইক", "gap"]
+    },
+    {
+      "id": "sylhet-division-local-gap",
+      "titleBn": "সিলেট বিভাগ — নগর ও জেলা পর্যায়ের স্থানীয় পরিবহন (তথ্য অনুপস্থিত)",
+      "titleEn": "Sylhet Division — City & District Local Transport (Data Gap)",
+      "scope": "division",
+      "divisionId": "sylhet",
+      "districtIds": [],
+      "cityOrAreaBn": "সিলেট বিভাগের ৪টি জেলা",
+      "cityOrAreaEn": "All 4 Districts of Sylhet Division",
+      "modeId": "local-auto",
+      "verificationStatus": "gap",
+      "coverage": {
+        "level": "none",
+        "labelBn": "ডেটা গ্যাপ — ৪টি জেলার স্থানীয় পরিবহন তথ্য অনুপস্থিত",
+        "labelEn": "Data gap — local transport data missing across all 4 districts",
+        "gapsBn": [
+          "সিলেট বিভাগের সিএনজি অটোরিকশা, টাউন বাস ও স্থানীয় পরিবহনের যাচাইকৃত ভাড়া নেই।",
+          "স্থানীয় স্ট্যান্ড ও রুট নির্দেশিকা নেই।"
+        ]
+      },
+      "lastVerifiedDate": null,
+      "lastVerificationNoteBn": "সিলেট বিভাগের স্থানীয় পরিবহনের কোনো সরকারি ভাড়ার তালিকা এখনো সংগ্রহ ও যাচাই করা হয়নি।",
+      "lastDataUpdatedDate": "2026-12-26",
+      "source": {
+        "organizationBn": "যাচাইকৃত অফিসিয়াল উৎস এখনো যুক্ত হয়নি (সিলেট সিটি কর্পোরেশন / স্থানীয় কর্তৃপক্ষ / BRTA)",
+        "organizationEn": "No verified official source yet (Sylhet City Corporation / Local Authorities / BRTA)",
+        "titleBn": "কোনো অফিসিয়াল স্থানীয় ভাড়ার নথি সংযুক্ত নয়",
+        "titleEn": "No official local fare document linked yet",
+        "originalUrl": null,
+        "additionalSources": [],
+        "publicationOrEffectiveDate": null,
+        "publicationDateNoteBn": "অজানা — এখনো কোনো সরকারি নথি যুক্ত হয়নি।",
+        "reuseTermsStatus": "not-applicable",
+        "reuseTermsCheckedDate": null,
+        "reuseTermsNoteBn": "ডেটা গ্যাপ হিসেবে নথিভুক্ত; কোনো সরকারি নথি অনুলিপি করা হয়নি।"
+      },
+      "fareInfo": {
+        "status": "gap",
+        "currency": "BDT",
+        "summaryBn": "তথ্য অনুপস্থিত (ডেটা গ্যাপ): সিলেট বিভাগের স্থানীয় সিএনজি, লেগুনা ও নগর পরিবহনের যাচাইকৃত ভাড়া এখনো নেই।",
+        "summaryEn": "Data gap: No verified local CNG, laguna, or town bus fares for Sylhet division yet.",
+        "entries": []
+      },
+      "routes": {
+        "status": "gap",
+        "summaryBn": "তথ্য অনুপস্থিত (ডেটা গ্যাপ): সিলেট বিভাগের স্থানীয় স্ট্যান্ড ও রুট নির্দেশিকা এখনো যুক্ত হয়নি।",
+        "summaryEn": "Data gap: Local stands and route directions in Sylhet division are not yet included.",
+        "entries": []
+      },
+      "guidanceItems": [
+        {
+          "id": "sylhet-gap-g1",
+          "textBn": "সিলেট ও আশেপাশের উপজেলায় যাওয়ার আগে শেয়ার্ড নাকি রিজার্ভ সিএনজি তা নিশ্চিত করে ভাড়া ঠিক নিন; আন্তঃজেলা ভ্রমণে জাতীয় অফিসিয়াল উৎস দেখুন।",
+          "textEn": "Clarify shared vs reserved CNG terms and agree on fares before departure; use national portals for interdistrict travel.",
+          "verificationStatus": "gap",
+          "sourceOrganizationBn": "জনযাত্রা — সাধারণ যাত্রী নির্দেশিকা (সরকারি প্রজ্ঞাপন নয়)",
+          "sourceOrganizationEn": "JonoJatra — General Passenger Guidance (Not an official regulation)",
+          "sourceTitleBn": "জনযাত্রা অমিটারযুক্ত স্থানীয় পরিবহন সাধারণ নির্দেশিকা",
+          "sourceTitleEn": "JonoJatra General Unmetered Local-Transport Guidance",
+          "originalUrl": null,
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-26",
+          "sourceNoteBn": "সিলেট বিভাগের স্থানীয় সরকারি ভাড়ার তালিকা অনুপস্থিত থাকায় সাধারণ নির্দেশিকা প্রদর্শিত।"
+        }
+      ],
+      "keywords": ["সিলেট", "sylhet", "মৌলভীবাজার", "হবিগঞ্জ", "সুনামগঞ্জ", "সিএনজি", "স্থানীয়", "gap"]
+    },
+    {
+      "id": "barishal-division-local-gap",
+      "titleBn": "বরিশাল বিভাগ — স্থানীয় সড়ক ও নদীপারাপার পরিবহন (তথ্য অনুপস্থিত)",
+      "titleEn": "Barishal Division — Local Road & River Crossing Transport (Data Gap)",
+      "scope": "division",
+      "divisionId": "barishal",
+      "districtIds": [],
+      "cityOrAreaBn": "বরিশাল বিভাগের ৬টি জেলা",
+      "cityOrAreaEn": "All 6 Districts of Barishal Division",
+      "modeId": "waterway",
+      "verificationStatus": "gap",
+      "coverage": {
+        "level": "none",
+        "labelBn": "ডেটা গ্যাপ — স্থানীয় ঘাট, ট্রলার ও অটো ভাড়া অনুপস্থিত",
+        "labelEn": "Data gap — local ghats, boats, and auto fares missing",
+        "gapsBn": [
+          "বরিশাল বিভাগের স্থানীয় খেয়াঘাট, ট্রলার ও শহরের ইজিবাইকের যাচাইকৃত ভাড়া নেই।",
+          "ঘাট ও বাস টার্মিনাল সংযোগ নির্দেশিকা নেই।"
+        ]
+      },
+      "lastVerifiedDate": null,
+      "lastVerificationNoteBn": "স্থানীয় ঘাট ও সড়ক পরিবহনের কোনো সরকারি ভাড়ার তালিকা এখনো যাচাই হয়নি; প্রধান নদীপথের জন্য BIWTA পোর্টাল উল্লেখ করা হয়েছে।",
+      "lastDataUpdatedDate": "2026-12-26",
+      "source": {
+        "organizationBn": "বিআইডব্লিউটিএ (BIWTA) / স্থানীয় কর্তৃপক্ষ (যাচাই বাকি)",
+        "organizationEn": "BIWTA / Local Authorities (Review Pending)",
+        "titleBn": "বিআইডব্লিউটিএ মূল পোর্টাল (স্থানীয় ঘাট ও সড়ক ভাড়া অনুপস্থিত)",
+        "titleEn": "BIWTA Main Portal (Local Ghat & Road Fares Missing)",
+        "originalUrl": "https://biwta.gov.bd",
+        "additionalSources": [],
+        "publicationOrEffectiveDate": null,
+        "publicationDateNoteBn": "অজানা / অযাচাইকৃত — স্থানীয় ঘাট ও সড়ক ভাড়ার নথি যুক্ত হয়নি।",
+        "reuseTermsStatus": "unverified",
+        "reuseTermsCheckedDate": "2026-12-26",
+        "reuseTermsNoteBn": "BIWTA পোর্টালে TLS সার্টিফিকেট ত্রুটির কারণে বিষয়বস্তু ও পুনর্ব্যবহার শর্ত যাচাই হয়নি; স্থানীয় তথ্য ডেটা গ্যাপ।"
+      },
+      "fareInfo": {
+        "status": "gap",
+        "currency": "BDT",
+        "summaryBn": "তথ্য অনুপস্থিত (ডেটা গ্যাপ): বরিশাল বিভাগের স্থানীয় খেয়াঘাট, ট্রলার ও অটোরিকশার যাচাইকৃত ভাড়া এখনো নেই।",
+        "summaryEn": "Data gap: No verified local ghat boat, trawler, or auto-rickshaw fares for Barishal division yet.",
+        "entries": []
+      },
+      "routes": {
+        "status": "gap",
+        "summaryBn": "তথ্য অনুপস্থিত (ডেটা গ্যাপ): বরিশাল বিভাগের ঘাট ও বাস টার্মিনাল সংযোগ নির্দেশিকা এখনো যুক্ত হয়নি।",
+        "summaryEn": "Data gap: Ghat and bus terminal access directions in Barishal division are not yet included.",
+        "entries": []
+      },
+      "guidanceItems": [
+        {
+          "id": "barishal-gap-g1",
+          "textBn": "প্রধান নদীপথের লঞ্চ ও স্পিডবোটের ভাড়ার জন্য BIWTA পোর্টাল দেখুন এবং স্থানীয় খেয়াঘাট বা অটোরিকশায় ওঠার আগে নির্ধারিত ভাড়া জেনে নিন।",
+          "textEn": "Check BIWTA for major inland launch/speedboat notices and confirm local ghat or auto fares before boarding.",
+          "verificationStatus": "gap",
+          "sourceOrganizationBn": "বিআইডব্লিউটিএ (BIWTA) ও জনযাত্রা সাধারণ নির্দেশিকা",
+          "sourceOrganizationEn": "BIWTA & JonoJatra General Guidance",
+          "sourceTitleBn": "বিআইডব্লিউটিএ পোর্টাল ও সাধারণ যাত্রী নির্দেশিকা",
+          "sourceTitleEn": "BIWTA Portal & General Passenger Guidance",
+          "originalUrl": "https://biwta.gov.bd",
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-26",
+          "sourceNoteBn": "স্থানীয় ঘাট/সড়ক ডেটা এখনো গ্যাপ এবং BIWTA পোর্টালের বিষয়বস্তু সরাসরি যাচাই হয়নি।"
+        }
+      ],
+      "keywords": ["বরিশাল", "barishal", "ভোলা", "পটুয়াখালী", "পিরোজপুর", "বরগুনা", "ঝালকাঠি", "লঞ্চ", "ঘাট", "gap"]
+    },
+    {
+      "id": "rangpur-division-local-gap",
+      "titleBn": "রংপুর বিভাগ — নগর ও জেলা পর্যায়ের স্থানীয় পরিবহন (তথ্য অনুপস্থিত)",
+      "titleEn": "Rangpur Division — City & District Local Transport (Data Gap)",
+      "scope": "division",
+      "divisionId": "rangpur",
+      "districtIds": [],
+      "cityOrAreaBn": "রংপুর বিভাগের ৮টি জেলা",
+      "cityOrAreaEn": "All 8 Districts of Rangpur Division",
+      "modeId": "local-auto",
+      "verificationStatus": "gap",
+      "coverage": {
+        "level": "none",
+        "labelBn": "ডেটা গ্যাপ — ৮টি জেলার স্থানীয় পরিবহন তথ্য অনুপস্থিত",
+        "labelEn": "Data gap — local transport data missing across all 8 districts",
+        "gapsBn": [
+          "রংপুর মহানগরী ও উত্তরাঞ্চলের ৮ জেলার অটোরিকশা, ইজিবাইক ও স্থানীয় বাসের যাচাইকৃত ভাড়া নেই।",
+          "স্থানীয় স্ট্যান্ড ও রুট নির্দেশিকা নেই।"
+        ]
+      },
+      "lastVerifiedDate": null,
+      "lastVerificationNoteBn": "রংপুর বিভাগের স্থানীয় পরিবহনের কোনো সরকারি ভাড়ার তালিকা এখনো সংগ্রহ ও যাচাই করা হয়নি।",
+      "lastDataUpdatedDate": "2026-12-26",
+      "source": {
+        "organizationBn": "যাচাইকৃত অফিসিয়াল উৎস এখনো যুক্ত হয়নি (রংপুর সিটি কর্পোরেশন / স্থানীয় কর্তৃপক্ষ / BRTA)",
+        "organizationEn": "No verified official source yet (Rangpur City Corporation / Local Authorities / BRTA)",
+        "titleBn": "কোনো অফিসিয়াল স্থানীয় ভাড়ার নথি সংযুক্ত নয়",
+        "titleEn": "No official local fare document linked yet",
+        "originalUrl": null,
+        "additionalSources": [],
+        "publicationOrEffectiveDate": null,
+        "publicationDateNoteBn": "অজানা — এখনো কোনো সরকারি নথি যুক্ত হয়নি।",
+        "reuseTermsStatus": "not-applicable",
+        "reuseTermsCheckedDate": null,
+        "reuseTermsNoteBn": "ডেটা গ্যাপ হিসেবে নথিভুক্ত; কোনো সরকারি নথি অনুলিপি করা হয়নি।"
+      },
+      "fareInfo": {
+        "status": "gap",
+        "currency": "BDT",
+        "summaryBn": "তথ্য অনুপস্থিত (ডেটা গ্যাপ): রংপুর বিভাগের অটোরিকশা, ইজিবাইক ও জেলা অভ্যন্তরীণ বাসের যাচাইকৃত ভাড়া এখনো নেই।",
+        "summaryEn": "Data gap: No verified local auto-rickshaw, easy-bike, or intra-district bus fares for Rangpur division yet.",
+        "entries": []
+      },
+      "routes": {
+        "status": "gap",
+        "summaryBn": "তথ্য অনুপস্থিত (ডেটা গ্যাপ): রংপুর বিভাগের স্থানীয় স্ট্যান্ড ও রুট নির্দেশিকা এখনো যুক্ত হয়নি।",
+        "summaryEn": "Data gap: Local stands and route directions in Rangpur division are not yet included.",
+        "entries": []
+      },
+      "guidanceItems": [
+        {
+          "id": "rangpur-gap-g1",
+          "textBn": "স্থানীয় ব্যাটারি অটো বা রিকশায় ওঠার আগে ভাড়া নিশ্চিত করে নিন; দূরপাল্লার বাস ও ট্রেনের জন্য জাতীয় BRTA ও রেলওয়ে রেকর্ড দেখুন।",
+          "textEn": "Confirm fares upfront for local battery autos or rickshaws; use national BRTA and Railway records for long-distance trips.",
+          "verificationStatus": "gap",
+          "sourceOrganizationBn": "জনযাত্রা — সাধারণ যাত্রী নির্দেশিকা (সরকারি প্রজ্ঞাপন নয়)",
+          "sourceOrganizationEn": "JonoJatra — General Passenger Guidance (Not an official regulation)",
+          "sourceTitleBn": "জনযাত্রা অমিটারযুক্ত স্থানীয় পরিবহন সাধারণ নির্দেশিকা",
+          "sourceTitleEn": "JonoJatra General Unmetered Local-Transport Guidance",
+          "originalUrl": null,
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-26",
+          "sourceNoteBn": "রংপুর বিভাগের স্থানীয় সরকারি ভাড়ার তালিকা অনুপস্থিত থাকায় সাধারণ নির্দেশিকা প্রদর্শিত।"
+        }
+      ],
+      "keywords": ["রংপুর", "rangpur", "দিনাজপুর", "কুড়িগ্রাম", "পঞ্চগড়", "ঠাকুরগাঁও", "অটো", "ইজিবাইক", "gap"]
+    },
+    {
+      "id": "mymensingh-division-local-gap",
+      "titleBn": "ময়মনসিংহ বিভাগ — নগর ও জেলা পর্যায়ের স্থানীয় পরিবহন (তথ্য অনুপস্থিত)",
+      "titleEn": "Mymensingh Division — City & District Local Transport (Data Gap)",
+      "scope": "division",
+      "divisionId": "mymensingh",
+      "districtIds": [],
+      "cityOrAreaBn": "ময়মনসিংহ বিভাগের ৪টি জেলা",
+      "cityOrAreaEn": "All 4 Districts of Mymensingh Division",
+      "modeId": "local-auto",
+      "verificationStatus": "gap",
+      "coverage": {
+        "level": "none",
+        "labelBn": "ডেটা গ্যাপ — ৪টি জেলার স্থানীয় পরিবহন তথ্য অনুপস্থিত",
+        "labelEn": "Data gap — local transport data missing across all 4 districts",
+        "gapsBn": [
+          "ময়মনসিংহ মহানগরী ও ৪ জেলার অটোরিকশা, ইজিবাইক ও স্থানীয় বাসের যাচাইকৃত ভাড়া নেই।",
+          "স্থানীয় স্ট্যান্ড ও রুট নির্দেশিকা নেই।"
+        ]
+      },
+      "lastVerifiedDate": null,
+      "lastVerificationNoteBn": "ময়মনসিংহ বিভাগের স্থানীয় পরিবহনের কোনো সরকারি ভাড়ার তালিকা এখনো সংগ্রহ ও যাচাই করা হয়নি।",
+      "lastDataUpdatedDate": "2026-12-26",
+      "source": {
+        "organizationBn": "যাচাইকৃত অফিসিয়াল উৎস এখনো যুক্ত হয়নি (ময়মনসিংহ সিটি কর্পোরেশন / স্থানীয় কর্তৃপক্ষ / BRTA)",
+        "organizationEn": "No verified official source yet (Mymensingh City Corporation / Local Authorities / BRTA)",
+        "titleBn": "কোনো অফিসিয়াল স্থানীয় ভাড়ার নথি সংযুক্ত নয়",
+        "titleEn": "No official local fare document linked yet",
+        "originalUrl": null,
+        "additionalSources": [],
+        "publicationOrEffectiveDate": null,
+        "publicationDateNoteBn": "অজানা — এখনো কোনো সরকারি নথি যুক্ত হয়নি।",
+        "reuseTermsStatus": "not-applicable",
+        "reuseTermsCheckedDate": null,
+        "reuseTermsNoteBn": "ডেটা গ্যাপ হিসেবে নথিভুক্ত; কোনো সরকারি নথি অনুলিপি করা হয়নি।"
+      },
+      "fareInfo": {
+        "status": "gap",
+        "currency": "BDT",
+        "summaryBn": "তথ্য অনুপস্থিত (ডেটা গ্যাপ): ময়মনসিংহ বিভাগের অটোরিকশা, ইজিবাইক ও স্থানীয় বাসের যাচাইকৃত ভাড়া এখনো নেই।",
+        "summaryEn": "Data gap: No verified local auto-rickshaw, easy-bike, or town bus fares for Mymensingh division yet.",
+        "entries": []
+      },
+      "routes": {
+        "status": "gap",
+        "summaryBn": "তথ্য অনুপস্থিত (ডেটা গ্যাপ): ময়মনসিংহ বিভাগের স্থানীয় স্ট্যান্ড ও রুট নির্দেশিকা এখনো যুক্ত হয়নি।",
+        "summaryEn": "Data gap: Local stands and route directions in Mymensingh division are not yet included.",
+        "entries": []
+      },
+      "guidanceItems": [
+        {
+          "id": "mymensingh-gap-g1",
+          "textBn": "স্থানীয় অটোরিকশা বা ইজিবাইকে ওঠার আগে গন্তব্য ও ভাড়া নিশ্চিত করুন; আন্তঃজেলা ভ্রমণের জন্য জাতীয় BRTA ও রেলওয়ে রেকর্ড দেখুন।",
+          "textEn": "Confirm destination and fare upfront for local auto-rickshaws or easy-bikes; use national BRTA and Railway records for interdistrict travel.",
+          "verificationStatus": "gap",
+          "sourceOrganizationBn": "জনযাত্রা — সাধারণ যাত্রী নির্দেশিকা (সরকারি প্রজ্ঞাপন নয়)",
+          "sourceOrganizationEn": "JonoJatra — General Passenger Guidance (Not an official regulation)",
+          "sourceTitleBn": "জনযাত্রা অমিটারযুক্ত স্থানীয় পরিবহন সাধারণ নির্দেশিকা",
+          "sourceTitleEn": "JonoJatra General Unmetered Local-Transport Guidance",
+          "originalUrl": null,
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-26",
+          "sourceNoteBn": "ময়মনসিংহ বিভাগের স্থানীয় সরকারি ভাড়ার তালিকা অনুপস্থিত থাকায় সাধারণ নির্দেশিকা প্রদর্শিত।"
+        }
+      ],
+      "keywords": ["ময়মনসিংহ", "mymensingh", "জামালপুর", "নেত্রকোণা", "শেরপুর", "অটো", "ইজিবাইক", "gap"]
+    }
+  ]
+}

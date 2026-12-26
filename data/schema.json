@@ -1,0 +1,277 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jonojatra.local/schemas/transport-records.schema.json",
+  "title": "JonoJatra Transport Records & Provenance Schema",
+  "description": "Extensible nationwide Bangladesh public-transport schema enforcing per-item provenance (source organization, title, original URL, publication/effective date, last verification date, and last data update date separate from app version), reuse-term checks, coverage limits, and explicit gaps.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "datasetVersion",
+    "lastDataUpdatedDate",
+    "lastDatasetReviewDate",
+    "dataDelivery",
+    "policy",
+    "records"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "string" },
+    "datasetVersion": { "type": "string" },
+    "lastDataUpdatedDate": { "type": "string", "format": "date" },
+    "lastDatasetReviewDate": { "type": "string", "format": "date" },
+    "dataDelivery": {
+      "type": "object",
+      "required": ["mode", "isLive", "noticeBn", "noticeEn"],
+      "properties": {
+        "mode": { "type": "string", "const": "bundled-release" },
+        "isLive": { "type": "boolean", "const": false },
+        "noticeBn": { "type": "string" },
+        "noticeEn": { "type": "string" }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "required": ["noFabrication", "reuseCheckRequired", "summaryBn", "summaryEn"],
+      "properties": {
+        "noFabrication": { "type": "boolean" },
+        "reuseCheckRequired": { "type": "boolean" },
+        "summaryBn": { "type": "string" },
+        "summaryEn": { "type": "string" }
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "titleBn",
+          "titleEn",
+          "scope",
+          "divisionId",
+          "districtIds",
+          "modeId",
+          "verificationStatus",
+          "coverage",
+          "lastVerifiedDate",
+          "lastVerificationNoteBn",
+          "lastDataUpdatedDate",
+          "source",
+          "fareInfo",
+          "routes",
+          "guidanceItems"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "titleBn": { "type": "string", "minLength": 1 },
+          "titleEn": { "type": "string", "minLength": 1 },
+          "scope": {
+            "type": "string",
+            "enum": ["national", "interdistrict", "division", "district", "city"]
+          },
+          "divisionId": { "type": ["string", "null"] },
+          "districtIds": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "cityOrAreaBn": { "type": ["string", "null"] },
+          "cityOrAreaEn": { "type": ["string", "null"] },
+          "modeId": {
+            "type": "string",
+            "enum": [
+              "bus-city",
+              "bus-interdistrict",
+              "train",
+              "metro",
+              "waterway",
+              "local-auto"
+            ]
+          },
+          "verificationStatus": {
+            "type": "string",
+            "enum": ["verified", "source-linked", "stale", "unverified", "gap"]
+          },
+          "coverage": {
+            "type": "object",
+            "required": ["level", "labelBn", "labelEn", "gapsBn"],
+            "properties": {
+              "level": {
+                "type": "string",
+                "enum": ["none", "limited", "partial", "verified-scope"]
+              },
+              "labelBn": { "type": "string" },
+              "labelEn": { "type": "string" },
+              "gapsBn": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            }
+          },
+          "lastVerifiedDate": { "type": ["string", "null"] },
+          "lastVerificationNoteBn": { "type": "string" },
+          "lastDataUpdatedDate": { "type": "string", "format": "date" },
+          "source": {
+            "type": "object",
+            "required": [
+              "organizationBn",
+              "organizationEn",
+              "titleBn",
+              "titleEn",
+              "originalUrl",
+              "publicationOrEffectiveDate",
+              "publicationDateNoteBn",
+              "reuseTermsStatus",
+              "reuseTermsCheckedDate",
+              "reuseTermsNoteBn"
+            ],
+            "properties": {
+              "organizationBn": { "type": "string" },
+              "organizationEn": { "type": "string" },
+              "titleBn": { "type": "string" },
+              "titleEn": { "type": "string" },
+              "originalUrl": { "type": ["string", "null"] },
+              "additionalSources": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["organizationBn", "titleBn", "originalUrl"],
+                  "properties": {
+                    "organizationBn": { "type": "string" },
+                    "titleBn": { "type": "string" },
+                    "originalUrl": { "type": "string" }
+                  }
+                }
+              },
+              "publicationOrEffectiveDate": { "type": ["string", "null"] },
+              "publicationDateNoteBn": { "type": "string" },
+              "reuseTermsStatus": {
+                "type": "string",
+                "enum": ["cleared", "unverified", "not-cleared", "restricted", "not-applicable"]
+              },
+              "reuseTermsCheckedDate": { "type": ["string", "null"] },
+              "reuseTermsNoteBn": { "type": "string" }
+            }
+          },
+          "fareInfo": {
+            "type": "object",
+            "required": ["status", "summaryBn", "summaryEn", "entries"],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["verified", "not-imported", "unverified-stale", "gap"]
+              },
+              "currency": { "type": "string" },
+              "summaryBn": { "type": "string" },
+              "summaryEn": { "type": "string" },
+              "entries": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/fareItem" }
+              }
+            }
+          },
+          "routes": {
+            "type": "object",
+            "required": ["status", "summaryBn", "summaryEn", "entries"],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["verified", "partial", "gap"]
+              },
+              "summaryBn": { "type": "string" },
+              "summaryEn": { "type": "string" },
+              "entries": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/routeItem" }
+              }
+            }
+          },
+          "guidanceItems": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "$ref": "#/$defs/guidanceItem" }
+          },
+          "keywords": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "itemProvenance": {
+      "type": "object",
+      "required": [
+        "sourceOrganizationBn",
+        "sourceOrganizationEn",
+        "sourceTitleBn",
+        "sourceTitleEn",
+        "originalUrl",
+        "publicationOrEffectiveDate",
+        "lastVerifiedDate",
+        "lastDataUpdatedDate",
+        "verificationStatus"
+      ],
+      "properties": {
+        "sourceOrganizationBn": { "type": "string", "minLength": 1 },
+        "sourceOrganizationEn": { "type": "string", "minLength": 1 },
+        "sourceTitleBn": { "type": "string", "minLength": 1 },
+        "sourceTitleEn": { "type": "string", "minLength": 1 },
+        "originalUrl": { "type": ["string", "null"] },
+        "publicationOrEffectiveDate": { "type": ["string", "null"] },
+        "lastVerifiedDate": { "type": ["string", "null"] },
+        "lastDataUpdatedDate": { "type": "string", "format": "date" },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["verified", "source-linked", "stale", "unverified", "gap"]
+        },
+        "sourceNoteBn": { "type": "string" }
+      }
+    },
+    "fareItem": {
+      "allOf": [
+        { "$ref": "#/$defs/itemProvenance" },
+        {
+          "type": "object",
+          "required": ["id", "labelBn", "amountBdt"],
+          "properties": {
+            "id": { "type": "string" },
+            "labelBn": { "type": "string" },
+            "labelEn": { "type": "string" },
+            "amountBdt": { "type": "number" },
+            "unitBn": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "routeItem": {
+      "allOf": [
+        { "$ref": "#/$defs/itemProvenance" },
+        {
+          "type": "object",
+          "required": ["id", "nameBn", "summaryBn"],
+          "properties": {
+            "id": { "type": "string" },
+            "nameBn": { "type": "string" },
+            "nameEn": { "type": "string" },
+            "summaryBn": { "type": "string" },
+            "hubs": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      ]
+    },
+    "guidanceItem": {
+      "allOf": [
+        { "$ref": "#/$defs/itemProvenance" },
+        {
+          "type": "object",
+          "required": ["id", "textBn", "textEn"],
+          "properties": {
+            "id": { "type": "string" },
+            "textBn": { "type": "string", "minLength": 1 },
+            "textEn": { "type": "string", "minLength": 1 }
+          }
+        }
+      ]
+    }
+  }
+}

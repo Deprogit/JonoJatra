@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="জনযাত্রা আইকন">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d7a58"/>
+      <stop offset="100%" stop-color="#074d37"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="168" fill="#ffffff" fill-opacity="0.08"/>
+  <!-- Stylized transit route arc -->
+  <path d="M118 336 C168 232, 344 232, 394 336" fill="none" stroke="#ffffff" stroke-width="24" stroke-linecap="round"/>
+  <!-- Route nodes -->
+  <circle cx="136" cy="322" r="24" fill="#ffffff"/>
+  <circle cx="376" cy="322" r="24" fill="#ffffff"/>
+  <!-- Central crimson beacon -->
+  <circle cx="256" cy="210" r="54" fill="#e03a3e" stroke="#ffffff" stroke-width="14"/>
+  <!-- Inner directional chevron -->
+  <path d="M238 214 L256 194 L274 214" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Base horizon bar -->
+  <rect x="148" y="374" width="216" height="22" rx="11" fill="#ffffff" fill-opacity="0.9"/>
+</svg>
