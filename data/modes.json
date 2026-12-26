@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "1.0.0",
+  "modes": [
+    {
+      "id": "bus-city",
+      "nameBn": "নগর ও মেট্রো বাস",
+      "nameEn": "City & Metro Bus",
+      "shortBn": "সিটি বাস",
+      "icon": "bus-city",
+      "descriptionBn": "ঢাকা, চট্টগ্রাম ও অন্যান্য মহানগরীর অভ্যন্তরীণ বাস ও মিনিবাস সার্ভিস।",
+      "descriptionEn": "Intra-city bus and minibus services across metro areas."
+    },
+    {
+      "id": "bus-interdistrict",
+      "nameBn": "আন্তঃজেলা ও দূরপাল্লার বাস",
+      "nameEn": "Interdistrict Bus",
+      "shortBn": "দূরপাল্লা বাস",
+      "icon": "bus-interdistrict",
+      "descriptionBn": "এক জেলা থেকে অন্য জেলায় চলাচলকারী মহাসড়ক ও দূরপাল্লার বাস সার্ভিস।",
+      "descriptionEn": "Interdistrict and long-distance highway bus services across Bangladesh."
+    },
+    {
+      "id": "train",
+      "nameBn": "রেলওয়ে (ট্রেন)",
+      "nameEn": "Bangladesh Railway (Train)",
+      "shortBn": "ট্রেন",
+      "icon": "train",
+      "descriptionBn": "বাংলাদেশ রেলওয়ের আন্তঃনগর, মেইল, এক্সপ্রেস, কমিউটার ও লোকাল ট্রেন।",
+      "descriptionEn": "Intercity, mail/express, commuter, and local passenger trains."
+    },
+    {
+      "id": "metro",
+      "nameBn": "মেট্রোরেল",
+      "nameEn": "Metro Rail",
+      "shortBn": "মেট্রোরেল",
+      "icon": "metro",
+      "descriptionBn": "ঢাকা মেট্রোরেল (এমআরটি) দ্রুতগতির নগর রেল পরিবহন।",
+      "descriptionEn": "Dhaka Mass Rapid Transit (MRT) urban rail service."
+    },
+    {
+      "id": "waterway",
+      "nameBn": "নৌপথ (লঞ্চ ও ফেরি)",
+      "nameEn": "Waterway (Launch & Ferry)",
+      "shortBn": "নৌপথ",
+      "icon": "waterway",
+      "descriptionBn": "অভ্যন্তরীণ নদী ও উপকূলীয় পথের লঞ্চ, ফেরি, স্পিডবোট ও স্থানীয় নৌযান।",
+      "descriptionEn": "Inland river and coastal passenger launches, ferries, speedboats, and boats."
+    },
+    {
+      "id": "local-auto",
+      "nameBn": "স্থানীয় পরিবহন (অটো, সিএনজি ও অন্যান্য)",
+      "nameEn": "Local Transport (Auto, CNG & Others)",
+      "shortBn": "স্থানীয় অটো",
+      "icon": "local-auto",
+      "descriptionBn": "জেলা ও নগর পর্যায়ের অটোরিকশা, ব্যাটারিচালিত ইজিবাইক, সিএনজি, লেগুনা ও রিকশা।",
+      "descriptionEn": "City and district auto-rickshaws, battery easy-bikes, CNGs, lagunas, and rickshaws."
+    }
+  ]
+}

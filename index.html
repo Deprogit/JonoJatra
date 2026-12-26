@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="জনযাত্রা (JonoJatra) — বাংলাদেশের সকল বিভাগ ও জেলার গণপরিবহন (বাস, ট্রেন, মেট্রোরেল, নৌপথ ও স্থানীয় পরিবহন) সংক্রান্ত যাচাইযোগ্য অফিসিয়াল উৎস, ভাড়া-তথ্য ও যাত্রী নির্দেশিকা।">
+  <meta name="theme-color" content="#0b6e4f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="জনযাত্রা">
+  <title>জনযাত্রা (JonoJatra) — বাংলাদেশ গণপরিবহন তথ্য ড্যাশবোর্ড</title>
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./assets/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">মূল বিষয়বস্তুতে যান</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html" aria-label="জনযাত্রা মূল পাতা">
+        <img class="brand-icon" src="./assets/icons/icon.svg" alt="" width="40" height="40">
+        <div>
+          <p class="brand-title">জনযাত্রা <span class="en-sub">(JonoJatra)</span></p>
+          <p class="brand-subtitle">
+            অ্যাপ সংস্করণ: <span id="header-app-version">0.2.0-mvp</span>
+            • ডেটা হালনাগাদ: <span id="header-data-updated">—</span>
+          </p>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <span id="network-status" class="network-pill" role="status" aria-live="polite">
+          <span class="network-dot" aria-hidden="true"></span>
+          <span id="network-status-text">অনলাইন</span>
+        </span>
+        <button id="btn-install-pwa" class="btn btn-primary btn-sm" type="button" hidden>
+          অ্যাপ ইনস্টল করুন
+        </button>
+        <button id="btn-open-install-guide" class="btn btn-subtle btn-sm" type="button">
+          ইনস্টল ও iOS গাইড
+        </button>
+        <button id="btn-toggle-lang" class="btn btn-sm" type="button" aria-pressed="false" title="ইংরেজি সহায়ক লেবেল চালু বা বন্ধ করুন">
+          বাংলা / EN
+        </button>
+        <button id="btn-toggle-theme" class="btn btn-sm" type="button" title="লাইট বা ডার্ক থিম পরিবর্তন করুন">
+          থিম: স্বয়ংক্রিয়
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="ios-safari-banner" class="ios-banner" role="region" aria-label="iOS Safari ইনস্টল নির্দেশিকা" hidden>
+    <div class="container ios-banner-inner">
+      <div>
+        <strong>iPhone / iPad-এ হোম স্ক্রিনে যোগ করুন:</strong>
+        Safari-র <strong>Share</strong> বোতামে ট্যাপ করে <strong>“Add to Home Screen”</strong> বেছে নিন, তাহলে জনযাত্রা অফলাইনেও অ্যাপের মতো খুলবে।
+      </div>
+      <div class="ios-banner-actions">
+        <button id="btn-ios-banner-guide" class="btn btn-primary btn-sm" type="button">ধাপগুলো দেখুন</button>
+        <button id="btn-ios-banner-dismiss" class="btn btn-sm" type="button" aria-label="বার্তাটি বন্ধ করুন">বন্ধ</button>
+      </div>
+    </div>
+  </div>
+
+  <main id="main-content" class="container">
+    <div id="load-error-banner" class="alert-banner" role="alert" hidden></div>
+
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="hero-card">
+        <span class="hero-eyebrow">দেশব্যাপী গণপরিবহন • ৮ বিভাগ, ৬৪ জেলা • অফলাইন বান্ডেল্ড ডেটা (লাইভ নয়)</span>
+        <h1 id="hero-heading">
+          বাংলাদেশের গণপরিবহনের যাচাইযোগ্য উৎস, তারিখ ও স্বচ্ছ যাত্রী নির্দেশিকা
+        </h1>
+        <p class="hero-lead">
+          সিটি বাস, আন্তঃজেলা বাস, বাংলাদেশ রেলওয়ে, ঢাকা মেট্রোরেল, নৌপথ (লঞ্চ/ফেরি) এবং জেলা-নগর পর্যায়ের স্থানীয় পরিবহনের (যেমন রাজশাহীর অটোরিকশা/ইজিবাইক) জন্য একটি অফলাইন-সক্ষম ও উৎস-স্বচ্ছ তথ্য ড্যাশবোর্ড।
+          <span class="en-sub-block">A nationwide, offline-capable Bangladesh public-transport dashboard with full per-item provenance, verification dates, and explicit data gaps.</span>
+        </p>
+
+        <div class="notice-stack">
+          <div class="policy-note" role="note">
+            <strong>তথ্য-স্বচ্ছতা নীতি (Data Transparency):</strong>
+            <span id="policy-summary-bn">কোনো অনুমানভিত্তিক ভাড়া, রুট, উৎস বা তারিখ তৈরি করা হয় না। প্রতিটি আইটেমের সাথে উৎস সংস্থা, শিরোনাম, মূল লিংক, প্রকাশ/কার্যকর তারিখ, সর্বশেষ যাচাই তারিখ ও ডেটা হালনাগাদ তারিখ আলাদাভাবে দেখানো হয়।</span>
+            <span id="policy-summary-en" class="en-sub-block"></span>
+          </div>
+
+          <div class="bundled-note" role="note">
+            <strong>বান্ডেল্ড ডেটা (লাইভ নয়):</strong>
+            <span id="bundled-notice-bn">এই অ্যাপের তথ্যগুলো অ্যাপের রিলিজের সাথে অফলাইনে বান্ডেল করা—কোনো লাইভ সার্ভার নেই।</span>
+            <span id="bundled-notice-en" class="en-sub-block"></span>
+            <div class="version-pills">
+              <span class="version-pill">অ্যাপ সংস্করণ: <strong id="hero-app-version">0.2.0-mvp</strong></span>
+              <span class="version-pill">ডেটাসেট সংস্করণ: <strong id="hero-dataset-version">—</strong></span>
+              <span class="version-pill">সর্বশেষ ডেটা হালনাগাদ: <strong id="hero-data-updated">—</strong></span>
+              <span class="version-pill">সর্বশেষ ডেটা পর্যালোচনা: <strong id="hero-dataset-review">—</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div id="metrics-grid" class="metrics-grid" aria-label="দেশব্যাপী তথ্য ও যাচাইকরণ সারসংক্ষেপ"></div>
+      </div>
+    </section>
+
+    <div class="tabs-bar" role="tablist" aria-label="ড্যাশবোর্ড বিভাগসমূহ">
+      <button id="tab-records" class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="panel-records">
+        পরিবহন ও উৎস তথ্য
+      </button>
+      <button id="tab-districts" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-districts">
+        ৬৪ জেলা কভারেজ
+      </button>
+      <button id="tab-sources" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-sources">
+        সম্পূর্ণ উৎস নিবন্ধন ও হালনাগাদ প্রক্রিয়া
+      </button>
+    </div>
+
+    <!-- Tab 1: Transport Explorer -->
+    <section id="panel-records" class="tab-panel" role="tabpanel" aria-labelledby="tab-records">
+      <section class="filter-panel" aria-label="তথ্য অনুসন্ধান ও ফিল্টার">
+        <div class="filter-row">
+          <div class="field">
+            <label for="search-input">খুঁজুন (জেলা, মাধ্যম, উৎস সংস্থা বা কীওয়ার্ড)</label>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="যেমন: ঢাকা, রাজশাহী, BRTA, ট্রেন, মেট্রোরেল, লঞ্চ, অটোরিকশা..."
+              autocomplete="off"
+            >
+          </div>
+          <div class="field">
+            <label for="division-select">বিভাগ নির্বাচন করুন</label>
+            <select id="division-select">
+              <option value="all">সকল বিভাগ (৮টি)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="district-select">জেলা নির্বাচন করুন</label>
+            <select id="district-select">
+              <option value="all">সকল জেলা (৬৪টি)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="chips-group">
+          <p class="chips-label">পরিবহনের মাধ্যম</p>
+          <div id="mode-chips" class="chips-list" role="group" aria-label="পরিবহনের মাধ্যম ফিল্টার"></div>
+        </div>
+
+        <div class="chips-group">
+          <p class="chips-label">যাচাইকরণ অবস্থা</p>
+          <div id="status-chips" class="chips-list" role="group" aria-label="যাচাইকরণ অবস্থা ফিল্টার"></div>
+        </div>
+
+        <div class="filter-footer">
+          <div class="checkbox-row">
+            <label class="checkbox-label">
+              <input id="toggle-include-national" type="checkbox" checked>
+              <span>জেলা/বিভাগ বাছাইয়ে জাতীয় উৎস (আন্তঃজেলা বাস, রেল, নৌপথ) দেখাও</span>
+            </label>
+            <label class="checkbox-label">
+              <input id="toggle-only-saved" type="checkbox">
+              <span>শুধু সংরক্ষিত তালিকা (<span id="saved-count">০</span>)</span>
+            </label>
+          </div>
+          <button id="btn-reset-filters" class="btn btn-sm" type="button">ফিল্টার রিসেট করুন</button>
+        </div>
+      </section>
+
+      <div class="results-bar">
+        <div id="results-count" aria-live="polite">তথ্য লোড হচ্ছে...</div>
+        <div id="active-location-note"></div>
+      </div>
+
+      <div id="records-grid" class="records-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- Tab 2: 64-District Coverage Explorer -->
+    <section id="panel-districts" class="tab-panel" role="tabpanel" aria-labelledby="tab-districts" hidden>
+      <div class="coverage-intro">
+        <h2>বাংলাদেশের ৬৪ জেলা ও ৮ বিভাগের বাস্তব কভারেজ চিত্র</h2>
+        <p>
+          এখানে অসম্পূর্ণ বা সীমিত কভারেজ গোপন না করে প্রতিটি জেলার প্রকৃত তথ্য-অবস্থা দেখানো হয়েছে। যেকোনো জেলায় ক্লিক করলে সেই জেলার জন্য প্রযোজ্য জাতীয় ও স্থানীয় রেকর্ড এবং ডেটা গ্যাপ একসাথে দেখা যাবে।
+          <span class="en-sub-block">Honest coverage across all 8 divisions and 64 districts of Bangladesh. Select any district to inspect applicable national portals and explicit local gaps.</span>
+        </p>
+        <div class="chips-list" aria-label="অবস্থার রঙের নির্দেশিকা">
+          <span class="status-badge status-verified">✓ যাচাইকৃত</span>
+          <span class="status-badge status-source-linked">↗ অফিসিয়াল উৎস সংযুক্ত</span>
+          <span class="status-badge status-stale">⏱ পুরনো / অযাচাইকৃত</span>
+          <span class="status-badge status-unverified">? অযাচাইকৃত</span>
+          <span class="status-badge status-gap">! তথ্য অনুপস্থিত (গ্যাপ)</span>
+        </div>
+      </div>
+      <div id="divisions-grid" class="divisions-grid"></div>
+    </section>
+
+    <!-- Tab 3: Sources & Update Workflow -->
+    <section id="panel-sources" class="tab-panel" role="tabpanel" aria-labelledby="tab-sources" hidden>
+      <div class="guide-grid">
+        <article class="guide-card">
+          <h2>উৎস যাচাই, পুনর্ব্যবহার শর্ত ও বান্ডেল্ড রিলিজ নীতি</h2>
+          <p>
+            কোনো সরকারি পিডিএফ বা ভাড়ার টেবিলের পুনর্ব্যবহারের শর্ত (reuse terms) ও বর্তমান কার্যকারিতা সরাসরি নিশ্চিত না হওয়া পর্যন্ত তা অনুলিপি করা হয় না। এই অ্যাপে কোনো ব্যাকএন্ড বা লাইভ ফিড নেই—বান্ডেল্ড ডেটা শুধুমাত্র যাচাইকৃত রিলিজের মাধ্যমে হালনাগাদ হয়।
+          </p>
+          <p class="en-sub-block">
+            Source PDFs and fare tables are not copied unless reuse terms and current validity are directly confirmed. This no-backend PWA uses bundled data updated through releases.
+          </p>
+        </article>
+
+        <article class="guide-card">
+          <h2>নতুন তথ্য যাচাই ও হালনাগাদের ধাপ</h2>
+          <ol class="steps-list">
+            <li>মূল সরকারি সংস্থার ওয়েবসাইট থেকে উৎস শিরোনাম, স্থায়ী URL, প্রকাশ/কার্যকরের তারিখ ও পুনর্ব্যবহার শর্ত যাচাই করুন।</li>
+            <li>প্রতিটি ভাড়া, রুট ও নির্দেশিকা আইটেমে আলাদা <code>sourceOrganization</code>, <code>sourceTitle</code>, <code>originalUrl</code>, <code>publicationOrEffectiveDate</code>, <code>lastVerifiedDate</code> এবং <code>lastDataUpdatedDate</code> যুক্ত করুন।</li>
+            <li>অজানা তারিখ, সীমিত কভারেজ ও ডেটা গ্যাপ স্পষ্টভাবে চিহ্নিত রাখুন—কখনোই অনুমান করে মান বসাবেন না।</li>
+            <li><code>sw.js</code>-এর <code>CACHE_VERSION</code> বাড়ান এবং <code>node --test</code> চালিয়ে যাচাই করুন (বিস্তারিত <code>docs/PROVENANCE_AND_REVIEW.md</code> ও <code>docs/UPDATE_WORKFLOW.md</code>-এ)।</li>
+          </ol>
+        </article>
+      </div>
+
+      <div class="sources-table-wrap">
+        <table class="sources-table">
+          <caption class="sr-only">জনযাত্রায় সংযুক্ত প্রতিটি রেকর্ডের উৎস সংস্থা, শিরোনাম, মূল লিংক, তারিখ, পুনর্ব্যবহার শর্ত ও কভারেজ তালিকা</caption>
+          <thead>
+            <tr>
+              <th scope="col">রেকর্ড, এলাকা ও কভারেজ</th>
+              <th scope="col">উৎস সংস্থা, শিরোনাম ও মূল লিংক</th>
+              <th scope="col">তারিখসমূহ (প্রকাশ • যাচাই • ডেটা হালনাগাদ)</th>
+              <th scope="col">পুনর্ব্যবহার শর্ত ও অবস্থা</th>
+            </tr>
+          </thead>
+          <tbody id="sources-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>জনযাত্রা (JonoJatra)</strong> — অফলাইন-সক্ষম, ব্যাকএন্ড-বিহীন বাংলাদেশ গণপরিবহন তথ্য ড্যাশবোর্ড (বান্ডেল্ড ডেটা, লাইভ নয়)।
+        <br>
+        <span>
+          অ্যাপ সংস্করণ: <strong id="footer-app-version">0.2.0-mvp</strong>
+          • ডেটাসেট সংস্করণ: <strong id="footer-dataset-version">—</strong>
+          • সর্বশেষ ডেটা হালনাগাদ: <strong id="footer-data-updated">—</strong>
+        </span>
+      </div>
+      <div>
+        <button id="btn-footer-install" class="btn btn-sm" type="button">অ্যাপ ইনস্টল / iOS গাইড</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Record Detail Dialog -->
+  <dialog id="detail-dialog" class="app-dialog" aria-labelledby="detail-dialog-title">
+    <div class="dialog-header">
+      <div>
+        <div id="detail-dialog-badges"></div>
+        <h2 id="detail-dialog-title">বিস্তারিত ও উৎস তথ্য</h2>
+      </div>
+      <button id="btn-close-detail" class="btn btn-sm" type="button" aria-label="বিস্তারিত উইন্ডো বন্ধ করুন">✕ বন্ধ</button>
+    </div>
+    <div id="detail-dialog-body" class="dialog-body"></div>
+    <div class="dialog-footer">
+      <button id="btn-detail-save" class="btn btn-subtle" type="button">সংরক্ষণ করুন</button>
+      <a id="btn-detail-source-link" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer" hidden>
+        মূল অফিসিয়াল লিংক খুলুন ↗
+      </a>
+      <button id="btn-detail-done" class="btn" type="button">বন্ধ করুন</button>
+    </div>
+  </dialog>
+
+  <!-- Install & iOS Safari Guidance Dialog -->
+  <dialog id="install-dialog" class="app-dialog" aria-labelledby="install-dialog-title">
+    <div class="dialog-header">
+      <h2 id="install-dialog-title">মোবাইল ও ডেস্কটপে জনযাত্রা ইনস্টল গাইড (PWA)</h2>
+      <button id="btn-close-install" class="btn btn-sm" type="button" aria-label="ইনস্টল গাইড বন্ধ করুন">✕ বন্ধ</button>
+    </div>
+    <div class="dialog-body">
+      <section class="detail-section">
+        <h3>iOS Safari (iPhone ও iPad) — হোম স্ক্রিনে যোগ করুন</h3>
+        <p>
+          iOS Safari-তে স্বয়ংক্রিয় ইনস্টল পপ-আপ থাকে না; নিচের ৪টি ধাপ অনুসরণ করে সহজেই অ্যাপ হিসেবে যোগ করুন:
+        </p>
+        <ol class="steps-list">
+          <li><strong>Safari</strong> ব্রাউজারে জনযাত্রা পাতাটি খুলুন (Chrome বা অন্যান্য iOS ব্রাউজারের বদলে Safari ব্যবহার করুন)।</li>
+          <li>স্ক্রিনের নিচের (বা iPad-এ ওপরের) টুলবার থেকে <strong>Share (শেয়ার — বক্সের ওপর তীর চিহ্ন ⬆)</strong> আইকনে ট্যাপ করুন।</li>
+          <li>মেনু স্ক্রল করে <strong>“Add to Home Screen” (হোম স্ক্রিনে যোগ করুন)</strong> নির্বাচন করুন।</li>
+          <li>নাম <strong>“জনযাত্রা”</strong> ঠিক রেখে ওপরের ডানদিকে <strong>“Add” (যোগ করুন)</strong> ট্যাপ করুন।</li>
+        </ol>
+        <p class="en-sub-block">
+          On iPhone/iPad Safari: tap the Share button, choose “Add to Home Screen”, and tap “Add” to launch JonoJatra like an offline-ready app.
+        </p>
+      </section>
+
+      <section class="detail-section">
+        <h3>Android (Chrome / Edge) ও Desktop (Chrome / Edge)</h3>
+        <p id="install-prompt-status">
+          সমর্থিত ব্রাউজারে HTTPS অথবা <code>localhost</code>-এ খুললে অ্যাড্রেস বারের ইনস্টল আইকন অথবা ওপরের <strong>“অ্যাপ ইনস্টল করুন”</strong> বোতামে ক্লিক করে সরাসরি ইনস্টল করা যাবে।
+        </p>
+        <div id="dialog-install-cta-wrap" hidden>
+          <button id="btn-dialog-install-now" class="btn btn-primary" type="button">এখনই ইনস্টল করুন</button>
+        </div>
+      </section>
+
+      <section class="detail-section">
+        <h3>অফলাইন ও বান্ডেল্ড ডেটার সীমাবদ্ধতা</h3>
+        <ul class="guidance-list">
+          <li>একবার অনলাইনে লোড হলে ড্যাশবোর্ড, ৬৪ জেলার তালিকা, প্রতিটি আইটেমের উৎস তথ্য ও সংরক্ষিত রেকর্ড অফলাইনেও দেখা যাবে।</li>
+          <li>বান্ডেল্ড ডেটা লাইভ নয়; নতুন রিলিজ এলে ইন্টারনেটে যুক্ত হলে অ্যাপটি হালনাগাদ হয়।</li>
+          <li>BRTA, DMTCL, বাংলাদেশ রেলওয়ে বা BIWTA-এর মূল বহিঃস্থ ওয়েবসাইট খুলতে সক্রিয় ইন্টারনেট সংযোগ প্রয়োজন হবে।</li>
+        </ul>
+      </section>
+    </div>
+    <div class="dialog-footer">
+      <button id="btn-install-done" class="btn btn-primary" type="button">বুঝেছি</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="./assets/js/app.js"></script>
+</body>
+</html>
