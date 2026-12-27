@@ -912,3 +912,78 @@ html[data-theme=dark] .map-place-card .place-actions button.is-dest{
     height:clamp(310px,50dvh,410px);
   }
 }
+
+/* =========================================================================
+   In-App PWA Update Notification Banner
+   ========================================================================= */
+.update-banner{
+  position:fixed;
+  right:16px;
+  bottom:20px;
+  z-index:48;
+  width:min(410px,calc(100vw - 24px));
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:13px 15px;
+  border-radius:16px;
+  background:var(--surface);
+  color:var(--text);
+  border:1.5px solid color-mix(in srgb,var(--brand) 65%,var(--border));
+  box-shadow:0 14px 36px rgba(4,14,28,.34);
+}
+.update-banner-body{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+}
+.update-dot{
+  flex-shrink:0;
+  width:10px;
+  height:10px;
+  margin-top:6px;
+  border-radius:50%;
+  background:var(--brand);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 24%,transparent);
+}
+.update-banner-text{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  min-width:0;
+}
+.update-banner-text strong{
+  font-size:.94rem;
+  font-weight:800;
+  color:var(--text);
+}
+.update-banner-text span{
+  font-size:.8rem;
+  color:var(--text-muted);
+  line-height:1.4;
+}
+.update-banner-actions{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.update-banner-actions #btn-apply-update{
+  flex:1;
+  min-height:40px;
+  border-radius:10px;
+  font-weight:750;
+}
+.update-banner-actions #btn-dismiss-update{
+  min-height:40px;
+  border-radius:10px;
+  padding-inline:14px;
+}
+@media(max-width:850px){
+  .update-banner{
+    left:12px;
+    right:12px;
+    width:auto;
+    bottom:calc(74px + env(safe-area-inset-bottom,0px));
+    padding:12px 13px;
+  }
+}

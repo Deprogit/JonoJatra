@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.3 · In-app update notifications & 1-tap PWA updates
+
+- Added a non-blocking floating in-app update banner (`নতুন আপডেট প্রস্তুত!`) displaying the incoming release version with 1-tap `এখনই আপডেট করুন` and `পরে` actions.
+- Added a manual `আপডেট যাচাই করুন` button in the Settings menu alongside automatic background checks on tab resume, reconnection, and periodic intervals.
+- Updated `sw.js` to wait for user confirmation on upgrades (while activating immediately on first-ever install) and cleanly activate + reload on `skip-waiting`.
+
 ## 0.6.2 · Interactive maps, Rajshahi city & upazila coverage, calibrated fares
 
 - Upgraded mobile and desktop maps to larger full-bleed views with 1-tap full-screen expand mode, mobile sheet handle, 2-finger pinch-to-zoom, double-tap zoom, and floating GPS location buttons.

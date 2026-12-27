@@ -28,7 +28,7 @@
         <div class="brand-text">
           <p class="brand-title">জনযাত্রা <span class="en-sub">(JonoJatra)</span></p>
           <p class="brand-subtitle">
-            <span>অ্যাপ <span id="header-app-version">0.6.2</span></span>
+            <span>অ্যাপ <span id="header-app-version">0.6.3</span></span>
             <span aria-hidden="true">•</span>
             <span>ডেটা হালনাগাদ: <span id="header-data-updated">—</span></span>
           </p>
@@ -65,6 +65,9 @@
         </button>
         <button id="btn-open-install-guide" class="btn btn-sm" type="button">
           অ্যাপ ইনস্টল / iOS
+        </button>
+        <button id="btn-check-update" class="btn btn-sm" type="button">
+          আপডেট যাচাই করুন
         </button>
         <button id="btn-toggle-lang" class="btn btn-sm" type="button" aria-pressed="false" title="ইংরেজি সহায়ক লেবেল চালু বা বন্ধ করুন">
           EN
@@ -469,6 +472,19 @@
     <button type="button" id="map-restore-panel" class="map-restore-panel" hidden>▲ রুট, ভাড়া ও ধাপ দেখুন</button>
     </div>
     <div id="toast" role="status" hidden></div>
+    <aside id="app-update-banner" class="update-banner" role="region" aria-label="অ্যাপ আপডেট বিজ্ঞপ্তি" aria-live="polite" hidden>
+      <div class="update-banner-body">
+        <span class="update-dot" aria-hidden="true"></span>
+        <div class="update-banner-text">
+          <strong id="update-banner-title">নতুন আপডেট প্রস্তুত!</strong>
+          <span id="update-banner-note">নতুন রুট, ভাড়া ও সুবিধা পেতে এখনই আপডেট করুন।</span>
+        </div>
+      </div>
+      <div class="update-banner-actions">
+        <button id="btn-apply-update" class="btn btn-primary btn-sm" type="button">এখনই আপডেট করুন</button>
+        <button id="btn-dismiss-update" class="btn btn-sm" type="button" aria-label="আপডেট বার্তা বন্ধ করুন">পরে</button>
+      </div>
+    </aside>
     <section id="bookmarks" hidden>
       <div class="bookmarks-header">
         <h1>সংরক্ষিত যাত্রা ও তথ্য</h1>
@@ -687,7 +703,7 @@
             <span id="bundled-notice-en" class="en-sub-block"></span>
           </p>
           <div class="version-pills">
-            <span class="version-pill">অ্যাপ সংস্করণ: <strong id="hero-app-version">0.6.2</strong></span>
+            <span class="version-pill">অ্যাপ সংস্করণ: <strong id="hero-app-version">0.6.3</strong></span>
             <span class="version-pill">ডেটাসেট সংস্করণ: <strong id="hero-dataset-version">—</strong></span>
             <span class="version-pill">ডেটা হালনাগাদ: <strong id="hero-data-updated">—</strong></span>
             <span class="version-pill">সর্বশেষ পর্যালোচনা: <strong id="hero-dataset-review">—</strong></span>
@@ -705,7 +721,7 @@
         <strong>জনযাত্রা (JonoJatra)</strong> — অফলাইন-সক্ষম, ব্যাকএন্ড-বিহীন গণপরিবহন তথ্য (বান্ডেল্ড ডেটা, লাইভ নয়)।
         <br>
         <span>
-          অ্যাপ সংস্করণ: <strong id="footer-app-version">0.6.2</strong>
+          অ্যাপ সংস্করণ: <strong id="footer-app-version">0.6.3</strong>
           • ডেটাসেট: <strong id="footer-dataset-version">—</strong>
           • ডেটা হালনাগাদ: <strong id="footer-data-updated">—</strong>
         </span>

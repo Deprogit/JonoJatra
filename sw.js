@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'jonojatra-v0.6.2';
+const CACHE_VERSION = 'jonojatra-v0.6.3';
 const PREFIX = 'jonojatra-' + self.registration.scope + ':';
 const CACHE_NAME = PREFIX + CACHE_VERSION + '-local-1';
 const MAPS = ['./data/district-map.json', './data/dhaka.json'];
@@ -85,6 +85,14 @@ async function installMaps(cache) {
 }
 
 self.addEventListener('message', event => {
+  if (event.data?.type === 'skip-waiting') {
+    event.waitUntil(self.skipWaiting());
+    return;
+  }
+  if (event.data?.type === 'get-version' && event.ports[0]) {
+    event.ports[0].postMessage({ version: CACHE_VERSION, cacheName: CACHE_NAME });
+    return;
+  }
   if (event.data?.type !== 'map-status' || !event.ports[0]) return;
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
@@ -101,7 +109,9 @@ self.addEventListener('install', (event) => {
       .then((cache) => cache.addAll(PRECACHE_URLS))
       .then(() => caches.open(CACHE_NAME))
       .then(installMaps)
-      .then(() => self.skipWaiting())
+      .then(() => {
+        if (!self.registration.active) return self.skipWaiting();
+      })
   );
 });
 

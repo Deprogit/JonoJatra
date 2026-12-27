@@ -8,7 +8,14 @@ import { server } from './serve.mjs';
 const serve = server('dist', '/JonoJatra/').listeners('request')[0];
 let failMaps = false;
 let simulateReport = false;
+let simulateSwUpdate = false;
 const site = createServer((req, res) => {
+  if (simulateSwUpdate && req.url.endsWith('/sw.js')) {
+    const sw = readFileSync('dist/sw.js', 'utf8')
+      .replace(/CACHE_VERSION = '[^']+'/, "CACHE_VERSION = 'jonojatra-v0.9.9'")
+      .replace(/CACHE_NAME = PREFIX \+ CACHE_VERSION \+ '[^']+'/, "CACHE_NAME = PREFIX + CACHE_VERSION + '-testupdate'");
+    return res.writeHead(200, { 'Content-Type': 'application/javascript', 'Cache-Control': 'no-store' }).end(sw);
+  }
   if (simulateReport && req.url.endsWith('/metro-service.json?refresh=1')) {
     const feed = JSON.parse(readFileSync('dist/data/metro-service.json','utf8'));
     const iso = delta => new Date(Date.now()+delta).toISOString();
@@ -266,7 +273,21 @@ try {
   await recovery.reload();
   await recovery.waitForFunction(() => document.querySelector('#map-status').textContent.includes('প্রস্তুত')
     && document.querySelectorAll('#area-plan path[data-id]').length === 64);
-  console.log('City isolation, intercity routes, mobile navigation, offline GPS and map recovery passed under /JonoJatra/');
+  // End-to-end in-app PWA update notification & 1-tap apply test
+  await recovery.context().setOffline(false);
+  simulateSwUpdate = true;
+  await recovery.locator('[popovertarget="settings"]').click();
+  await recovery.locator('#btn-check-update').click();
+  await recovery.locator('#app-update-banner').waitFor({ state: 'visible' });
+  await recovery.locator('#update-banner-title').getByText(/v0\.9\.9/).waitFor();
+  await Promise.all([
+    recovery.waitForNavigation(),
+    recovery.locator('#btn-apply-update').click()
+  ]);
+  await recovery.locator('#route-status').waitFor();
+  assert.equal(await recovery.locator('#app-update-banner').isVisible(), false);
+  simulateSwUpdate = false;
+  console.log('City isolation, intercity routes, mobile navigation, offline GPS, map recovery and in-app update passed under /JonoJatra/');
 } finally {
   await browser?.close();
   site.close();
