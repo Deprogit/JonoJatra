@@ -1,0 +1,25 @@
+name: "Route correction · রুট সংশোধন"
+description: "Correct a stop, fare or service"
+title: "[route-correction] "
+body:
+  - type: markdown
+    attributes:
+      value: "English or বাংলা welcome. Omit private locations, tickets and credentials. Report vulnerabilities privately via SECURITY.md."
+  - type: textarea
+    id: detail0
+    attributes:
+      label: "Service and direction · সার্ভিস ও দিক"
+    validations:
+      required: true
+  - type: textarea
+    id: detail1
+    attributes:
+      label: "Current and corrected information · বর্তমান ও সংশোধিত তথ্য"
+    validations:
+      required: true
+  - type: textarea
+    id: detail2
+    attributes:
+      label: "Evidence, date and reuse terms if known · উৎস ও তারিখ"
+    validations:
+      required: true

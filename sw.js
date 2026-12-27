@@ -1,13 +1,45 @@
-const CACHE_VERSION = 'jonojatra-v0.2.0';
+const CACHE_VERSION = 'jonojatra-v0.6.1';
+const PREFIX = 'jonojatra-' + self.registration.scope + ':';
+const CACHE_NAME = PREFIX + CACHE_VERSION + '-local-11';
+const MAPS = ['./data/district-map.json', './data/dhaka.json'];
 const PRECACHE_URLS = [
   './',
   './index.html',
   './offline.html',
+  './THIRD_PARTY_NOTICES.md',
+  './PRIVACY.md',
   './manifest.webmanifest',
   './assets/css/styles.css',
+  './assets/css/travel.css',
+  './assets/js/compare.js',
+  './assets/js/options.js',
+  './assets/js/map-tiles.js',
+  './assets/js/safety.js',
+  './data/safety.js',
+  './data/cities/local.js',
+  './data/cities/roads.json',
+  './data/dhaka-routes.json',
+  './data/intercity/hubs.js',
+  './data/intercity/routes.js',
+  './assets/js/road-map.js',
+  './data/intercity/roads.js',
   './assets/js/app.js',
+  './assets/js/navigation.js',
+  './assets/js/trips.js',
+  './assets/js/router.js',
+  './assets/js/gps.js',
+  './assets/js/metro.js',
+  './data/metro-service.json',
+  './data/bus-network.json',
+  './assets/css/transit.css',
+  './assets/icons/transit.svg',
+  './assets/fonts/bengali.woff2',
+  './assets/css/explore.css',
+  './assets/js/explore.js',
+  './assets/js/journey.js',
   './assets/js/data-engine.js',
   './assets/js/storage.js',
+  './assets/js/ux-helpers.js',
   './assets/icons/icon.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
@@ -18,11 +50,57 @@ const PRECACHE_URLS = [
   './data/transport-records.json'
 ];
 
+// A failed map download must not disable the planner or cache a hosting error page.
+async function storeMap(cache, path, response) {
+  if (!response.ok) throw new Error('Map unavailable');
+  const data = await response.clone().json();
+  const valid = path === MAPS[0]
+    ? (await (await cache.match('./data/locations.json')).json()).districts
+        .every(({id}) => /^M[0-9M ,Z]+Z$/.test(data[id]))
+    : data.tiles?.length && data.tiles.every(t => t.paths && Number.isFinite(t.a) && Number.isFinite(t.b)
+        && Object.values(t.paths).every(d => /^M[-0-9M ,Z]+$/.test(d)))
+      && Array.isArray(data.places) && Array.isArray(data.hubs);
+  if (!valid) throw new Error('Invalid map');
+  await cache.put(path, response);
+}
+
+async function prepareMaps(cache) {
+  await Promise.allSettled(MAPS.map(async path => {
+    if (!await cache.match(path)) {
+      await storeMap(cache, path, await fetch(path, { cache: 'reload' }));
+    }
+  }));
+}
+
+async function installMaps(cache) {
+  await prepareMaps(cache);
+  // Never replace a working offline installation with an incomplete upgrade.
+  const earlier = (await caches.keys()).filter(k => k.startsWith(PREFIX) && k !== CACHE_NAME);
+  for (const path of MAPS) {
+    if (await cache.match(path)) continue;
+    for (const name of earlier) {
+      if (await caches.match(path, {cacheName:name})) throw new Error('Map upgrade interrupted');
+    }
+  }
+}
+
+self.addEventListener('message', event => {
+  if (event.data?.type !== 'map-status' || !event.ports[0]) return;
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    if (event.data.retry) await prepareMaps(cache);
+    const ready = await Promise.all(MAPS.map(async path => !!await cache.match(path)));
+    event.ports[0].postMessage(ready);
+  })());
+});
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
-      .open(CACHE_VERSION)
+      .open(CACHE_NAME)
       .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then(() => caches.open(CACHE_NAME))
+      .then(installMaps)
       .then(() => self.skipWaiting())
   );
 });
@@ -34,7 +112,7 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== CACHE_VERSION)
+            .filter((key) => key.startsWith(PREFIX) && key !== CACHE_NAME)
             .map((staleKey) => caches.delete(staleKey))
         )
       )
@@ -49,59 +127,21 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Navigation requests: network-first, fallback to cached index.html, then offline.html
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(async () => {
-          const cache = await caches.open(CACHE_VERSION);
-          return (
-            (await cache.match(request)) ||
-            (await cache.match('./index.html')) ||
-            (await cache.match('./offline.html'))
-          );
-        })
-    );
-    return;
-  }
-
-  // Static assets and local JSON data: cache-first with background refresh
-  event.respondWith(
-    caches.open(CACHE_VERSION).then(async (cache) => {
-      const cached = await cache.match(request);
-      const networkFetch = fetch(request)
-        .then((response) => {
-          if (response && response.ok) {
-            cache.put(request, response.clone());
-          }
-          return response;
-        })
-        .catch(() => null);
-
-      if (cached) {
-        event.waitUntil(networkFetch);
-        return cached;
-      }
-
-      const fresh = await networkFetch;
-      if (fresh) return fresh;
-
-      if (request.headers.get('accept')?.includes('text/html')) {
-        return cache.match('./offline.html');
-      }
-
-      return new Response('অফলাইন অবস্থায় অনুরোধ করা রিসোর্স পাওয়া যায়নি।', {
-        status: 503,
-        statusText: 'Offline',
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-      });
-    })
-  );
+  if (!url.href.startsWith(self.registration.scope)) return;
+  if (url.href === new URL('./data/metro-service.json?refresh=1',self.registration.scope).href) return;
+  // Keep code and bundled data on the same release until the worker updates.
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    try {
+      const response = await fetch(request);
+      const path = MAPS.find(path => url.href === new URL(path, self.registration.scope).href);
+      if (path) await storeMap(cache, path, response.clone()).catch(() => {});
+      return response;
+    } catch {
+      if (request.mode === 'navigate') return (await cache.match('./index.html')) || cache.match('./offline.html');
+      return new Response('Offline', {status:503});
+    }
+  })());
 });

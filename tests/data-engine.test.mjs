@@ -85,6 +85,12 @@ test('filterRecords supports district, division, mode, status, saved, and source
   const queryRailway = filterRecords(dataset.records, locations, { query: 'E-Ticketing' });
   assert.ok(queryRailway.some((r) => r.id === 'bangladesh-railway-nationwide'));
 
+  const trainMode = filterRecords(dataset.records, locations, { modeId: 'train' });
+  assert.deepEqual(
+    trainMode.map((r) => r.id),
+    ['bangladesh-railway-nationwide']
+  );
+
   const savedOnly = filterRecords(dataset.records, locations, {
     onlySaved: true,
     savedIds: ['dhaka-metro-bus-brta']
@@ -101,6 +107,8 @@ test('computeCoverageSummary reports honest counts including guidance items and 
   assert.equal(summary.totalDistricts, 64);
   assert.equal(summary.verifiedFareEntriesCount, 0);
   assert.equal(summary.verifiedRouteEntriesCount, 0);
+  assert.equal(summary.verifiedScheduleEntriesCount, 0);
+  assert.equal(summary.districtsWithVerifiedRecord, 0);
   assert.equal(summary.countsByStatus.verified, 0);
   assert.equal(summary.recordsWithVerifiedDateCount, 1);
   assert.ok(summary.guidanceItemsCount >= dataset.records.length);

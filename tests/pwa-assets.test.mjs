@@ -35,7 +35,8 @@ test('manifest.webmanifest is valid, uses XAMPP-safe relative paths, and referen
 
 test('sw.js precache entries all exist in workspace, use relative paths, and bumped cache version', () => {
   const swSource = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  assert.match(swSource, /CACHE_VERSION\s*=\s*'jonojatra-v0\.2\.0'/);
+  const {version} = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json')));
+  assert.ok(swSource.includes("CACHE_VERSION = 'jonojatra-v" + version + "'"));
 
   const match = swSource.match(/PRECACHE_URLS\s*=\s*\[([\s\S]*?)\];/);
   assert.ok(match, 'Could not find PRECACHE_URLS array in sw.js');
@@ -63,6 +64,9 @@ test('index.html includes Bengali lang, manifest link, iOS Safari tags, separate
   assert.match(html, /id="header-app-version"/);
   assert.match(html, /id="header-data-updated"/);
   assert.match(html, /id="bundled-notice-bn"/);
+  assert.match(html, /id="tab-schedules"/);
+  assert.match(html, /id="schedules-grid"/);
+  assert.doesNotMatch(html, /#0b6e4f/i, 'Should use neutral theme color instead of old green-heavy accent');
   assert.doesNotMatch(html, /(href|src)="\/(assets|data|manifest|sw)/, 'Avoid root-absolute asset paths that break under /JonoJatra/');
   assert.doesNotMatch(html, /https:\/\/(cdn|fonts\.googleapis|unpkg|jsdelivr)/i, 'Must remain dependency-free with no external CDN assets');
 });

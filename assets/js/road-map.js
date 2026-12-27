@@ -1,0 +1,59 @@
+import {sections,journeys,crossings,lengths} from '../../data/intercity/roads.js';
+import {centres,junctions} from '../../data/intercity/hubs.js';
+
+const ferries=new Set(crossings);
+export const project=p=>[(p.lon-88)*910,(27-p.lat)*1000];
+const places=Object.entries({...centres,...junctions}).map(([key,[lat,lon]])=>[key,...project({lat,lon})]);
+const coordinates=flat=>{
+  const points=[];
+  for(let i=0;i<flat.length;i+=2)points.push([flat[i]/10,flat[i+1]/10]);
+  return points;
+};
+let background;
+export function highwayLayer(){
+  return background??=sections.map((s,i)=>ferries.has(i)?'':'M'+coordinates(s).join(' ')).join('');
+}
+
+function marker(point,[x,y]){
+  return {...point,lon:88+x/910,lat:27-y/1000};
+}
+
+// Match nearby towns to the route in travel order. These are landmarks, not scheduled stops.
+function landmarks(points,from,to,point,preferred){
+  const near=[];
+  for(const [key,x,y] of places){
+    if(key===from.key||key===to.key)continue;
+    let best=preferred.includes(key)?110:45,index=-1;
+    for(let i=0;i<points.length;i++){
+      const [u,v]=points[i];
+      const delta=Math.abs(x-u);
+      if(delta>best)continue;
+      const d=Math.hypot(delta,y-v);
+      if(d<best){best=d;index=i;}
+    }
+    if(index>0&&index<points.length-1)near.push([index,marker(point(key),points[index])]);
+  }
+  return [from,...near.sort((a,b)=>a[0]-b[0]).map(n=>n[1]),to];
+}
+
+export function roadRoute(a,b,point,preferred=[]){
+  const [km,refs,ids]=journeys[a+'/'+b];
+  const parts=[];
+  for(const id of ids){
+    const water=ferries.has(id);
+    if(parts.at(-1)?.water!==water)parts.push({water,geometry:[],metres:0});
+    const part=parts.at(-1);
+    const points=coordinates(sections[id]);
+    part.geometry.push(...points.slice(part.geometry.length?1:0));
+    part.metres+=lengths[id];
+  }
+  let from=marker(point(a),parts[0].geometry[0]);
+  parts.forEach((part,i)=>{
+    const to=marker(i===parts.length-1?point(b):{key:'pier-'+i,bn:part.water?'নামার ঘাট':'ফেরিঘাট'},part.geometry.at(-1));
+    part.stops=landmarks(part.geometry,from,to,point,preferred)
+      .filter(p=>p===from||p===to||![a,b].includes(p.key));
+    part.km=Math.max(.1,Math.round(part.metres/100)/10);
+    from=to;
+  });
+  return {km,parts,highways:refs.filter(r=>r!=='ferry').map(r=>r.replace('N','এন').replace('R','আর'))};
+}

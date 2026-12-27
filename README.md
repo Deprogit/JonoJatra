@@ -1,79 +1,60 @@
-# জনযাত্রা (JonoJatra) — MVP v0.2 (Data Transparency)
+# JonoJatra · জনযাত্রা
 
-**জনযাত্রা (JonoJatra)** বাংলাদেশের সকল বিভাগ ও জেলার গণপরিবহন (নগর/মেট্রো বাস, আন্তঃজেলা বাস, বাংলাদেশ রেলওয়ে, ঢাকা মেট্রোরেল, নৌপথ ও জেলা-নগর পর্যায়ের স্থানীয় পরিবহন) সংক্রান্ত একটি **বাংলা-প্রধান, অফলাইন-সক্ষম, ব্যাকএন্ড-বিহীন ইনস্টলযোগ্য PWA ওয়েব ড্যাশবোর্ড**।
+[বাংলা](README.bn.md) · [Contribute](CONTRIBUTING.md) · [Data sources](docs/MAP_SOURCES.md) · [Release notes](CHANGELOG.md)
 
-> **তথ্য-স্বচ্ছতা ও বান্ডেল্ড ডেটা নীতি:** এই অ্যাপের ডেটা **লাইভ নয়**—অ্যাপের রিলিজের সাথে অফলাইনে বান্ডেল করা থাকে এবং রিলিজের মাধ্যমে হালনাগাদ হয়। প্রতিটি ভাড়া, রুট ও নির্দেশিকা আইটেমের সাথে তার **উৎস সংস্থা, উৎস শিরোনাম, মূল লিংক, প্রকাশ/কার্যকর তারিখ (জানা থাকলে), সর্বশেষ যাচাই তারিখ এবং প্রকৃত সর্বশেষ ডেটা হালনাগাদ তারিখ (অ্যাপ সংস্করণ থেকে আলাদা)** প্রদর্শিত হয়। কখনোই কাল্পনিক ভাড়া, রুট, উৎস বা তারিখ তৈরি করা হয় না।
+JonoJatra is a Bangla-first public transport planner for Bangladesh. Compare bus and metro journeys in Dhaka, explore all 64 districts and find links to operator services. The app runs in your browser and can work offline after the first successful load.
 
----
+Use **লোকাল** for Dhaka or the sample networks in Rajshahi, Chattogram, Sylhet and Khulna. The city selection persists on this device. Switch to **আন্তঃজেলা** for district and terminal search, fare ranges, connections and map comparisons. Try Rajshahi to Chattogram, Rajshahi to Dhaka or Dhaka to Cox’s Bazar. [Travel data and assumptions](docs/TRAVEL.md) explains the sample corridors and distance-based fallback for other pairs.
 
-## প্রধান বৈশিষ্ট্য
+**Public beta candidate v0.6.1** covers 26 selected bus services and 16 MRT Line 6 stations across 107 planning points. Try Mirpur 1 → Motijheel and switch between the fastest route and the cheaper direct bus.
 
-- **সম্পূর্ণ আইটেমভিত্তিক উৎস স্বচ্ছতা (Per-Item Provenance):** প্রতিটি রেকর্ড কার্ড, বিস্তারিত `<dialog>` এবং সম্পূর্ণ উৎস নিবন্ধন টেবিলে উৎস সংস্থা, শিরোনাম, মূল লিংক, প্রকাশ/কার্যকর তারিখ, সর্বশেষ যাচাই তারিখ, ডেটা হালনাগাদ তারিখ, পুনর্ব্যবহার শর্ত (reuse terms), কভারেজ সীমাবদ্ধতা ও স্পষ্ট ডেটা গ্যাপ দেখানো হয়।
-- **অ্যাপ সংস্করণ ও ডেটা তারিখের পৃথকীকরণ:** হেডার, হিরো, বিস্তারিত মোডাল ও ফুটারে `APP_VERSION` (`0.2.0-mvp`) এবং `lastDataUpdatedDate` (`২৬ ডিসেম্বর ২০২৬`) ও `datasetVersion` (`0.2.0-data`) স্পষ্টভাবে আলাদা দেখানো হয়।
-- **নির্ভরশীলতা-মুক্ত (Dependency-Free) ও ব্যাকএন্ড-বিহীন:** খাঁটি HTML5, CSS3, ভ্যানিলা ES Modules JavaScript এবং স্থানীয় JSON ডেটা—XAMPP `htdocs` থেকে সরাসরি চলে।
-- **দেশব্যাপী প্রসারণযোগ্য কাঠামো:** বাংলাদেশের **৮টি বিভাগ ও ৬৪টি জেলা** (`data/locations.json`) এবং **৬টি প্রধান গণপরিবহন মাধ্যম** (`data/modes.json`), সাথে ৬৪ জেলার বাস্তব কভারেজ এক্সপ্লোরার।
-- **অফলাইন-সক্ষম ইনস্টলযোগ্য PWA + iOS Safari গাইড:** `manifest.webmanifest`, `sw.js` (`jonojatra-v0.2.0`), `offline.html`, স্থানীয়ভাবে তৈরি PNG/SVG আইকন, `localStorage` সংরক্ষিত তালিকা এবং iOS Safari "Add to Home Screen" ব্যানার ও ধাপভিত্তিক গাইড।
+Times, fares and walking distances are estimates. The network assumes reversible routes and may omit stops. Confirm current operations with the operator. District boundaries and links do not establish nationwide routing or verified timetables. External services need internet access. See [privacy](PRIVACY.md) before sharing a trip.
 
----
+## Run locally
 
-## লোকাল সেটআপ (XAMPP `htdocs`)
+From a checkout with Node.js 22.13 or newer, run `npm run dev` and open [localhost](http://127.0.0.1:8080/). No install step is needed to serve the app. Alternatively, use `php -S 127.0.0.1:8080` from the project root. Use HTTP on localhost or HTTPS on a host so the service worker can run.
 
-কোনো বিল্ড স্টেপ, ডাটাবেস বা প্যাকেজ ইনস্টলেশন প্রয়োজন নেই।
+## Use the maps offline
 
-### পদ্ধতি ১: XAMPP Apache (প্রস্তাবিত)
-1. প্রজেক্টটি `C:\xampp\htdocs\JonoJatra` ফোল্ডারে রাখুন।
-2. XAMPP Control Panel থেকে **Apache** চালু করুন।
-3. ব্রাউজারে খুলুন: `http://localhost/JonoJatra/`
+Open the app online and wait for the check mark confirming both maps are stored. Use **আবার চেষ্টা করুন** to retry an interrupted download. Reconnecting also retries missing layers. Clearing browser data or losing cached files requires another online visit.
 
-### পদ্ধতি ২: লোকাল স্ট্যাটিক সার্ভার (PHP)
-```powershell
-php -S 127.0.0.1:8080 -t C:\xampp\htdocs\JonoJatra
-```
-অতঃপর ব্রাউজারে `http://127.0.0.1:8080/` খুলুন।
+Under **এলাকা**, select a district to see its boundary and directory coverage. Choose Dhaka and **ঢাকার বাস ও মেট্রো দেখুন** to open all 107 planning points. Use the map menu to isolate a bus service or MRT Line 6, zoom in and tap a stop to see connecting services. Select **যাত্রাপথ** to return to your itinerary. Lines connect listed stops and do not trace exact streets or tracks.
 
----
+## Plan a metro trip
 
-## বর্তমান কভারেজ ও অফিসিয়াল উৎস (২৬ ডিসেম্বর ২০২৬)
+Open **মেট্রো** and search in English or Bangla. Choose **শুরু** for the start or **গন্তব্য** for the destination. Enter selects the first match, alternating between the start and destination. You can also use the dropdowns, station pins, GPS or saved trips. The selected pair stays in the URL.
 
-বিস্তারিত যাচাইকরণ লগ ও পুনর্ব্যবহার শর্তের বিশ্লেষণ [`docs/PROVENANCE_AND_REVIEW.md`](docs/PROVENANCE_AND_REVIEW.md)-এ রয়েছে।
+The [Line 6 board](docs/METRO_SERVICE.md) estimates departures and arrivals in Dhaka time. It checks the app's schedule file approximately every 30 seconds while visible. The current release has no live operator feed. Confirm disruptions, holiday changes and last trains with DMTCL.
 
-| এলাকা / পরিধি | মাধ্যম | অবস্থা ও কভারেজ | উৎস সংস্থা ও মূল লিংক | প্রকাশ/কার্যকর • যাচাই • ডেটা হালনাগাদ |
-|---|---|---|---|---|
-| ঢাকা মেট্রো এলাকা | সিটি বাস | `source-linked` • সীমিত | BRTA — [ঢাকা মেট্রো বাস ভাড়ার তালিকা](https://brta.gov.bd/pages/static-pages/6922de89933eb65569e1b600) | প্রকাশ: অজানা • যাচাই: অযাচাইকৃত (TLS চেইন অসম্পূর্ণ) • হালনাগাদ: ২৬ ডিসেম্বর ২০২৬ |
-| সারাদেশ (আন্তঃজেলা) | দূরপাল্লা বাস | `source-linked` • সীমিত | BRTA — [আন্তঃজেলা বাস ভাড়ার তালিকা](https://brta.gov.bd/pages/static-pages/6922de1b933eb65569e184a9) | প্রকাশ: অজানা • যাচাই: অযাচাইকৃত (TLS চেইন অসম্পূর্ণ) • হালনাগাদ: ২৬ ডিসেম্বর ২০২৬ |
-| ঢাকা (এমআরটি লাইন-৬) | মেট্রোরেল | `stale` • সীমিত | DMTCL — [dmtcl.gov.bd](https://dmtcl.gov.bd) | প্রকাশ: ২০২২ (সঠিক তারিখ ও বর্তমান বৈধতা অযাচাইকৃত) • যাচাই: অযাচাইকৃত • হালনাগাদ: ২৬ ডিসেম্বর ২০২৬ |
-| সারাদেশ (রেল সংযুক্ত) | ট্রেন | `source-linked` • সীমিত | বাংলাদেশ রেলওয়ে — [eticket.railway.gov.bd](https://eticket.railway.gov.bd), [railway.gov.bd](https://railway.gov.bd) | প্রকাশ: অজানা (চলমান পোর্টাল) • পোর্টাল যাচাই: ২৬ ডিসেম্বর ২০২৬ (HTTP 200; পুনর্ব্যবহার শর্ত অনুমোদিত নয়) • হালনাগাদ: ২৬ ডিসেম্বর ২০২৬ |
-| সারাদেশ (নদী/উপকূল) | নৌপথ | `source-linked` • সীমিত | BIWTA / BIWTC — [biwta.gov.bd](https://biwta.gov.bd), [biwtc.gov.bd](https://biwtc.gov.bd) | প্রকাশ: অজানা • যাচাই: অযাচাইকৃত (স্ব-স্বাক্ষরিত TLS ত্রুটি) • হালনাগাদ: ২৬ ডিসেম্বর ২০২৬ |
-| রাজশাহী, ঢাকা (সিএনজি/লেগুনা), চট্টগ্রাম (বাস) ও অন্যান্য বিভাগ | স্থানীয় পরিবহন / সিটি বাস | `gap` / `unverified` • কভারেজ নেই বা সীমিত | স্থানীয় কর্তৃপক্ষ / BRTA / BIWTA (যাচাই বাকি) | প্রকাশ: অজানা • যাচাই: অযাচাইকৃত • হালনাগাদ: ২৬ ডিসেম্বর ২০২৬ |
+## Find nearby stops
 
----
+**আমার অবস্থান** takes one location fix for the start of a trip. **কাছের স্টপ · GPS** keeps up to five nearby bus or metro stops current. The metro tab offers up to three stations. Both lists use straight-line distances within 2 km. The blue circle reflects the device's reported uncertainty. Fixes older than 15 seconds or less precise than 100 m are withheld. In metro guidance, a station change requires your confirmation.
 
-## সীমাবদ্ধতা (Limitations)
+Use HTTPS or localhost, allow location access and keep the app visible. Offline updates depend on the device supplying location fixes. Close the list or turn GPS off to stop tracking.
 
-1. **বান্ডেল্ড ডেটা লাইভ নয়:** কোনো রিয়েল-টাইম সার্ভার, লাইভ ভাড়া বা ট্র্যাকিং নেই; নতুন সরকারি প্রজ্ঞাপন পরবর্তী রিলিজে হালনাগাদ করতে হয়।
-2. **যাচাইকৃত ভাড়া ও রুট এন্ট্রি বর্তমানে ০:** কোনো সরকারি উৎসে উন্মুক্ত পুনর্ব্যবহার লাইসেন্স (`reuseTermsStatus: "cleared"`) নিশ্চিত না হওয়ায় পিডিএফ বা চার্টের সংখ্যা অনুলিপি করা হয়নি।
-3. **বহিঃস্থ লিংক অফলাইনে খুলবে না:** ড্যাশবোর্ড ও প্রতিটি আইটেমের উৎস তথ্য অফলাইনে দেখা গেলেও মূল সরকারি ওয়েবসাইট খুলতে ইন্টারনেট প্রয়োজন।
-4. **সীমিত ভৌগোলিক কভারেজ:** ৬৪টি জেলার কাঠামো থাকলেও অধিকাংশ জেলার স্থানীয় পরিবহন বর্তমানে স্পষ্ট ডেটা গ্যাপ হিসেবে চিহ্নিত।
+## Verify a change
 
----
-
-## ডকুমেন্টেশন ও হালনাগাদ প্রক্রিয়া
-
-- [`docs/PROVENANCE_AND_REVIEW.md`](docs/PROVENANCE_AND_REVIEW.md) — উৎস যাচাইকরণ লগ, পুনর্ব্যবহার শর্ত এবং পর্যালোচনা প্রক্রিয়া।
-- [`docs/UPDATE_WORKFLOW.md`](docs/UPDATE_WORKFLOW.md) — নতুন জেলা/শহর ও যাচাইকৃত রেকর্ড যোগ করার ধাপ ও নমুনা JSON।
-
----
-
-## টেস্ট চালানো (Running Tests)
-
-লোকাল Node.js (v18+ বিল্ট-ইন টেস্ট রানার, কোনো এক্সটার্নাল ডিপেন্ডেন্সি ছাড়াই) দিয়ে সব টেস্ট চালান:
-
-```powershell
-node --test
+```sh
+npm ci --ignore-scripts
+npx playwright install chromium
+npm run check
 ```
 
----
+Run `node --test` for the dependency-free unit suite. The full check adds schema and file validation, builds the static site in `dist/`, then tests route selection and an offline reload at a mobile viewport. Linux runners may need `npx playwright install --with-deps chromium`.
 
-## ভবিষ্যৎ প্যাকেজিং (APK / EXE)
+## How it works
 
-স্ট্যান্ডার্ড অফলাইন PWA কাঠামো অক্ষুণ্ণ রাখা হয়েছে যাতে পরবর্তীতে Android APK (TWA/Capacitor) বা Windows EXE (WebView2/Electron/Tauri) প্যাকেজিং সহজেই করা যায়।
+- [Application controller](assets/js/app.js) connects the directory, settings and [map explorer](assets/js/explore.js).
+- [Trip UI](assets/js/trips.js) uses the [router](assets/js/router.js) and [station references](assets/js/journey.js). The router evaluates up to three rides with estimated walking connections.
+- [Directory records](data/transport-records.json) use a separate [schema](data/schema.json) and [review process](docs/PROVENANCE_AND_REVIEW.md).
+- [Local storage](assets/js/storage.js) holds preferences and saved items. The [service worker](sw.js) caches the app and tries both maps independently.
+
+## Help improve coverage
+
+Report a missing stop or route in Bangla or English. Include the direction, evidence and date. See the [contribution guide](CONTRIBUTING.md), [conduct guidelines](CODE_OF_CONDUCT.md), [security policy](SECURITY.md) and [release checklist](docs/RELEASE.md).
+
+Next priorities are checking direction-specific routes with riders, improving walking connections and testing accessibility on lower-cost phones.
+
+## License
+
+Original code and documentation are [MIT licensed](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for the map databases, station references, bus data and font.

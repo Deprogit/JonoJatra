@@ -2,15 +2,15 @@
   "id": "./",
   "name": "জনযাত্রা (JonoJatra) — বাংলাদেশের গণপরিবহন তথ্য",
   "short_name": "জনযাত্রা",
-  "description": "বাংলাদেশব্যাপী বাস, ট্রেন, মেট্রোরেল, নৌপথ ও স্থানীয় গণপরিবহনের যাচাইযোগ্য উৎস, ভাড়া-তথ্য ও যাত্রী নির্দেশিকা।",
+  "description": "বাংলাদেশব্যাপী বাস, ট্রেন, মেট্রোরেল, নৌপথ ও স্থানীয় গণপরিবহনের যাচাইযোগ্য উৎস, ভাড়া ও সময়সূচি তথ্য।",
   "lang": "bn",
   "dir": "ltr",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f6f7f5",
-  "theme_color": "#0b6e4f",
+  "background_color": "#f7f8fa",
+  "theme_color": "#1e293b",
   "categories": ["travel", "navigation", "utilities"],
   "icons": [
     {
