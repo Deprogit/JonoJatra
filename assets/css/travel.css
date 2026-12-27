@@ -987,3 +987,289 @@ html[data-theme=dark] .map-place-card .place-actions button.is-dest{
     padding:12px 13px;
   }
 }
+
+/* In-app Update & Version Card (Services tab & Install dialog) */
+.app-update-card{
+  margin-top:20px;
+  padding:16px 18px;
+  border-radius:16px;
+  border:1px solid var(--border);
+  background:var(--surface);
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+}
+.app-update-card-info{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  min-width:0;
+  flex:1 1 240px;
+}
+.app-update-card-info h2{
+  margin:0;
+  font-size:1.02rem;
+  color:var(--text);
+}
+.app-update-meta{
+  margin:0;
+  font-size:.84rem;
+  color:var(--text-muted);
+}
+.app-update-status{
+  margin:2px 0 0;
+  font-size:.82rem;
+  font-weight:600;
+  color:var(--accent-ink);
+}
+.app-update-card [data-check-update]{
+  min-block-size:44px;
+  padding-inline:16px;
+  border-radius:11px;
+  font-weight:700;
+  flex-shrink:0;
+}
+.dialog-update-row{
+  margin-top:12px;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px;
+}
+.dialog-update-row [data-check-update]{
+  min-block-size:40px;
+}
+@media(max-width:600px){
+  .app-update-card [data-check-update]{
+    width:100%;
+  }
+}
+
+/* =========================================================================
+   Dhaka Under-Construction MRT & Proposed Monorail Explorer + Map Pins
+   ========================================================================= */
+.map-pin.network-future{
+  width:13px;
+  height:13px;
+  border:2.5px dashed #fff;
+  box-shadow:0 1px 6px rgba(0,0,0,.4);
+}
+.map-pin.network-future.is-construction{background:#e65100}
+.map-pin.network-future.is-planned{background:#7c3aed}
+.map-pin.network-future.is-monorail{background:#d97706}
+.badge-construction{background:color-mix(in srgb,#e65100 18%,var(--surface));color:#c2410c}
+.badge-planned{background:color-mix(in srgb,#7c3aed 18%,var(--surface));color:#6d28d9}
+.badge-monorail{background:color-mix(in srgb,#d97706 18%,var(--surface));color:#b45309}
+html[data-theme=dark] .badge-construction{color:#fdba74}
+html[data-theme=dark] .badge-planned{color:#c4b5fd}
+html[data-theme=dark] .badge-monorail{color:#fcd34d}
+
+.future-transit{
+  margin:18px 0 12px;
+  padding:14px;
+  border-radius:15px;
+  border:1px solid var(--border);
+  background:var(--surface-subtle);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.future-transit-head h2{margin:0;font-size:1rem;color:var(--text)}
+.future-transit-sub{margin:4px 0 0;font-size:.8rem;color:var(--text-muted);line-height:1.45}
+.future-filter-row,.rail-filter-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.future-filter-pill,.rail-filter-pill{
+  padding:6px 11px;
+  min-block-size:36px;
+  border-radius:999px;
+  border:1px solid var(--border-strong);
+  background:var(--surface);
+  color:var(--text);
+  font:600 .78rem var(--font-sans);
+  cursor:pointer;
+}
+.future-filter-pill[aria-pressed=true],.rail-filter-pill[aria-pressed=true]{
+  background:var(--accent);
+  color:#fff;
+  border-color:var(--accent);
+}
+.future-map-all-btn{
+  align-self:flex-start;
+  min-block-size:38px;
+}
+.future-cards{
+  display:grid;
+  gap:10px;
+}
+.future-card{
+  padding:11px 13px;
+  border-radius:12px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-left:4px solid var(--line-color,var(--accent));
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+.future-card-top{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+}
+.future-card-top small{font-size:.74rem;color:var(--text-muted);font-weight:600}
+.future-badge{
+  font-size:.72rem;
+  font-weight:750;
+  padding:2px 8px;
+  border-radius:999px;
+}
+.future-badge.tone-construction{background:color-mix(in srgb,#e65100 18%,var(--surface));color:#c2410c}
+.future-badge.tone-planned{background:color-mix(in srgb,#7c3aed 18%,var(--surface));color:#6d28d9}
+.future-badge.tone-monorail{background:color-mix(in srgb,#d97706 18%,var(--surface));color:#b45309}
+html[data-theme=dark] .future-badge.tone-construction{color:#fdba74}
+html[data-theme=dark] .future-badge.tone-planned{color:#c4b5fd}
+html[data-theme=dark] .future-badge.tone-monorail{color:#fcd34d}
+.future-card h3{margin:0;font-size:.9rem;color:var(--text);line-height:1.35}
+.future-card-meta{margin:0;font-size:.78rem;font-weight:650;color:var(--accent-ink)}
+.future-card-desc{margin:0;font-size:.78rem;color:var(--text-muted);line-height:1.45}
+.future-stops-details{font-size:.78rem;color:var(--text-muted);margin-top:2px}
+.future-stops-details summary{cursor:pointer;color:var(--accent-ink);font-weight:650}
+.future-stops-details ol{margin:6px 0 2px;padding-inline-start:20px;display:grid;gap:2px}
+.future-card-actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px;
+  margin-top:4px;
+}
+.future-ext-link,.rail-book-link{
+  font-size:.8rem;
+  font-weight:650;
+  color:var(--accent-ink);
+  text-decoration:none;
+}
+.future-ext-link:hover,.rail-book-link:hover{text-decoration:underline}
+.future-masterplan{
+  padding:10px 12px;
+  border-radius:11px;
+  background:color-mix(in srgb,#d97706 10%,var(--surface));
+  border:1px solid color-mix(in srgb,#d97706 38%,var(--border));
+  font-size:.78rem;
+  line-height:1.5;
+}
+.future-masterplan strong{display:block;color:var(--text);margin-bottom:3px;font-size:.82rem}
+.future-masterplan p{margin:0;color:var(--text-muted)}
+
+/* =========================================================================
+   Bangladesh Railway All-Routes & Latest Fares Directory (Services Tab)
+   ========================================================================= */
+.rail-directory{
+  margin-top:24px;
+  padding:18px;
+  border-radius:18px;
+  border:1px solid var(--border);
+  background:var(--surface);
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.rail-dir-head h2{
+  margin:0;
+  font-size:1.12rem;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+}
+.rail-dir-note{
+  margin:6px 0 0;
+  font-size:.83rem;
+  color:var(--text-muted);
+  line-height:1.5;
+}
+.rail-dir-controls{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+#rail-search,#bus-search{
+  width:100%;
+  box-sizing:border-box;
+  min-block-size:44px;
+  padding:9px 13px;
+  border-radius:11px;
+  border:1px solid var(--border-strong);
+  background:var(--surface-subtle);
+  color:var(--text);
+  font:inherit;
+  font-size:.9rem;
+}
+.rail-dir-count{
+  margin:0;
+  font-size:.8rem;
+  font-weight:650;
+  color:var(--accent-ink);
+}
+.rail-dir-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));
+  gap:12px;
+}
+.rail-route-card{
+  padding:13px 14px;
+  border-radius:14px;
+  border:1px solid var(--border);
+  background:var(--surface-subtle);
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.rail-route-top{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:6px;
+}
+.rail-route-top strong{font-size:.96rem;color:var(--text)}
+.rail-route-meta{font-size:.78rem;font-weight:650;color:var(--accent-ink)}
+.rail-route-trains{
+  margin:0;
+  font-size:.79rem;
+  color:var(--text-muted);
+  line-height:1.45;
+}
+.rail-fare-pills{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(88px,1fr));
+  gap:6px;
+}
+.rail-fare-pill{
+  padding:6px 8px;
+  border-radius:9px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.rail-fare-pill span{font-size:.71rem;color:var(--text-muted)}
+.rail-fare-pill strong{font-size:.84rem;color:var(--text)}
+.rail-route-actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-top:auto;
+  padding-top:4px;
+}
+.rail-route-actions .btn{min-block-size:38px}
+.rail-dir-empty{margin:8px 0;font-size:.86rem;color:var(--text-muted)}

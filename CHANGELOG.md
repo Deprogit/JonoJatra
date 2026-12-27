@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.4 · Dhaka–all districts bus & Bangladesh Railway fares, Dhaka future MRT/Monorail, Dhaka govt records & update controls
+
+- Added **all 61 direct highway-connected Dhaka ↔ District bus routes** (`data/intercity/routes.js`) with BRTA-calibrated 2025–26 Non-AC & AC fares, accurate Dhaka departure terminals (`গাবতলী`, `সায়েদাবাদ`, `যাত্রাবাড়ী`, `মহাখালী` in `assets/js/options.js`), major bus operators, and an offline searchable **ঢাকা থেকে সব জেলার বাস রুট ও সর্বশেষ ভাড়া** directory (`#bus-directory`) in the Services tab with division filters and 1-tap map view.
+- Added **58 nationwide Bangladesh Railway intercity routes** (`data/intercity/routes.js`), **45 rail-connected district hubs** (`data/intercity/hubs.js`), and **latest post-May 2024 fares** (including 15% AC VAT and Padma Bridge direct routes such as Jahanabad & Ruposhi Bangla Express) with an offline searchable **বাংলাদেশ রেলওয়ে · সব আন্তঃজেলা রুট ও সর্বশেষ ভাড়া** directory in the Services tab and 1-tap map view.
+- Added **Dhaka under-construction & planned Metro Rail lines** (`MRT Line 6 Kamalapur extension`, `MRT Line 1 Airport & Purbachal`, `MRT Line 5 North & South`, `MRT Line 2`, `MRT Line 4`) and **DTCA–BUET proposed Dhaka Monorail priority routes** (`MR-9`, `MR-18`, `MR-6` + 18-route masterplan summary) in `data/future-rail.js`, with interactive dashed map overlays, status badges, and station lists inside the Dhaka Metro view.
+- Added **8 official Dhaka District government records** (`datasetVersion: 0.4.0-data`) in `data/transport-records.json` covering DTCA Rapid Pass (`rapidpass.com.bd`), BRTC (`brtc.gov.bd`), DTCA Nagar Paribahan & Monorail (`dtca.gov.bd`), DMTCL under-construction MRT lines (`dmtcl.gov.bd`), Bangladesh Railway Dhaka hubs (`railway.gov.bd`), BIWTA Sadarghat (`biwta.gov.bd`, helpline `16113`), and Dhaka District + all 5 Upazilas (`dhaka.gov.bd`).
+- Added prominent in-app `↻ আপডেট যাচাই করুন` ("Check for updates") controls with live inline version & status feedback inside the Services tab (`#app-update-card`), site footer, and Install/App guide dialog alongside Settings.
+- Updated the PWA application name (`manifest.webmanifest` and iOS web app title) to **`JonoJatra - জনযাত্রা`**.
+
 ## 0.6.3 · In-app update notifications & 1-tap PWA updates
 
 - Added a non-blocking floating in-app update banner (`নতুন আপডেট প্রস্তুত!`) displaying the incoming release version with 1-tap `এখনই আপডেট করুন` and `পরে` actions.

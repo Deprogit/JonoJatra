@@ -273,18 +273,38 @@ try {
   await recovery.reload();
   await recovery.waitForFunction(() => document.querySelector('#map-status').textContent.includes('প্রস্তুত')
     && document.querySelectorAll('#area-plan path[data-id]').length === 64);
-  // End-to-end in-app PWA update notification & 1-tap apply test
+  // Verify Dhaka under-construction MRT & proposed Monorail explorer + map overlay
+  await recovery.locator('#rail-type').click();
+  await recovery.locator('#future-transit .future-card').first().waitFor({ state: 'visible' });
+  assert.ok(await recovery.locator('#future-transit .future-card').count() >= 10);
+  await recovery.locator('#future-transit .future-filter-pill').filter({ hasText: 'মনোরেল' }).click();
+  assert.equal(await recovery.locator('#future-transit .future-card').count(), 3);
+  await recovery.locator('#future-transit .future-card button').first().click();
+  await recovery.locator('#pins .network-future.is-monorail').first().waitFor({ state: 'visible' });
+
+  // End-to-end Dhaka Bus + Bangladesh Railway directories + Services in-app PWA update check & 1-tap apply test
   await recovery.context().setOffline(false);
+  await recovery.locator('[data-view="services"]').click();
+  await recovery.locator('#bus-directory .rail-route-card').first().waitFor({ state: 'visible' });
+  assert.equal(await recovery.locator('#bus-directory .rail-route-card').count(), 61);
+  await recovery.locator('#bus-search').fill('বান্দরবান');
+  await recovery.locator('#bus-directory .rail-route-card').first().getByText(/বান্দরবান/).waitFor();
+  await recovery.locator('#railway-directory .rail-route-card').first().waitFor({ state: 'visible' });
+  assert.ok(await recovery.locator('#railway-directory .rail-route-card').count() >= 50);
+  await recovery.locator('#rail-search').fill('পঞ্চগড়');
+  await recovery.locator('#railway-directory .rail-route-card').first().getByText(/পঞ্চগড়/).waitFor();
+  await recovery.locator('#app-update-card').waitFor({ state: 'visible' });
+  await recovery.locator('#btn-services-check-update').click();
+  await recovery.locator('#services-update-status').getByText(/সর্বশেষ সংস্করণ/).waitFor();
   simulateSwUpdate = true;
-  await recovery.locator('[popovertarget="settings"]').click();
-  await recovery.locator('#btn-check-update').click();
+  await recovery.locator('#btn-services-check-update').click();
   await recovery.locator('#app-update-banner').waitFor({ state: 'visible' });
   await recovery.locator('#update-banner-title').getByText(/v0\.9\.9/).waitFor();
   await Promise.all([
     recovery.waitForNavigation(),
     recovery.locator('#btn-apply-update').click()
   ]);
-  await recovery.locator('#route-status').waitFor();
+  await recovery.locator('#app-update-card').waitFor({ state: 'visible' });
   assert.equal(await recovery.locator('#app-update-banner').isVisible(), false);
   simulateSwUpdate = false;
   console.log('City isolation, intercity routes, mobile navigation, offline GPS, map recovery and in-app update passed under /JonoJatra/');

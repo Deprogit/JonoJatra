@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {cities} from '../data/cities/local.js';
+import {roads,trains} from '../data/intercity/routes.js';
+import {FUTURE_RAIL_LINES,FUTURE_STATUS_META} from '../data/future-rail.js';
 import {localOptions,intercityOptions} from '../assets/js/options.js';
 import {EMERGENCY_CONTACTS,CORE_SAFETY_ALERTS,CITY_SAFETY,METRO_SAFETY,getIntercitySafety} from '../data/safety.js';
 import {lonToTileX,latToTileY,tileBounds,expandRoadPoints} from '../assets/js/map-tiles.js';
@@ -147,4 +149,37 @@ test('safety and robbery awareness covers all 8 cities, metro, intercity modes, 
   assert.ok(riverTrip.points.some(p=>/লঞ্চ|নৌপথ/.test(p)));
   const trainTrip=getIntercitySafety('dhaka','rajshahi',{legs:[{mode:'train'}]});
   assert.ok(trainTrip.points.some(p=>/ট্রেনে/.test(p)));
+});
+
+test('Dhaka-to-district bus routes cover all 61 highway-connected districts with non-AC & AC fares',()=>{
+  const dhakaBusRoutes=roads.filter(([a,b])=>a==='dhaka'||b==='dhaka');
+  assert.equal(dhakaBusRoutes.length,61,'Expected all 61 direct highway districts from Dhaka');
+  for(const dest of ['bogura','dinajpur','panchagarh','pabna','kushtia','satkhira','patuakhali','bandarban','rangamati','khagrachhari','cumilla','noakhali','sunamganj','jamalpur','faridpur','gopalganj']){
+    const opts=intercityOptions('dhaka',dest,names).filter(o=>!o.changes&&o.legs[0].mode==='bus'&&!o.generic);
+    assert.equal(opts.length,2,'Expected non-AC and AC direct bus options for Dhaka ↔ '+dest);
+    assert.ok(opts[0].fare>0&&opts[1].fare>opts[0].fare,'AC fare should exceed non-AC fare for '+dest);
+  }
+});
+
+test('Bangladesh Railway covers nationwide intercity routes with latest post-May 2024 fares',()=>{
+  assert.ok(trains.length>=50,'Expected nationwide Bangladesh Railway intercity coverage');
+  for(const [a,b] of [['dhaka','coxs-bazar'],['dhaka','khulna'],['dhaka','panchagarh'],['dhaka','sylhet'],['dhaka','dinajpur'],['chattogram','sylhet'],['chattogram','mymensingh'],['rajshahi','panchagarh'],['khulna','nilphamari'],['rajshahi','gopalganj']]){
+    const opts=intercityOptions(a,b,names).filter(o=>!o.changes&&o.legs[0].mode==='train');
+    assert.ok(opts.length>=2,'Expected direct Bangladesh Railway options for '+a+' ↔ '+b);
+    assert.ok(opts[0].fare>0&&opts[0].high>=opts[0].fare);
+  }
+});
+
+test('Dhaka future rail dataset covers under-construction MRT lines and proposed Monorail priority routes',()=>{
+  const ids=new Set(FUTURE_RAIL_LINES.map(l=>l.id));
+  for(const id of ['mrt6-ext','mrt1-airport','mrt1-purbachal','mrt5-north','mrt5-south','mrt2','mrt4','mono-mr9','mono-mr18','mono-mr6']){
+    assert.ok(ids.has(id),'Missing future Dhaka transit line: '+id);
+  }
+  for(const line of FUTURE_RAIL_LINES){
+    assert.ok(FUTURE_STATUS_META[line.status],'Unknown status: '+line.status);
+    assert.ok(line.stops.length>=2,line.id+' must list stations');
+    for(const s of line.stops){
+      assert.ok(s.bn&&s.en&&Number.isFinite(s.lat)&&Number.isFinite(s.lon));
+    }
+  }
 });

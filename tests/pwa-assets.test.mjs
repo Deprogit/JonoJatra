@@ -10,6 +10,8 @@ test('manifest.webmanifest is valid, uses XAMPP-safe relative paths, and referen
   const manifestPath = path.join(ROOT, 'manifest.webmanifest');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 
+  assert.equal(manifest.name, 'JonoJatra - জনযাত্রা');
+  assert.equal(manifest.short_name, 'JonoJatra - জনযাত্রা');
   assert.equal(manifest.lang, 'bn');
   assert.equal(manifest.display, 'standalone');
   assert.ok(manifest.start_url.startsWith('./'), 'start_url should be relative for XAMPP subdirectory hosting');
@@ -45,6 +47,7 @@ test('sw.js precache entries all exist in workspace, use relative paths, and bum
   assert.ok(urls.includes('./offline.html'), 'sw.js must precache ./offline.html');
   assert.ok(urls.includes('./index.html'), 'sw.js must precache ./index.html');
   assert.ok(urls.includes('./data/transport-records.json'), 'sw.js must precache transport-records.json');
+  assert.ok(urls.includes('./data/future-rail.js'), 'sw.js must precache future-rail.js');
 
   for (const url of urls) {
     assert.ok(url.startsWith('./'), `Precache URL must be relative: ${url}`);

@@ -2,8 +2,11 @@ import {track,tracking,stopGPS,nearby,precision,canConfirm,formatDistance} from 
 import {stations,route} from './journey.js';
 import {toBengaliDigits as bn} from './data-engine.js';
 import {metroEstimate} from './router.js';
-import {supportsSpeechOutput,speakBengali,stopSpeaking} from './ux-helpers.js';
+import {supportsSpeechOutput,speakBengali,stopSpeaking,normalizeQuery} from './ux-helpers.js';
 import {drawCanvasRoadTiles,expandRoadPoints,fetchLiveRoadRoute} from './map-tiles.js';
+import {roads,trains,classes as railClasses} from '../../data/intercity/routes.js';
+import {hubs as districtHubs} from '../../data/intercity/hubs.js';
+import {FUTURE_RAIL_LINES,FUTURE_STATUS_META,MONORAIL_MASTERPLAN_SUMMARY} from '../../data/future-rail.js';
 
 const $=id=>document.getElementById(id);
 const icons={
@@ -78,10 +81,32 @@ function cityMap(select) {
   const marker=$('gps-marker');
   const layer=$('network-layer');
   let services=[], overview=null, servedBy;
+  const futureServices=FUTURE_RAIL_LINES.map(line=>({
+    key:line.id,
+    name:line.nameBn,
+    color:line.color,
+    isFuture:true,
+    kind:line.kind,
+    status:line.status,
+    stops:line.stops.map(s=>({...s,_futureLine:line,_kind:line.kind,_status:line.status}))
+  }));
   function showNetwork(value) {
     layer.value=value;
-    const lines=value==='all'?services:services.filter(l=>l.key===value);
-    overview=lines.length?{lines,points:[...new Set(lines.flatMap(l=>l.stops))]}:null;
+    let lines=[];
+    let isFuture=false;
+    if(value==='future-all'){lines=futureServices;isFuture=true;}
+    else if(value==='future-mrt'){lines=futureServices.filter(l=>l.kind==='mrt');isFuture=true;}
+    else if(value==='future-monorail'){lines=futureServices.filter(l=>l.kind==='monorail');isFuture=true;}
+    else if(futureServices.some(l=>l.key===value)){lines=futureServices.filter(l=>l.key===value);isFuture=true;}
+    else if(value==='all'){lines=services;}
+    else if(value){lines=services.filter(l=>l.key===value);}
+    const seen=new Set();
+    const pts=[];
+    for(const l of lines)for(const s of l.stops){
+      const id=s.key ?? s.bn;
+      if(!seen.has(id)){seen.add(id);pts.push(s);}
+    }
+    overview=lines.length?{lines,points:pts,isFuture}:null;
     $('point-info').hidden=true;
     $('fit').textContent=overview?'পুরো মানচিত্র':'পুরো রুট';
     $('map-legend').classList.toggle('overview',!!overview);
@@ -112,6 +137,50 @@ function cityMap(select) {
     close.textContent='×';
     close.onclick=()=>box.hidden=true;
     box.append(close);
+
+    if(s._futureLine){
+      const fl=s._futureLine;
+      const meta=FUTURE_STATUS_META[fl.status]||{labelBn:'পরিকল্পনাধীন',tone:'planned'};
+      const badgeRow=document.createElement('div');
+      badgeRow.className='place-badge-row';
+      const stBadge=document.createElement('span');
+      stBadge.className='place-badge '+(fl.kind==='monorail'?'badge-monorail':fl.status==='under-construction'?'badge-construction':'badge-planned');
+      stBadge.textContent=meta.labelBn;
+      const authBadge=document.createElement('span');
+      authBadge.className='place-badge badge-hub';
+      authBadge.textContent=fl.authority;
+      badgeRow.append(stBadge,authBadge);
+      box.append(badgeRow);
+
+      const titleEl=document.createElement('strong');
+      titleEl.className='place-title';
+      titleEl.textContent=s.bn;
+      box.append(titleEl);
+
+      const subEl=document.createElement('small');
+      subEl.textContent=[s.en,fl.nameBn].filter(Boolean).join(' · ');
+      box.append(subEl);
+
+      const noteEl=document.createElement('p');
+      noteEl.className='place-fare-note';
+      noteEl.textContent=fl.lengthBn+' · '+fl.targetBn+'। এই স্টেশনটি এখনো চালু হয়নি — কেবল নির্মাণাধীন/পরিকল্পিত নেটওয়ার্ক মানচিত্র।';
+      box.append(noteEl);
+
+      const row=document.createElement('div');
+      row.className='place-actions';
+      if(fl.sourceUrl){
+        const src=document.createElement('a');
+        src.textContent='অফিসিয়াল পোর্টাল ↗';src.href=fl.sourceUrl;src.target='_blank';src.rel='noopener';
+        row.append(src);
+      }
+      if(Number.isFinite(s.lat)&&Number.isFinite(s.lon)){
+        const a=document.createElement('a');
+        a.textContent='এলাকা দেখুন ↗';a.href=walking(s);a.target='_blank';a.rel='noopener';
+        row.append(a);
+      }
+      box.append(row);
+      return;
+    }
 
     const key=s.key ?? (s.id!==undefined?'m'+s.id:null);
     const lines=key&&servedBy?.get(key)?[...servedBy.get(key)]:[];
@@ -266,8 +335,19 @@ function cityMap(select) {
       ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
     }
     if(overview){
-      for(const l of overview.lines)line(l.stops,'#fff',6);
-      for(const l of overview.lines)line(l.stops,l.key==='metro'?'#007e74':'#345ed5',l.key==='metro'?4:3);
+      for(const l of overview.lines){
+        if(overview.isFuture){
+          line(l.stops,'#fff',7.5);
+          ctx.setLineDash([10,6]);
+          line(l.stops,l.color||'#e65100',4.5);
+          ctx.setLineDash([]);
+        } else {
+          line(l.stops,'#fff',6);
+        }
+      }
+      if(!overview.isFuture){
+        for(const l of overview.lines)line(l.stops,l.key==='metro'?'#007e74':'#345ed5',l.key==='metro'?4:3);
+      }
     }else{
       line(stations,'#fff',9);line(stations,'#90a4b7',4);
     }
@@ -297,7 +377,10 @@ function cityMap(select) {
         const label=(overview.lines.length===1||scale>.35) && x>0 && y>35 && x<w && y<h-45 &&
           !labels.some(([a,b])=>Math.abs(a-x)<145&&Math.abs(b-y)<33);
         if(label)labels.push([x,y]);
-        pin(project(s),s,s.id===undefined?'network-bus':'network-rail',label);
+        const pinCls=overview.isFuture
+          ? 'network-future '+(s._kind==='monorail'?'is-monorail':s._status==='under-construction'?'is-construction':'is-planned')
+          : (s.id===undefined?'network-bus':'network-rail');
+        pin(project(s),s,pinCls,label);
       }
     }else if(multi){
       if(multi.active) {
@@ -491,13 +574,25 @@ function cityMap(select) {
       services=lines.map(([name,keys],i)=>({key:'bus-'+i,name,stops:keys.map(k=>net.stops.get(k))}));
       for(const l of services)layer.add(new Option(l.name,l.key));
       services.push({key:'metro',stops:stations.map(s=>net.stops.get('m'+s.id))});
-      layer.hidden=!multi;
+      if(!layer.querySelector('optgroup[data-future]')){
+        const grp=document.createElement('optgroup');
+        grp.label='নির্মাণাধীন মেট্রো ও মনোরেল';
+        grp.dataset.future='1';
+        grp.append(
+          new Option('সব নির্মাণাধীন মেট্রো ও মনোরেল','future-all'),
+          new Option('নির্মাণাধীন ও পরিকল্পিত MRT (লাইন ১–৬)','future-mrt'),
+          new Option('প্রস্তাবিত ঢাকা মনোরেল (৩ অগ্রাধিকার রুট)','future-monorail')
+        );
+        for(const fl of FUTURE_RAIL_LINES)grp.append(new Option(fl.nameBn,fl.id));
+        layer.append(grp);
+      }
+      layer.hidden=false;
       $('show-network').disabled=false;
     },
     showNetwork,
     journey(value){
       multi=value;
-      layer.hidden=!multi||!services.length;
+      layer.hidden=!services.length;
       user=null;nearbyPoints=null;pick=null;
       showNetwork('');
     },
@@ -679,6 +774,7 @@ export function navigation(select) {
       }
     } catch(err) {if(err.name!=='AbortError')notify('শেয়ার করা যায়নি');}
   };
+  renderFutureTransit(map);
   return {
     city:map,
     locate:map.locate,
@@ -718,13 +814,453 @@ export function navigation(select) {
   };
 }
 
-export function services(records) {
+function renderFutureTransit(map) {
+  const box=$('future-transit');
+  if(!box)return;
+  let activeFilter='all';
+  const filters=[
+    ['all','সব ('+bn(FUTURE_RAIL_LINES.length)+')'],
+    ['under-construction','নির্মাণাধীন MRT ('+bn(FUTURE_RAIL_LINES.filter(l=>l.status==='under-construction').length)+')'],
+    ['planned','পরিকল্পিত MRT ('+bn(FUTURE_RAIL_LINES.filter(l=>l.status==='planned').length)+')'],
+    ['proposed-monorail','মনোরেল ('+bn(FUTURE_RAIL_LINES.filter(l=>l.status==='proposed-monorail').length)+')']
+  ];
+  function drawList(){
+    box.replaceChildren();
+    const head=document.createElement('div');
+    head.className='future-transit-head';
+    const h2=document.createElement('h2');
+    h2.id='future-transit-title';
+    h2.textContent='নির্মাণাধীন মেট্রো ও প্রস্তাবিত মনোরেল';
+    const sub=document.createElement('p');
+    sub.className='future-transit-sub';
+    sub.textContent='চালু এমআরটি লাইন ৬-এর বাইরে ঢাকার নির্মাণাধীন পাতাল/উড়াল মেট্রো (DMTCL) ও DTCA–BUET প্রস্তাবিত মনোরেল রুট। এগুলো এখনো চালু হয়নি।';
+    head.append(h2,sub);
+
+    const topRow=document.createElement('div');
+    topRow.className='future-filter-row';
+    for(const [id,label] of filters){
+      const b=document.createElement('button');
+      b.type='button';
+      b.className='future-filter-pill';
+      b.textContent=label;
+      b.setAttribute('aria-pressed',String(activeFilter===id));
+      b.onclick=()=>{activeFilter=id;drawList();};
+      topRow.append(b);
+    }
+    const showAll=document.createElement('button');
+    showAll.type='button';
+    showAll.className='btn btn-sm future-map-all-btn';
+    showAll.textContent='ম্যাপে সব ভবিষ্যৎ লাইন দেখুন';
+    showAll.onclick=()=>{
+      const layerKey=activeFilter==='proposed-monorail'?'future-monorail':activeFilter==='all'?'future-all':'future-mrt';
+      map.showNetwork(layerKey);
+      if(matchMedia('(max-width:850px)').matches)$('city')?.scrollIntoView({behavior:'smooth',block:'start'});
+      notify('মানচিত্রে নির্মাণাধীন মেট্রো ও মনোরেল দেখানো হচ্ছে (এখনো চালু নয়)');
+    };
+
+    const list=document.createElement('div');
+    list.className='future-cards';
+    const visible=activeFilter==='all'?FUTURE_RAIL_LINES:FUTURE_RAIL_LINES.filter(l=>l.status===activeFilter);
+    for(const line of visible){
+      const meta=FUTURE_STATUS_META[line.status]||{labelBn:'পরিকল্পনাধীন',tone:'planned'};
+      const card=document.createElement('article');
+      card.className='future-card tone-'+meta.tone;
+      card.style.setProperty('--line-color',line.color);
+
+      const top=document.createElement('div');
+      top.className='future-card-top';
+      const badge=document.createElement('span');
+      badge.className='future-badge tone-'+meta.tone;
+      badge.textContent=meta.labelBn;
+      const target=document.createElement('small');
+      target.textContent=line.targetBn;
+      top.append(badge,target);
+
+      const title=document.createElement('h3');
+      title.textContent=line.nameBn;
+      const info=document.createElement('p');
+      info.className='future-card-meta';
+      info.textContent=line.authority+' · '+line.lengthBn;
+      const desc=document.createElement('p');
+      desc.className='future-card-desc';
+      desc.textContent=line.summaryBn;
+
+      const det=document.createElement('details');
+      det.className='future-stops-details';
+      const sum=document.createElement('summary');
+      sum.textContent='প্রস্তাবিত স্টেশন তালিকা ('+bn(line.stops.length)+'টি)';
+      const ol=document.createElement('ol');
+      for(const s of line.stops){
+        const li=document.createElement('li');
+        li.textContent=s.bn+' · '+s.en;
+        ol.append(li);
+      }
+      det.append(sum,ol);
+
+      const actions=document.createElement('div');
+      actions.className='future-card-actions';
+      const mapBtn=document.createElement('button');
+      mapBtn.type='button';
+      mapBtn.className='btn btn-sm';
+      mapBtn.textContent='মানচিত্রে দেখুন';
+      mapBtn.onclick=()=>{
+        map.showNetwork(line.id);
+        if(matchMedia('(max-width:850px)').matches)$('city')?.scrollIntoView({behavior:'smooth',block:'start'});
+        notify(line.nameBn+' মানচিত্রে দেখানো হচ্ছে');
+      };
+      const ext=document.createElement('a');
+      ext.href=line.sourceUrl;ext.target='_blank';ext.rel='noopener';
+      ext.className='future-ext-link';
+      ext.textContent='অফিসিয়াল উৎস ↗';
+      actions.append(mapBtn,ext);
+
+      card.append(top,title,info,desc,det,actions);
+      list.append(card);
+    }
+
+    const master=document.createElement('aside');
+    master.className='future-masterplan';
+    const mh=document.createElement('strong');
+    mh.textContent=MONORAIL_MASTERPLAN_SUMMARY.titleBn;
+    const mp=document.createElement('p');
+    mp.textContent=MONORAIL_MASTERPLAN_SUMMARY.summaryBn;
+    master.append(mh,mp);
+
+    box.append(head,topRow,showAll,list,master);
+  }
+  drawList();
+}
+
+function dhakaBusTerminalFor(other) {
+  if(['chattogram','coxs-bazar','sylhet','cumilla','brahmanbaria','chandpur','feni','lakshmipur','noakhali','rangamati','khagrachhari','bandarban','moulvibazar','habiganj','sunamganj','narsingdi','narayanganj'].includes(other))return 'সায়েদাবাদ / আরামবাগ';
+  if(['khulna','barishal','jashore','faridpur','gopalganj','madaripur','shariatpur','munshiganj','satkhira','bagerhat','narail','patuakhali','bhola','pirojpur','barguna','jhalokati'].includes(other))return 'যাত্রাবাড়ী / সায়েদাবাদ';
+  if(['mymensingh','jamalpur','netrokona','sherpur','tangail','kishoreganj','gazipur'].includes(other))return 'মহাখালী';
+  return 'গাবতলী / কল্যাণপুর';
+}
+
+function renderBusDirectory(locations,onOpenPair) {
+  const box=$('bus-directory');
+  if(!box)return;
+  const distMap=new Map((locations?.districts||[]).map(d=>[d.id,d]));
+  const divMap=new Map((locations?.divisions||[]).map(v=>[v.id,v]));
+  const distBn=id=>distMap.get(id)?.nameBn||id;
+  const distEn=id=>distMap.get(id)?.nameEn||id;
+  const fmtDur=m=>m>=60?bn(Math.floor(m/60))+' ঘণ্টা'+(m%60?' '+bn(m%60)+' মি':''):bn(m)+' মি';
+  const fmtPair=p=>p?'৳'+bn(p[0])+(p[1]>p[0]?'–'+bn(p[1]):''):'—';
+
+  const dhakaRoads=roads
+    .filter(([a,b])=>a==='dhaka'||b==='dhaka')
+    .map(([a,b,km,minutes,nonAc,ac,via,operators])=>{
+      const dest=a==='dhaka'?b:a;
+      return {dest,divId:distMap.get(dest)?.divisionId||'dhaka',km,minutes,nonAc,ac,via,operators,terminal:dhakaBusTerminalFor(dest)};
+    })
+    .sort((x,y)=>distBn(x.dest).localeCompare(distBn(y.dest),'bn'));
+
+  const divFilters=[
+    ['all','সব জেলা ('+bn(dhakaRoads.length)+')'],
+    ...(locations?.divisions||[]).map(v=>[v.id,v.nameBn])
+  ];
+  let activeDiv='all';
+  let query='';
+
+  box.replaceChildren();
+  const head=document.createElement('div');
+  head.className='rail-dir-head';
+  const h2=document.createElement('h2');
+  h2.id='bus-dir-title';
+  h2.innerHTML='ঢাকা থেকে সব জেলার বাস রুট ও সর্বশেষ ভাড়া <span class="offline-chip">অফলাইনেও কাজ করে</span>';
+  const note=document.createElement('p');
+  note.className='rail-dir-note';
+  note.textContent='বিআরটিএ নির্ধারিত হার ও ২০২৫–২৬ সালের প্রচলিত নন-এসি ও এসি বাসের আনুমানিক ভাড়া (ভোলা ও বরগুনা ফেরি/লঞ্চ সংযুক্ত)। ঈদ বা পিক সিজনে কাউন্টারে ভাড়া যাচাই করুন।';
+  head.append(h2,note);
+
+  const controls=document.createElement('div');
+  controls.className='rail-dir-controls';
+  const search=document.createElement('input');
+  search.id='bus-search';
+  search.type='search';
+  search.autocomplete='off';
+  search.placeholder='জেলা, টার্মিনাল বা বাসের নাম খুঁজুন (যেমন: কক্সবাজার, বগুড়া, কুয়াকাটা, হানিফ, Sylhet)…';
+  search.setAttribute('aria-label','ঢাকা থেকে বিভিন্ন জেলার বাস রুট ও ভাড়া খুঁজুন');
+
+  const chipRow=document.createElement('div');
+  chipRow.className='rail-filter-row';
+  const chipBtns=[];
+  for(const [id,label] of divFilters){
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='rail-filter-pill';
+    b.textContent=label;
+    b.setAttribute('aria-pressed',String(id==='all'));
+    b.onclick=()=>{
+      activeDiv=id;
+      for(const btn of chipBtns)btn.setAttribute('aria-pressed',String(btn===b));
+      renderCards();
+    };
+    chipBtns.push(b);
+    chipRow.append(b);
+  }
+  controls.append(search,chipRow);
+
+  const countLine=document.createElement('p');
+  countLine.className='rail-dir-count';
+  countLine.setAttribute('role','status');
+  const grid=document.createElement('div');
+  grid.className='rail-dir-grid';
+
+  box.append(head,controls,countLine,grid);
+
+  function renderCards(){
+    const q=normalizeQuery(query);
+    const filtered=dhakaRoads.filter(r=>{
+      if(activeDiv!=='all'&&r.divId!==activeDiv)return false;
+      if(!q)return true;
+      const hay=[
+        distBn(r.dest),distEn(r.dest),divMap.get(r.divId)?.nameBn||'',
+        r.terminal,r.operators,districtHubs[r.dest]?.[0]||'',districtHubs[r.dest]?.[3]||''
+      ].join(' ');
+      return normalizeQuery(hay).includes(q);
+    });
+    countLine.textContent='দেখানো হচ্ছে '+bn(filtered.length)+'টি জেলা (ঢাকা থেকে সরাসরি সড়কপথ: '+bn(dhakaRoads.length)+' জেলা)';
+    grid.replaceChildren();
+    if(!filtered.length){
+      const empty=document.createElement('p');
+      empty.className='rail-dir-empty';
+      empty.textContent='কোনো বাস রুট মেলেনি — অন্য জেলা বা পরিবহনের নাম দিয়ে খুঁজুন।';
+      grid.append(empty);
+      return;
+    }
+    for(const r of filtered){
+      const card=document.createElement('article');
+      card.className='rail-route-card';
+
+      const top=document.createElement('div');
+      top.className='rail-route-top';
+      const routeTitle=document.createElement('strong');
+      routeTitle.textContent='ঢাকা ↔ '+distBn(r.dest);
+      const meta=document.createElement('span');
+      meta.className='rail-route-meta';
+      meta.textContent=bn(r.km)+' কিমি · প্রায় '+fmtDur(r.minutes);
+      top.append(routeTitle,meta);
+
+      const termEl=document.createElement('p');
+      termEl.className='rail-route-trains';
+      termEl.textContent='টার্মিনাল: '+r.terminal+' · পরিবহন: '+r.operators;
+
+      const fareGrid=document.createElement('div');
+      fareGrid.className='rail-fare-pills';
+      for(const [lblText,pair] of [['নন-এসি বাস',r.nonAc],['এসি বাস',r.ac]]){
+        const cell=document.createElement('div');
+        cell.className='rail-fare-pill';
+        const lbl=document.createElement('span');
+        lbl.textContent=lblText;
+        const amt=document.createElement('strong');
+        amt.textContent=fmtPair(pair);
+        cell.append(lbl,amt);
+        fareGrid.append(cell);
+      }
+
+      const acts=document.createElement('div');
+      acts.className='rail-route-actions';
+      if(onOpenPair){
+        const mapBtn=document.createElement('button');
+        mapBtn.type='button';
+        mapBtn.className='btn btn-sm';
+        mapBtn.textContent='মানচিত্রে দেখুন';
+        mapBtn.onclick=()=>onOpenPair('dhaka',r.dest);
+        acts.append(mapBtn);
+      }
+      const brta=document.createElement('a');
+      brta.href='https://brta.gov.bd/pages/static-pages/6922de1b933eb65569e184a9';
+      brta.target='_blank';
+      brta.rel='noopener';
+      brta.className='rail-book-link';
+      brta.textContent='বিআরটিএ চার্ট ↗';
+      acts.append(brta);
+
+      card.append(top,termEl,fareGrid,acts);
+      grid.append(card);
+    }
+  }
+
+  search.oninput=()=>{query=search.value.trim();renderCards();};
+  renderCards();
+}
+
+function renderRailwayDirectory(locations,onOpenPair) {
+  const box=$('railway-directory');
+  if(!box)return;
+  const distMap=new Map((locations?.districts||[]).map(d=>[d.id,d]));
+  const distBn=id=>distMap.get(id)?.nameBn||id;
+  const distEn=id=>distMap.get(id)?.nameEn||id;
+  const fmtDur=m=>m>=60?bn(Math.floor(m/60))+' ঘণ্টা'+(m%60?' '+bn(m%60)+' মি':''):bn(m)+' মি';
+  const fmtPair=p=>p?'৳'+bn(p[0])+(p[1]>p[0]?'–'+bn(p[1]):''):'—';
+
+  const northIds=new Set(['rangpur','dinajpur','panchagarh','thakurgaon','nilphamari','kurigram','lalmonirhat','gaibandha','bogura','joypurhat','naogaon']);
+  const padmaIds=new Set(['faridpur','rajbari','gopalganj','narail','jashore','khulna','kushtia','chuadanga']);
+  const catFilters=[
+    ['all','সব রুট ('+bn(trains.length)+')'],
+    ['dhaka','ঢাকা থেকে'],
+    ['padma','পদ্মা সেতু রুট'],
+    ['chattogram','চট্টগ্রাম ও পূর্ব'],
+    ['rajshahi','রাজশাহী'],
+    ['khulna','খুলনা ও দক্ষিণ-পশ্চিম'],
+    ['north','উত্তরবঙ্গ']
+  ];
+  let activeCat='all';
+  let query='';
+
+  box.replaceChildren();
+  const head=document.createElement('div');
+  head.className='rail-dir-head';
+  const h2=document.createElement('h2');
+  h2.id='rail-dir-title';
+  h2.innerHTML='বাংলাদেশ রেলওয়ে · সব আন্তঃজেলা রুট ও সর্বশেষ ভাড়া <span class="offline-chip">অফলাইনেও কাজ করে</span>';
+  const note=document.createElement('p');
+  note.className='rail-dir-note';
+  note.textContent='মে ২০২৪-এর দূরত্বভিত্তিক রেয়াত প্রত্যাহার ও ১৫% এসি ভ্যাটসহ হালনাগাদ আনুমানিক ভাড়া (অনলাইন চার্জ ৳২০ আলাদা)। সরাসরি আসন ও সময়সূচি জানতে eticket.railway.gov.bd বা ১৩১ নম্বরে যাচাই করুন।';
+  head.append(h2,note);
+
+  const controls=document.createElement('div');
+  controls.className='rail-dir-controls';
+  const search=document.createElement('input');
+  search.id='rail-search';
+  search.type='search';
+  search.autocomplete='off';
+  search.placeholder='জেলা, স্টেশন বা ট্রেনের নাম খুঁজুন (যেমন: কক্সবাজার, পঞ্চগড়, জাহানাবাদ, Sylhet)…';
+  search.setAttribute('aria-label','বাংলাদেশ রেলওয়ে রুট ও ভাড়া খুঁজুন');
+
+  const chipRow=document.createElement('div');
+  chipRow.className='rail-filter-row';
+  const chipBtns=[];
+  for(const [id,label] of catFilters){
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='rail-filter-pill';
+    b.textContent=label;
+    b.setAttribute('aria-pressed',String(id==='all'));
+    b.onclick=()=>{
+      activeCat=id;
+      for(const btn of chipBtns)btn.setAttribute('aria-pressed',String(btn===b));
+      renderCards();
+    };
+    chipBtns.push(b);
+    chipRow.append(b);
+  }
+  controls.append(search,chipRow);
+
+  const countLine=document.createElement('p');
+  countLine.className='rail-dir-count';
+  countLine.setAttribute('role','status');
+  const grid=document.createElement('div');
+  grid.className='rail-dir-grid';
+
+  box.append(head,controls,countLine,grid);
+
+  function matchesCat(row){
+    const [a,b,, , ,via]=row;
+    if(activeCat==='all')return true;
+    if(activeCat==='dhaka')return a==='dhaka'||b==='dhaka';
+    if(activeCat==='padma')return via.includes('padma')||padmaIds.has(a)||padmaIds.has(b);
+    if(activeCat==='chattogram')return a==='chattogram'||b==='chattogram'||b==='coxs-bazar'||b==='sylhet'||b==='cumilla'||b==='feni'||b==='noakhali'||b==='chandpur';
+    if(activeCat==='rajshahi')return a==='rajshahi'||b==='rajshahi';
+    if(activeCat==='khulna')return a==='khulna'||b==='khulna'||padmaIds.has(b);
+    if(activeCat==='north')return northIds.has(a)||northIds.has(b);
+    return true;
+  }
+
+  function renderCards(){
+    const q=normalizeQuery(query);
+    const filtered=trains.filter(row=>{
+      if(!matchesCat(row))return false;
+      if(!q)return true;
+      const [a,b,,,,,trainNote]=row;
+      const hay=[
+        distBn(a),distEn(a),distBn(b),distEn(b),
+        districtHubs[a]?.[1]||'',districtHubs[a]?.[3]||'',
+        districtHubs[b]?.[1]||'',districtHubs[b]?.[3]||'',
+        trainNote
+      ].join(' ');
+      return normalizeQuery(hay).includes(q);
+    });
+    countLine.textContent='দেখানো হচ্ছে '+bn(filtered.length)+'টি রেলওয়ে করিডোর (মোট '+bn(trains.length)+'টি)';
+    grid.replaceChildren();
+    if(!filtered.length){
+      const empty=document.createElement('p');
+      empty.className='rail-dir-empty';
+      empty.textContent='কোনো রেলওয়ে রুট মেলেনি — অন্য জেলা বা ট্রেনের নাম দিয়ে খুঁজুন।';
+      grid.append(empty);
+      return;
+    }
+    for(const [a,b,km,minutes,fares,,trainNote] of filtered){
+      const card=document.createElement('article');
+      card.className='rail-route-card';
+
+      const top=document.createElement('div');
+      top.className='rail-route-top';
+      const routeTitle=document.createElement('strong');
+      routeTitle.textContent=distBn(a)+' ↔ '+distBn(b);
+      const meta=document.createElement('span');
+      meta.className='rail-route-meta';
+      meta.textContent=bn(km)+' কিমি · প্রায় '+fmtDur(minutes);
+      top.append(routeTitle,meta);
+
+      const trainsEl=document.createElement('p');
+      trainsEl.className='rail-route-trains';
+      trainsEl.textContent=trainNote;
+
+      const fareGrid=document.createElement('div');
+      fareGrid.className='rail-fare-pills';
+      fares.forEach((pair,i)=>{
+        if(!pair)return;
+        const cell=document.createElement('div');
+        cell.className='rail-fare-pill';
+        const lbl=document.createElement('span');
+        lbl.textContent=railClasses[i];
+        const amt=document.createElement('strong');
+        amt.textContent=fmtPair(pair);
+        cell.append(lbl,amt);
+        fareGrid.append(cell);
+      });
+
+      const acts=document.createElement('div');
+      acts.className='rail-route-actions';
+      if(onOpenPair){
+        const mapBtn=document.createElement('button');
+        mapBtn.type='button';
+        mapBtn.className='btn btn-sm';
+        mapBtn.textContent='মানচিত্রে দেখুন';
+        mapBtn.onclick=()=>onOpenPair(a,b);
+        acts.append(mapBtn);
+      }
+      const book=document.createElement('a');
+      book.href='https://eticket.railway.gov.bd/';
+      book.target='_blank';
+      book.rel='noopener';
+      book.className='rail-book-link';
+      book.textContent='ই-টিকিট যাচাই ↗';
+      acts.append(book);
+
+      card.append(top,trainsEl,fareGrid,acts);
+      grid.append(card);
+    }
+  }
+
+  search.oninput=()=>{query=search.value.trim();renderCards();};
+  renderCards();
+}
+
+export function services(records,locations=null,onOpenPair=null) {
   const national=records.filter(r=>r.scope==='national');
+  const byId=id=>records.find(r=>r.id===id)?.source.originalUrl;
   const items=[
     ['train','বাংলাদেশ রেলওয়ে','অনলাইন ট্রেনের টিকিট, আসন ও সময়সূচি',national.find(r=>r.modeId==='train')?.source.originalUrl],
+    ['ticket','র‍্যাপিড পাস ও হাতিরঝিল বাস (ডিটিসিএ)','মেট্রো ও বাসের সরকারি ভাড়া তালিকা ও কার্ড তথ্য',byId('dhaka-rapid-pass-dtca')],
+    ['bus','বিআরটিসি সরকারি বাস ও শাটল','ঢাকা এলিভেটেড এক্সপ্রেসওয়ে শাটল ও সাভার রুট',byId('dhaka-brtc-city-expressway-bus')],
     ['bus','আন্তঃজেলা বাস (বিআরটিএ)','দূরপাল্লার সরকারি ভাড়ার তালিকা',national.find(r=>r.modeId==='bus-interdistrict')?.source.originalUrl],
-    ['route','নৌপথ ও লঞ্চ (বিআইডব্লিউটিএ)','নদী ও উপকূলীয় যাত্রার সরকারি তথ্য',national.find(r=>r.modeId==='waterway')?.source.originalUrl],
-    ['bus','ঢাকা সিটি বাস (বিআরটিএ)','ঢাকার বাস ও মিনিবাসের সরকারি ভাড়া',records.find(r=>r.id==='dhaka-metro-bus-brta')?.source.originalUrl],
+    ['route','নৌপথ ও সদরঘাট লঞ্চ (বিআইডব্লিউটিএ)','সদরঘাট নদীবন্দর ও নদীপথের সরকারি তথ্য',byId('dhaka-sadarghat-river-port-biwta')||national.find(r=>r.modeId==='waterway')?.source.originalUrl],
+    ['bus','ঢাকা সিটি বাস (বিআরটিএ)','ঢাকার বাস ও মিনিবাসের সরকারি ভাড়া',byId('dhaka-metro-bus-brta')],
+    ['map','ঢাকা জেলা ও ৫ উপজেলা পোর্টাল','সাভার, ধামরাই, কেরানীগঞ্জ, দোহার ও নবাবগঞ্জ সরকারি তথ্য',byId('dhaka-district-upazilas-portal')],
     ...[...document.querySelectorAll('.operator a')].map(a=>['train','ঢাকা মেট্রোরেল (ডিএমটিসিএল)',a.textContent.replace(' ↗',''),a.href])
   ];
   for(const [icon,title,detail,url] of items) {
@@ -734,6 +1270,8 @@ export function services(records) {
     a.innerHTML=svg(icon)+'<span><strong>'+title+'</strong><small>'+detail+'</small></span>↗';
     $('operators').append(a);
   }
+  renderBusDirectory(locations,onOpenPair);
+  renderRailwayDirectory(locations,onOpenPair);
   const emergency=$('emergency-help');
   if(emergency){
     emergency.innerHTML=`
@@ -743,6 +1281,8 @@ export function services(records) {
         <a class="emergency-card" href="tel:109">${svg('phone')}<span><strong>নারী ও শিশু সহায়তা · ১০৯</strong><small>হয়রানি বা নিরাপত্তাহীনতায় ২৪/৭ টোল-ফ্রি হেল্পলাইন</small></span></a>
         <a class="emergency-card" href="tel:333">${svg('phone')}<span><strong>সরকারি তথ্য ও সেবা · ৩৩৩</strong><small>যেকোনো সরকারি সেবা ও পরিবহন অভিযোগ</small></span></a>
         <a class="emergency-card" href="tel:131">${svg('train')}<span><strong>বাংলাদেশ রেলওয়ে · ১৩১</strong><small>ট্রেনের সময়সূচি ও টিকিট সহায়তা</small></span></a>
+        <a class="emergency-card" href="tel:16113">${svg('route')}<span><strong>বিআইডব্লিউটিএ নৌপথ · ১৬১১৩</strong><small>সদরঘাট নদীবন্দর, লঞ্চ ও নদীপথ তথ্য/অভিযোগ</small></span></a>
+        <a class="emergency-card" href="tel:09644000111">${svg('ticket')}<span><strong>ডিটিসিএ র‍্যাপিড পাস · ০৯৬৪৪-০০০১১১</strong><small>র‍্যাপিড পাস কার্ড, রিচার্জ ও মেট্রো-বাস সহায়তা</small></span></a>
         <a class="emergency-card" href="tel:01320222222">${svg('phone')}<span><strong>ট্যুরিস্ট পুলিশ · ০১৩২০-২২২২২২</strong><small>পর্যটন এলাকা ও দূরপাল্লার যাত্রায় নিরাপত্তা সহায়তা</small></span></a>
       </div>
       <div class="tips-grid">

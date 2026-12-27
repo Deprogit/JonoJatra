@@ -77,6 +77,11 @@ const els = {
   btnInstallPwa: document.getElementById('btn-install-pwa'),
   btnOpenInstallGuide: document.getElementById('btn-open-install-guide'),
   btnCheckUpdate: document.getElementById('btn-check-update'),
+  checkUpdateButtons: Array.from(document.querySelectorAll('[data-check-update]')),
+  updateStatusNodes: Array.from(document.querySelectorAll('[data-update-status]')),
+  servicesAppVersion: document.getElementById('services-app-version'),
+  servicesDatasetVersion: document.getElementById('services-dataset-version'),
+  servicesDataUpdated: document.getElementById('services-data-updated'),
   btnFooterInstall: document.getElementById('btn-footer-install'),
   updateBanner: document.getElementById('app-update-banner'),
   updateBannerTitle: document.getElementById('update-banner-title'),
@@ -304,6 +309,19 @@ function applyAppUpdate() {
   }
 }
 
+function setUpdateStatusText(msg) {
+  for (const node of els.updateStatusNodes) {
+    node.textContent = msg;
+  }
+}
+
+function setCheckUpdateBusy(busy) {
+  for (const btn of els.checkUpdateButtons) {
+    btn.disabled = busy;
+    btn.setAttribute('aria-busy', String(busy));
+  }
+}
+
 async function checkForAppUpdate(manual = false) {
   if (manual) {
     const settingsEl = document.getElementById('settings');
@@ -311,22 +329,35 @@ async function checkForAppUpdate(manual = false) {
     settingsEl?.classList.remove('is-open');
   }
   if (!navigator.onLine) {
-    if (manual) showAppToast('আপডেট যাচাই করতে ইন্টারনেট সংযোগ প্রয়োজন।');
+    const msg = 'আপডেট যাচাই করতে ইন্টারনেট সংযোগ প্রয়োজন।';
+    if (manual) {
+      setUpdateStatusText(msg);
+      showAppToast(msg);
+    }
     return;
   }
   const reg = state.swRegistration;
   if (!reg) {
-    if (manual) showAppToast(`বর্তমান সংস্করণ: v${APP_VERSION}`);
+    const msg = `বর্তমান সংস্করণ: v${APP_VERSION}`;
+    if (manual) {
+      setUpdateStatusText(msg);
+      showAppToast(msg);
+    }
     return;
   }
   if (!manual && Date.now() - state.lastUpdateCheck < 5 * 60 * 1000) return;
   state.lastUpdateCheck = Date.now();
-  if (manual) showAppToast('নতুন আপডেট যাচাই হচ্ছে…');
+  if (manual) {
+    setCheckUpdateBusy(true);
+    showAppToast('নতুন আপডেট যাচাই হচ্ছে…');
+  }
   try {
     await reg.update();
     if (reg.waiting) {
       await showUpdateBanner(reg.waiting);
-      if (manual) showAppToast('নতুন আপডেট পাওয়া গেছে — নিচ থেকে আপডেট করুন।');
+      const foundMsg = 'নতুন আপডেট পাওয়া গেছে — নিচ থেকে “এখনই আপডেট করুন” চাপুন।';
+      setUpdateStatusText(foundMsg);
+      if (manual) showAppToast(foundMsg);
       return;
     }
     const installing = reg.installing;
@@ -343,12 +374,25 @@ async function checkForAppUpdate(manual = false) {
       });
       if (reg.waiting) {
         await showUpdateBanner(reg.waiting);
+        const foundMsg = 'নতুন আপডেট পাওয়া গেছে — নিচ থেকে “এখনই আপডেট করুন” চাপুন।';
+        setUpdateStatusText(foundMsg);
+        if (manual) showAppToast(foundMsg);
         return;
       }
     }
-    if (manual) showAppToast(`আপনি সর্বশেষ সংস্করণ (v${APP_VERSION}) ব্যবহার করছেন ✓`);
+    if (manual) {
+      const latestMsg = `আপনি সর্বশেষ সংস্করণ (v${APP_VERSION}) ব্যবহার করছেন ✓`;
+      setUpdateStatusText(latestMsg);
+      showAppToast(latestMsg);
+    }
   } catch {
-    if (manual) showAppToast('আপডেট যাচাই করা যায়নি। পরে আবার চেষ্টা করুন।');
+    if (manual) {
+      const errMsg = 'আপডেট যাচাই করা যায়নি। পরে আবার চেষ্টা করুন।';
+      setUpdateStatusText(errMsg);
+      showAppToast(errMsg);
+    }
+  } finally {
+    if (manual) setCheckUpdateBusy(false);
   }
 }
 
@@ -1240,7 +1284,9 @@ function bindEvents() {
     document.getElementById('settings').hidePopover?.();
     openDialog(els.installDialog);
   });
-  els.btnCheckUpdate?.addEventListener('click', () => checkForAppUpdate(true));
+  for (const btn of els.checkUpdateButtons) {
+    btn.addEventListener('click', () => checkForAppUpdate(true));
+  }
   els.btnApplyUpdate?.addEventListener('click', applyAppUpdate);
   els.btnDismissUpdate?.addEventListener('click', () => {
     if (els.updateBanner) els.updateBanner.hidden = true;
@@ -1378,6 +1424,7 @@ async function init() {
   els.headerAppVersion.textContent = APP_VERSION;
   els.heroAppVersion.textContent = APP_VERSION;
   els.footerAppVersion.textContent = APP_VERSION;
+  if (els.servicesAppVersion) els.servicesAppVersion.textContent = APP_VERSION;
 
   try {
     const [locations, modes, dataset] = await Promise.all([
@@ -1412,6 +1459,8 @@ async function init() {
     els.heroDatasetReview.textContent = formattedReview;
     els.footerDatasetVersion.textContent = dataset.datasetVersion || '—';
     els.footerDataUpdated.textContent = formattedDataUpdated;
+    if (els.servicesDatasetVersion) els.servicesDatasetVersion.textContent = dataset.datasetVersion || '—';
+    if (els.servicesDataUpdated) els.servicesDataUpdated.textContent = formattedDataUpdated;
 
     renderMetrics();
     populateDivisionOptions();
