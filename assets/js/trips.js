@@ -649,6 +649,7 @@ export function setupTrips(city,open) {
     $('instructions').hidden=false;
     const summary=trip.legs.map(l=>l.mode==='walk'?'হাঁটা':l.name).join(' → ');
     $('totals').replaceChildren(element('span',summary),element('strong','আনুমানিক '+range(trip)+' · '+time(trip.minutes)));
+    if(shown)city.setRouteSummary({fare:range(trip),meta:time(trip.minutes)+' · '+summary});
 
     const fareBox=$('fare-helper');
     if(fareBox){
@@ -717,7 +718,7 @@ export function setupTrips(city,open) {
         :a?'এবার গন্তব্য বেছে নিন।'
         :b?'এবার শুরুর স্থান বেছে নিন।'
         :'উপরে শুরু ও গন্তব্য বেছে নিন, অথবা জনপ্রিয় স্থান ট্যাপ করুন।';
-      if(shown)city.journey(view);
+      if(shown){city.journey(view);city.setRouteSummary(null);}
       return;
     }
     const vehicle=$('vehicle').value;
@@ -731,7 +732,7 @@ export function setupTrips(city,open) {
     if(!trips.length){
       status.textContent='এই দুই স্থানের জন্য রুট মেলেনি। কাছের বড় মোড় বাছুন বা “বাস ও মেট্রো” চালু রাখুন।';
       view.points=[];
-      if(shown)city.journey(view);
+      if(shown){city.journey(view);city.setRouteSummary(null);}
       return;
     }
     if(recordRecent && a.key && b.key && net.stops.has(a.key) && net.stops.has(b.key)){
@@ -793,7 +794,7 @@ export function setupTrips(city,open) {
   return {visible(value){
     if(value===shown)return;
     shown=value;
-    if(!value){stopGPS();closeNearby();cancelPick();if(index>=0)step(-1);city.journey(null);}
-    else city.journey(view);
+    if(!value){stopGPS();closeNearby();cancelPick();if(index>=0)step(-1);city.journey(null);city.setRouteSummary(null);}
+    else {city.journey(view);if(activeTrip){const s=activeTrip.legs.map(l=>l.mode==='walk'?'হাঁটা':l.name).join(' → ');city.setRouteSummary({fare:range(activeTrip),meta:time(activeTrip.minutes)+' · '+s});}}
   }};
 }

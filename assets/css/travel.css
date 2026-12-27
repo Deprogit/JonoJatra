@@ -78,7 +78,7 @@ html[data-theme=light] .tier-2{--tier:#7743ae}
 .book-links a,#area-plan.route-map a{color:var(--accent-ink)}
 #area-plan.route-map,#sample-map{min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;overflow:hidden;color:#e3edf9;padding:18px;background-color:#101d2c;background-image:radial-gradient(#263950 1px,transparent 1px);background-size:21px 21px}
 .route-map h2{font-size:1rem;margin:4px 0}
-#workspace .route-map svg{width:100%;min-height:0;height:100%;flex:1;touch-action:none}
+#workspace .route-map>svg{width:100%;min-height:0;height:100%;flex:1;touch-action:none}
 #workspace .route-map h2,#workspace .route-map output,#workspace .route-map p{flex-shrink:0}
 html[data-theme=dark] #city :is(.map-bar button,#network-layer,#zoom-stack button,#map-legend,#credit){
   background:#142333;color:#e4ecfa;border-color:#3d5066
@@ -92,8 +92,8 @@ html[data-theme=dark] #city .map-bar button[aria-pressed=true]{background:var(--
 #area-plan.route-map path[data-id].depart{fill:#16413f}
 #area-plan.route-map path[data-id].arrive{fill:#4d3834}
 #area-plan.route-map path[data-id]:hover{fill:#365377}
-#workspace #area-plan{background:#0c1d2b;padding:0;isolation:isolate}
-#workspace #area-plan svg{position:absolute;inset:0;z-index:-2}
+#workspace #area-plan{background:#0c1d2b;padding:0;isolation:isolate;justify-content:flex-start}
+#workspace #area-plan>svg{position:absolute;inset:0;z-index:-2}
 #area-plan .highway-layer{fill:none;stroke:#4c6579;stroke-width:1;opacity:.55;vector-effect:non-scaling-stroke;pointer-events:none}
 #area-plan .road-outline{stroke:#071621;stroke-width:9;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
 #area-plan .route-stroke.bus{stroke:#46f3c1;stroke-width:5}
@@ -230,4 +230,685 @@ html[data-theme=dark] .safety-call-pill{color:#fca5a5}
   #detect-city{min-height:32px;padding:4px 7px;font-size:.76rem}
   #detect-city span{display:none}
   #travel-head #detect-city i{display:inline-flex}
+}
+
+/* =========================================================================
+   Interactive Full-Bleed Map Experience (Google Maps-style Transit UX)
+   ========================================================================= */
+
+#workspace{
+  position:relative;
+  grid-template-columns:clamp(390px,33vw,480px) minmax(0,1fr);
+}
+#workspace[data-map-expanded=true]{
+  grid-template-columns:0 minmax(0,1fr);
+}
+#workspace[data-map-expanded=true] #sidebar{
+  display:none;
+}
+
+/* Sheet handle bar (mobile) */
+.sheet-handle{
+  display:none;
+}
+
+/* Floating restore panel button when map is expanded */
+.map-restore-panel{
+  position:fixed;
+  left:20px;
+  bottom:22px;
+  z-index:28;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:44px;
+  padding:10px 18px;
+  border-radius:999px;
+  border:1px solid var(--border-strong);
+  background:var(--accent);
+  color:#fff;
+  font:700 .88rem var(--font-sans);
+  box-shadow:0 8px 24px rgba(4,16,32,.34);
+  cursor:pointer;
+}
+.map-restore-panel:hover{background:var(--accent-hover)}
+
+/* Map expand / collapse button */
+.map-expand-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  cursor:pointer;
+}
+.map-expand-btn[aria-pressed=true]{
+  background:var(--accent)!important;
+  color:#fff!important;
+  border-color:var(--accent)!important;
+}
+
+/* Dhaka Map Right Controls Stack (GPS + Zoom) */
+#city-right-controls{
+  position:absolute;
+  right:14px;
+  bottom:36px;
+  z-index:7;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:9px;
+}
+#city-right-controls #zoom-stack{
+  position:static;
+  right:auto;
+  bottom:auto;
+}
+#city-map-gps{
+  width:44px;
+  height:44px;
+  min-height:44px;
+  padding:0;
+  border-radius:50%;
+  border:1px solid #dfe6e6;
+  background:#fff;
+  color:#1565ea;
+  display:grid;
+  place-items:center;
+  box-shadow:0 3px 12px rgba(22,52,67,.22);
+  cursor:pointer;
+}
+#city-map-gps[aria-pressed=true]{
+  background:#1565ea;
+  color:#fff;
+  border-color:#1565ea;
+}
+html[data-theme=dark] #city-map-gps{
+  background:#142333;
+  color:#60a5fa;
+  border-color:#3d5066;
+}
+html[data-theme=dark] #city-map-gps[aria-pressed=true]{
+  background:#2563eb;
+  color:#fff;
+  border-color:#3b82f6;
+}
+
+/* Active Route Summary Pill on Dhaka Map */
+.map-route-pill{
+  position:absolute;
+  left:14px;
+  bottom:68px;
+  z-index:6;
+  max-width:calc(100% - 82px);
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 13px;
+  border-radius:999px;
+  border:1px solid color-mix(in srgb,var(--brand) 55%,var(--border));
+  background:color-mix(in srgb,var(--surface) 94%,transparent);
+  backdrop-filter:blur(8px);
+  color:var(--text);
+  font:700 .8rem var(--font-sans);
+  box-shadow:0 4px 16px rgba(8,22,38,.22);
+  cursor:pointer;
+  text-align:left;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.map-route-pill .pill-fare{
+  color:var(--accent-ink);
+  font-weight:800;
+}
+.map-route-pill .pill-sep{opacity:.5}
+
+/* Full-Bleed Divisional City Map (#sample-map) */
+#workspace #sample-map{
+  position:relative;
+  padding:0;
+  isolation:isolate;
+  overflow:hidden;
+  background-color:#0e1b2a;
+}
+#workspace #sample-map>svg{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+  cursor:grab;
+}
+#workspace #sample-map>svg:active{cursor:grabbing}
+.sample-map-head{
+  position:absolute;
+  top:12px;
+  left:12px;
+  right:68px;
+  z-index:5;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:6px;
+  pointer-events:none;
+}
+#workspace #sample-map #sample-title{
+  margin:0;
+  padding:6px 12px;
+  border-radius:999px;
+  background:rgba(12,24,39,.9);
+  backdrop-filter:blur(8px);
+  border:1px solid rgba(148,163,184,.3);
+  color:#f0f6fc;
+  font-size:.86rem;
+  font-weight:750;
+  line-height:1.25;
+  pointer-events:auto;
+  box-shadow:0 3px 12px rgba(0,0,0,.25);
+}
+.map-mode-pills{
+  display:flex;
+  flex-wrap:nowrap;
+  gap:5px;
+  max-width:100%;
+  overflow-x:auto;
+  scrollbar-width:none;
+  pointer-events:auto;
+  padding-bottom:2px;
+}
+.map-mode-pills::-webkit-scrollbar{display:none}
+.map-mode-pill{
+  flex-shrink:0;
+  padding:4px 9px;
+  border-radius:999px;
+  background:rgba(15,31,49,.86);
+  backdrop-filter:blur(6px);
+  border:1px solid rgba(101,224,196,.32);
+  color:#d9f8f0;
+  font:650 .72rem var(--font-sans);
+  white-space:nowrap;
+  box-shadow:0 2px 8px rgba(0,0,0,.2);
+}
+#sample-map .route-zoom{
+  position:absolute;
+  top:12px;
+  right:12px;
+  z-index:6;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:6px;
+}
+#sample-map .route-zoom button,
+#area-plan .route-zoom button{
+  min-width:40px;
+  min-height:40px;
+  padding:6px 9px;
+  border-radius:11px;
+  background:rgba(14,26,41,.92);
+  backdrop-filter:blur(8px);
+  border:1px solid rgba(148,163,184,.32);
+  color:#f0f6fc;
+  font-size:.95rem;
+  box-shadow:0 3px 10px rgba(0,0,0,.28);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+}
+#sample-map .route-zoom [data-fit],
+#area-plan .route-zoom [data-fit]{
+  font-size:.76rem;
+  min-height:34px;
+  padding:5px 9px;
+}
+#sample-map-gps[aria-pressed=true]{
+  background:#2563eb!important;
+  border-color:#60a5fa!important;
+  color:#fff!important;
+}
+.sample-map-legend{
+  position:absolute;
+  left:12px;
+  bottom:28px;
+  z-index:4;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:5px 10px;
+  border-radius:999px;
+  background:rgba(12,24,39,.86);
+  backdrop-filter:blur(6px);
+  border:1px solid rgba(148,163,184,.28);
+  color:#e2edf8;
+  font-size:.7rem;
+  font-weight:650;
+  pointer-events:none;
+}
+.sample-map-legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+#workspace #sample-map output{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  bottom:26px;
+  z-index:5;
+  max-width:calc(100% - 24px);
+  padding:6px 13px;
+  border-radius:999px;
+  background:rgba(12,24,39,.92);
+  backdrop-filter:blur(8px);
+  border:1px solid rgba(101,224,196,.38);
+  color:#e6fff9;
+  font-size:.8rem;
+  font-weight:700;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  box-shadow:0 4px 14px rgba(0,0,0,.3);
+}
+#workspace #sample-map:has(#sample-point-info:not([hidden])) output,
+#workspace #sample-map:has(#sample-point-info:not([hidden])) .sample-map-legend,
+#workspace #area-plan:has(#inter-point-info:not([hidden])) output{
+  opacity:0;
+  pointer-events:none;
+}
+#workspace #sample-map p{
+  position:absolute;
+  right:8px;
+  bottom:4px;
+  z-index:3;
+  margin:0;
+  padding:2px 7px;
+  border-radius:6px;
+  background:rgba(12,24,39,.78);
+  color:#cbd5e1;
+  font-size:.66rem;
+  line-height:1.3;
+}
+#workspace #sample-map p a{color:#7ef1d3}
+#workspace #area-plan p{
+  width:auto;
+  position:absolute;
+  right:8px;
+  bottom:4px;
+  z-index:3;
+  margin:0;
+  padding:2px 8px;
+  border-radius:6px;
+  background:rgba(12,24,39,.78);
+  font-size:.64rem;
+}
+#workspace #area-plan output{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  bottom:26px;
+  z-index:5;
+  margin:0;
+  max-width:calc(100% - 24px);
+  border-radius:999px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* Improved Stop Markers & Hit Targets on SVG Maps */
+.route-map .hub .hit-ring{
+  fill:transparent;
+  stroke:none;
+  r:calc(var(--unit)*11);
+}
+.route-map .hub circle:not(.hit-ring){
+  r:calc(var(--unit)*6.2);
+  fill:#d8ebff;
+  stroke:#0f1d2e;
+  stroke-width:calc(var(--unit)*2.2);
+  transition:r .12s ease;
+}
+.route-map .start circle:not(.hit-ring),
+.route-map .finish circle:not(.hit-ring),
+.route-map .via circle:not(.hit-ring){
+  r:calc(var(--unit)*9.2);
+  fill:#10b981;
+  stroke:#fff;
+  stroke-width:calc(var(--unit)*2.6);
+}
+.route-map .finish circle:not(.hit-ring){fill:#f97316}
+.route-map .via circle:not(.hit-ring){fill:#3b82f6}
+.route-map .upazila:not(.start,.finish,.via) circle:not(.hit-ring){fill:#f59e0b;stroke:#1e1b4b;r:calc(var(--unit)*7.4)}
+.route-map .hub.is-selected circle:not(.hit-ring),
+.route-map .hub:is(:hover,:focus) circle:not(.hit-ring){
+  stroke:#fde047;
+  r:calc(var(--unit)*10.5);
+}
+.route-map .gps-user-dot{
+  fill:#2563eb;
+  stroke:#fff;
+  stroke-width:calc(var(--unit)*2.8);
+  r:calc(var(--unit)*7);
+  pointer-events:none;
+}
+.route-map .gps-user-halo{
+  fill:rgba(37,99,235,.22);
+  stroke:rgba(37,99,235,.55);
+  stroke-width:calc(var(--unit)*1.2);
+  pointer-events:none;
+}
+#sample-map.has-road-tiles .osm-tile-layer{
+  filter:saturate(1.04) contrast(1.02);
+}
+html[data-theme=dark] #sample-map.has-road-tiles .osm-tile-layer{
+  filter:brightness(.92) contrast(1.05);
+}
+#sample-map.has-road-tiles .route-stroke{stroke:#009680;stroke-width:5}
+#sample-map.has-road-tiles .route-stroke.bus,
+#sample-map.has-road-tiles .route-stroke.auto,
+#sample-map.has-road-tiles .route-stroke.scng{stroke:#2563eb}
+#sample-map.has-road-tiles .road-outline{stroke:#fff;stroke-width:9;stroke-opacity:.92}
+
+/* Google Maps-Style Rich Interactive Transit Place Cards */
+#point-info,
+.map-place-card{
+  position:absolute;
+  left:12px;
+  right:12px;
+  bottom:22px;
+  transform:none;
+  margin-inline:auto;
+  width:auto;
+  max-width:420px;
+  max-height:calc(100% - 76px);
+  overflow:auto;
+  z-index:12;
+  display:block;
+  padding:13px 15px 14px;
+  border-radius:16px;
+  background:var(--surface);
+  color:var(--text);
+  border:1px solid var(--border-strong);
+  box-shadow:0 12px 32px rgba(4,14,28,.36);
+  text-align:left;
+  line-height:1.45;
+}
+#point-info > button,
+.map-place-card > button.place-close{
+  float:right;
+  width:32px;
+  height:32px;
+  min-height:32px;
+  padding:0;
+  margin:-2px -4px 0 8px;
+  border:0;
+  border-radius:50%;
+  background:var(--surface-subtle);
+  color:var(--text-muted);
+  font-size:1.25rem;
+  line-height:1;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+}
+#point-info > button:hover,
+.map-place-card > button.place-close:hover{
+  background:var(--border);
+  color:var(--text);
+}
+.place-badge-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px;
+  margin-bottom:5px;
+}
+.place-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:.7rem;
+  font-weight:750;
+  background:var(--accent-soft);
+  color:var(--accent-ink);
+}
+.place-badge.badge-metro{background:#0d948826;color:#0f766e}
+html[data-theme=dark] .place-badge.badge-metro{color:#5eead4}
+.place-badge.badge-bus{background:#2563eb22;color:#1d4ed8}
+html[data-theme=dark] .place-badge.badge-bus{color:#93c5fd}
+.place-badge.badge-hub{background:#f59e0b24;color:#b45309}
+html[data-theme=dark] .place-badge.badge-hub{color:#fcd34d}
+#point-info strong.place-title,
+.map-place-card strong.place-title{
+  display:block;
+  font-size:1.02rem;
+  font-weight:800;
+  color:var(--text);
+}
+#point-info small,
+.map-place-card small.place-sub{
+  display:block;
+  margin:2px 0 8px;
+  font-size:.77rem;
+  color:var(--text-muted);
+}
+.place-section-label{
+  display:block;
+  margin:7px 0 4px;
+  font-size:.72rem;
+  font-weight:750;
+  color:var(--text-muted);
+}
+.place-chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  margin:4px 0 9px;
+}
+.place-chip{
+  display:inline-flex;
+  align-items:center;
+  padding:3px 8px;
+  border-radius:8px;
+  font-size:.73rem;
+  font-weight:650;
+  background:var(--surface-subtle);
+  border:1px solid var(--border);
+  color:var(--text);
+}
+.place-chip.is-metro{
+  background:var(--accent-soft);
+  border-color:color-mix(in srgb,var(--brand) 45%,var(--border));
+  color:var(--accent-ink);
+}
+.place-chip.is-bus{
+  background:color-mix(in srgb,#2563eb 11%,var(--surface));
+  border-color:color-mix(in srgb,#2563eb 35%,var(--border));
+  color:#1e40af;
+}
+html[data-theme=dark] .place-chip.is-bus{color:#93c5fd}
+.place-chip.is-fare{
+  background:color-mix(in srgb,#10b981 12%,var(--surface));
+  border-color:color-mix(in srgb,#10b981 35%,var(--border));
+  color:#047857;
+}
+html[data-theme=dark] .place-chip.is-fare{color:#6ee7b7}
+.place-fare-note{
+  margin:0 0 9px;
+  font-size:.76rem;
+  color:var(--text-muted);
+}
+#point-info .place-actions,
+.map-place-card .place-actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:7px;
+  margin-top:8px;
+}
+#point-info .place-actions button,
+.map-place-card .place-actions button{
+  flex:1 1 105px;
+  min-height:38px;
+  padding:7px 11px;
+  border-radius:10px;
+  border:1px solid var(--border-strong);
+  background:var(--surface-subtle);
+  color:var(--text);
+  font:700 .8rem var(--font-sans);
+  cursor:pointer;
+}
+#point-info .place-actions button.is-primary,
+.map-place-card .place-actions button.is-primary{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:#fff;
+}
+#point-info .place-actions button.is-dest,
+.map-place-card .place-actions button.is-dest{
+  background:color-mix(in srgb,#e86c31 15%,var(--surface));
+  border-color:color-mix(in srgb,#e86c31 50%,var(--border));
+  color:#c2410c;
+}
+html[data-theme=dark] #point-info .place-actions button.is-dest,
+html[data-theme=dark] .map-place-card .place-actions button.is-dest{
+  color:#fdba74;
+}
+#point-info .place-actions a,
+.map-place-card .place-actions a{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:38px;
+  padding:6px 10px;
+  border-radius:10px;
+  font-size:.78rem;
+  font-weight:700;
+  color:var(--accent-ink);
+  text-decoration:none;
+  border:1px solid var(--border);
+  background:var(--bg);
+}
+
+/* =========================================================================
+   Mobile: Generous Interactive Map + Google Maps Bottom Sheet Experience
+   ========================================================================= */
+@media(max-width:850px){
+  :root{--header:52px}
+  #travel-head{
+    height:48px;
+    padding:4px 8px;
+    gap:5px;
+    top:var(--header);
+  }
+  /* Much larger default maps (~55% of viewport height!) */
+  [data-page=local] #city,
+  [data-page=metro] #city,
+  #city{
+    height:clamp(350px,54dvh,540px);
+  }
+  #workspace #sample-map{
+    height:clamp(365px,55dvh,550px);
+    padding:0;
+  }
+  #workspace #area-plan{
+    height:clamp(380px,56dvh,560px);
+  }
+  /* Full-Screen Map Mode on Mobile */
+  #workspace[data-map-expanded=true] #city,
+  #workspace[data-map-expanded=true] #sample-map,
+  #workspace[data-map-expanded=true] #area-plan{
+    height:calc(100dvh - var(--header) - 48px - 66px - env(safe-area-inset-bottom,0px));
+    min-height:420px;
+  }
+  #workspace[data-map-expanded=true] #sidebar{
+    display:none;
+  }
+  .map-restore-panel{
+    left:50%;
+    transform:translateX(-50%);
+    bottom:calc(76px + env(safe-area-inset-bottom,0px));
+    max-width:calc(100vw - 24px);
+    white-space:nowrap;
+  }
+  /* Sheet Handle Bar on top of Mobile Panel */
+  #workspace #sidebar{
+    margin-top:-18px;
+    border-radius:22px 22px 0 0;
+    padding:8px 15px 40px;
+    box-shadow:0 -6px 24px rgba(5,16,30,.28);
+    border-top:1px solid var(--border);
+  }
+  .sheet-handle{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    width:100%;
+    min-height:38px;
+    padding:4px 0 8px;
+    margin:0 0 6px;
+    border:0;
+    background:transparent;
+    color:var(--accent-ink);
+    font:700 .75rem var(--font-sans);
+    touch-action:none;
+    cursor:pointer;
+  }
+  .sheet-grip{
+    display:block;
+    width:40px;
+    height:4px;
+    border-radius:99px;
+    background:var(--border-strong);
+  }
+  /* Compact Map Overlay Chrome on Mobile */
+  .map-bar{top:8px;left:8px;gap:4px;max-width:calc(100% - 16px)}
+  .map-bar button{padding:6px 8px;font-size:.73rem;min-height:34px}
+  .map-expand-btn span{display:none}
+  #city-right-controls{right:8px;bottom:34px;gap:7px}
+  #city-map-gps{width:40px;height:40px;min-height:40px}
+  #zoom-stack button{width:38px;height:38px;font-size:1.3rem}
+  #map-legend{left:8px;bottom:24px;padding:4px 8px;font-size:.67rem;max-width:calc(100% - 62px)}
+  .map-route-pill{left:8px;bottom:56px;max-width:calc(100% - 62px);padding:6px 11px;font-size:.74rem}
+  #credit{bottom:20px;right:6px;border-radius:5px;padding:2px 5px;font-size:8px}
+  .sample-map-head{top:8px;left:8px;right:58px;gap:4px}
+  #workspace #sample-map #sample-title{font-size:.78rem;padding:4px 10px}
+  .map-mode-pill{font-size:.67rem;padding:3px 7px}
+  #sample-map .route-zoom,
+  #area-plan .route-zoom{top:8px;right:8px;gap:5px}
+  #sample-map .route-zoom button,
+  #area-plan .route-zoom button{min-width:36px;min-height:36px;padding:4px 7px;font-size:.86rem}
+  #sample-map .route-zoom [data-fit],
+  #area-plan .route-zoom [data-fit]{font-size:.7rem;min-height:30px;padding:3px 7px}
+  .sample-map-legend{left:8px;bottom:24px;font-size:.65rem;padding:3px 8px;gap:6px}
+  #workspace #sample-map output{bottom:52px;font-size:.75rem;padding:5px 11px}
+  #workspace #sample-map p,
+  #workspace #area-plan p{bottom:20px}
+  #workspace #area-plan output{bottom:42px}
+  #point-info,.map-place-card{left:8px;right:8px;bottom:24px;padding:12px 13px;border-radius:14px}
+  /* Expanded mobile map: clear floating restore pill at bottom */
+  #workspace[data-map-expanded=true] #point-info,
+  #workspace[data-map-expanded=true] .map-place-card{bottom:66px}
+  #workspace[data-map-expanded=true] #sample-map output,
+  #workspace[data-map-expanded=true] #area-plan output{bottom:66px}
+  #workspace[data-map-expanded=true] #map-legend,
+  #workspace[data-map-expanded=true] .sample-map-legend{bottom:66px}
+  #workspace[data-map-expanded=true] .map-route-pill{bottom:98px}
+  #workspace[data-map-expanded=true] #city-right-controls{bottom:66px}
+  #workspace[data-map-expanded=true] #credit,
+  #workspace[data-map-expanded=true] #sample-map p,
+  #workspace[data-map-expanded=true] #area-plan p{bottom:6px}
+}
+
+@media(max-width:850px) and (max-height:700px){
+  [data-page=local] #city,
+  [data-page=metro] #city,
+  #city{
+    height:clamp(300px,49dvh,400px);
+  }
+  #workspace #sample-map{
+    height:clamp(310px,50dvh,410px);
+  }
 }

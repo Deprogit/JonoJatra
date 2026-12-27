@@ -50,6 +50,13 @@ try {
   await page.locator('#to-place').fill('Motijheel');
   await page.locator('#to-place').press('Enter');
   await page.locator('#choices .primary-offer').first().waitFor();
+  assert.ok(await page.locator('#city').evaluate(el=>el.getBoundingClientRect().height) >= 340, 'Dhaka mobile map should be generous in height');
+  await page.locator('#city-route-pill').waitFor();
+  await page.locator('#city [data-expand-map]').click();
+  assert.equal(await page.locator('#workspace').getAttribute('data-map-expanded'), 'true');
+  assert.ok(await page.locator('#city').evaluate(el=>el.getBoundingClientRect().height) >= 500, 'Expanded mobile map should fill viewport');
+  await page.locator('#map-restore-panel').click();
+  assert.equal(await page.locator('#workspace').getAttribute('data-map-expanded'), 'false');
   await preview('dhaka');
   await page.locator('#vehicle').selectOption('transit');
   await page.locator('#choices').getByText('৫৭ মিনিট').waitFor();
@@ -150,6 +157,10 @@ try {
   await page.locator('#sample-from').selectOption('14');
   await page.locator('#sample-to').selectOption('9');
   await page.locator('#sample-options .tier-0.primary-offer').waitFor();
+  assert.ok(await page.locator('#sample-map').evaluate(el=>el.getBoundingClientRect().height) >= 350, 'Divisional city mobile map should be generous in height');
+  await page.locator('#sample-map svg .hub.finish circle:not(.hit-ring)').click();
+  await page.locator('#sample-point-info .place-actions button').first().waitFor();
+  await page.locator('#sample-point-info .place-close').click();
   await preview('raj');
   await page.reload();
   assert.equal(await page.locator('#sample-from').inputValue(),'14');

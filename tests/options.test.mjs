@@ -112,6 +112,28 @@ test('bundled OSM road geometries cover all 8 divisional cities and expand stops
   assert.ok(expanded.length>2);
 });
 
+test('Rajshahi covers major city stoppages, all 9 upazilas, and calibrated local/upazila fares',()=>{
+  const raj=cities.rajshahi;
+  assert.ok(raj.stops.length>=60,'Expected expanded Rajshahi city + upazila stoppages');
+  for(const name of ['বরেন্দ্র বিশ্ববিদ্যালয়','খড়খড়ি বাইপাস','বেলপুকুর','রেলগেট','বর্ণালী','উপশহর','নওহাটা','গোদাগাড়ী','তানোর','মোহনপুর','বাগমারা','তাহেরপুর','দুর্গাপুর','পুঠিয়া','চারঘাট','বাঘা']){
+    assert.ok(raj.stops.some(s=>s.bn.includes(name)),'Missing Rajshahi stoppage: '+name);
+  }
+  const byName=q=>raj.stops.find(s=>s.bn.includes(q));
+  // Short intra-city easybike hop: Shaheb Bazar -> Laxmipur (~৳8-10)
+  const shortAuto=localOptions('rajshahi',byName('সাহেব বাজার'),byName('লক্ষ্মীপুর')).find(o=>o.legs[0].mode==='auto');
+  assert.ok(shortAuto&&shortAuto.fare>=5&&shortAuto.fare<=10&&shortAuto.high<=15,'Expected ৳5-15 easybike fare for Shaheb Bazar -> Laxmipur');
+  // Direct Railgate -> Laxmipur easybike
+  const railLax=localOptions('rajshahi',byName('রেলগেট'),byName('লক্ষ্মীপুর')).find(o=>o.legs[0].mode==='auto');
+  assert.equal(railLax.changes,0);
+  assert.ok(railLax.fare>=8&&railLax.fare<=15);
+  // Upazila trip: Shaheb Bazar -> Godagari uses upazila bus & shared CNG (not intra-city easybike)
+  const godagari=localOptions('rajshahi',byName('সাহেব বাজার'),byName('গোদাগাড়ী'));
+  assert.ok(!godagari.some(o=>o.legs[0].mode==='auto'),'City easybike should not be listed for 30+ km upazila highway trip');
+  const godaBus=godagari.find(o=>o.legs[0].mode==='bus');
+  assert.ok(godaBus&&godaBus.name.includes('উপজেলা')&&godaBus.fare>=65&&godaBus.fare<=105,'Expected realistic Godagari upazila bus fare');
+  assert.ok(godagari.some(o=>o.legs[0].mode==='scng'),'Expected shared CNG/Mahindra option for upazila trip');
+});
+
 test('safety and robbery awareness covers all 8 cities, metro, intercity modes, and emergency contacts',()=>{
   assert.ok(EMERGENCY_CONTACTS.some(c=>c.number==='999'));
   assert.ok(EMERGENCY_CONTACTS.some(c=>c.number==='109'));

@@ -1,6 +1,6 @@
-const CACHE_VERSION = 'jonojatra-v0.6.1';
+const CACHE_VERSION = 'jonojatra-v0.6.2';
 const PREFIX = 'jonojatra-' + self.registration.scope + ':';
-const CACHE_NAME = PREFIX + CACHE_VERSION + '-local-11';
+const CACHE_NAME = PREFIX + CACHE_VERSION + '-local-1';
 const MAPS = ['./data/district-map.json', './data/dhaka.json'];
 const PRECACHE_URLS = [
   './',

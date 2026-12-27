@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.6.1 · First open-source beta candidate (unreleased)
+## 0.6.2 · Interactive maps, Rajshahi city & upazila coverage, calibrated fares
+
+- Upgraded mobile and desktop maps to larger full-bleed views with 1-tap full-screen expand mode, mobile sheet handle, 2-finger pinch-to-zoom, double-tap zoom, and floating GPS location buttons.
+- Added Google Maps-style interactive transit place cards on Dhaka, divisional city, and intercity maps showing local transport modes, serving lines, corridor links, estimated fares, and one-tap start/destination/walking actions.
+- Expanded Rajshahi from 17 to 66 stoppages covering major city junctions, Varendra University (permanent campus), Khorkhori Bypass, Belpukur Bypass, hospitals/colleges, and all 9 Rajshahi Upazilas with bundled OpenStreetMap road geometry and Banglish search aliases.
+- Recalibrated local and upazila fares (`cityFareProfiles`) across Rajshahi and all divisional cities to align with current RCC/BRTA and street transport rates, and switched >15 km Rajshahi upazila routes to upazila bus & shared CNG/Mahindra modes.
+
+## 0.6.1 · Public beta release
 
 - Added English and Bangla setup instructions, contribution forms, project licensing and third-party notices.
 - Added schema checks, mobile browser coverage, offline reload tests and a GitHub Pages workflow.

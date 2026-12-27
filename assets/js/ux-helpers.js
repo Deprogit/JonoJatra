@@ -51,7 +51,23 @@ export const STOP_ALIASES = {
   'সদরঘাট': ['sadarghat', 'shodorghat', 'launch terminal'],
   'বনানী': ['banani', 'bonani'],
   'বাড্ডা': ['badda', 'link road', 'লিংক রোড'],
-  'ইসিবি চত্বর': ['ecb', 'ecb chattar', 'ইসিবি']
+  'ইসিবি চত্বর': ['ecb', 'ecb chattar', 'ইসিবি'],
+  // Rajshahi popular nicknames & Banglish aliases
+  'বরেন্দ্র বিশ্ববিদ্যালয় (স্থায়ী ক্যাম্পাস)': ['vu', 'varendra', 'varendra university', 'borendro', 'বরেন্দ্র', 'বরেন্দ্র ভার্সিটি', 'খড়খড়ি ক্যাম্পাস'],
+  'খড়খড়ি বাইপাস / খড়খড়ি বাজার': ['khorkhori', 'kharkhari', 'khor khori', 'khorkhori bypass', 'bypass', 'খড়খড়ি', 'খরখরি', 'বাইপাস'],
+  'বেলপুকুর বাইপাস চত্বর': ['belpukur', 'belpukuria', 'belpukur bypass', 'বেলপুকুর'],
+  'সাহেব বাজার / জিরো পয়েন্ট': ['saheb bazar', 'shaheb bazar', 'zero point', 'zeropoint', 'bata more', 'বাটা মোড়', 'জিরো পয়েন্ট'],
+  'রেলগেট / কামারুজ্জামান চত্বর': ['railgate', 'rail gate', 'kamruzzaman', 'kamaruzzaman', 'রেলগেট', 'কামারুজ্জামান'],
+  'কাজলা / রুয়েট গেট': ['ruet', 'kazla', 'kajla', 'রুয়েট', 'কাজলা'],
+  'রাজশাহী বিশ্ববিদ্যালয়': ['ru', 'rabi', 'rajshahi university', 'রাবি', 'বিশ্ববিদ্যালয়'],
+  'রাজশাহী মেডিকেল (রামেক)': ['rmc', 'rmch', 'medical', 'রামেক', 'মেডিকেল'],
+  'ইসলামী ব্যাংক মেডিকেল (আইবিএমসি)': ['ibmc', 'islami bank medical', 'ইসলামী ব্যাংক মেডিকেল'],
+  'বারিন্দ মেডিকেল কলেজ (চন্দ্রিমা)': ['bmc', 'barind', 'barind medical', 'chandrima', 'চন্দ্রিমা', 'বারিন্দ'],
+  'রাজশাহী পলিটেকনিক (সপুরা)': ['rpi', 'polytechnic', 'পলিটেকনিক'],
+  'ভদ্রা মোড়': ['vodra', 'bhadra', 'ভদ্রা'],
+  'আমচত্বর': ['amchattar', 'aam chottor', 'am chottor', 'আমচত্তর', 'আমচত্বর'],
+  'কেন্দ্রীয় উদ্যান ও চিড়িয়াখানা': ['tbadh', 't-badh', 't badh', 'zoo', 'central park', 'টি বাঁধ', 'চিড়িয়াখানা'],
+  'ঘোড়ামারা / রাণীবাজার': ['ghoramara', 'ranibazar', 'rani bazar', 'bata more', 'বাটা মোড়', 'রাণীবাজার', 'ঘোড়ামারা']
 };
 
 export function normalizeQuery(text) {

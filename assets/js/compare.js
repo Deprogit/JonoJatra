@@ -181,7 +181,264 @@ function svgNode(parent,type,attrs){
   parent.append(item);
   return item;
 }
-function plot(container,trip,city,cityId){
+
+function stopCategory(p){
+  const text=((p?.bn||'')+' '+(p?.en||'')).toLowerCase();
+  if(/উপজেলা|upazila/.test(text))return ['উপজেলা কেন্দ্র','badge-hub'];
+  if(/বিমানবন্দর|airport/.test(text))return ['বিমানবন্দর','badge-hub'];
+  if(/রেলস্টেশন|railway|station/.test(text))return ['রেলস্টেশন','badge-metro'];
+  if(/টার্মিনাল|terminal/.test(text))return ['বাস টার্মিনাল','badge-bus'];
+  if(/মেডিকেল|হাসপাতাল|medical|hospital/.test(text))return ['হাসপাতাল / মেডিকেল','badge-metro'];
+  if(/ঘাট|ghat|সৈকত|beach|গার্ডেন|উদ্যান|park/.test(text))return ['নদীঘাট / পর্যটন','badge-hub'];
+  if(/বিশ্ববিদ্যালয়|রুয়েট|কুয়েট|কলেজ|university|ruet|kuet|college/.test(text))return ['বিশ্ববিদ্যালয় / কলেজ','badge-metro'];
+  if(/মোড়|চত্বর|পয়েন্ট|গেট|more|circle|point|gate|chattar/.test(text))return ['প্রধান মোড়','badge-bus'];
+  return ['গণপরিবহন স্টপেজ','badge-bus'];
+}
+
+function shortModeChip(mode){
+  const name=mode.name.replace(/\s*\(.*?\)/g,'').split('/')[0].trim();
+  const fareMatch=mode.fare.match(/৳[০-৯0-9]+(?:\s*[–-]\s*৳?[০-৯0-9]+)?\+?/);
+  return fareMatch?name+' · '+fareMatch[0].replace(/\s+/g,''):name;
+}
+
+function renderCityModePills(city){
+  const box=$('sample-mode-pills');
+  if(!box)return;
+  box.replaceChildren();
+  const modes=city?.info?.modes||[];
+  for(const m of modes.slice(0,4)){
+    box.append(node('span',shortModeChip(m),'map-mode-pill'));
+  }
+}
+
+function showCityStopCard(city,idx,trip,onChoose){
+  const box=$('sample-point-info');
+  const p=city?.stops?.[idx];
+  if(!box||!p)return;
+  box.hidden=false;
+  box.replaceChildren();
+
+  const close=node('button','×','place-close');
+  close.type='button';
+  close.setAttribute('aria-label','বন্ধ করুন');
+  close.onclick=()=>box.hidden=true;
+  box.append(close);
+
+  const [catLabel,catCls]=stopCategory(p);
+  const badgeRow=node('div',null,'place-badge-row');
+  badgeRow.append(node('span',catLabel,'place-badge '+catCls));
+  if(trip){
+    const pts=trip.legs.flatMap(l=>l.stops);
+    if(pts[0]?.key===p.key)badgeRow.append(node('span','শুরুর স্টপ','place-badge badge-metro'));
+    else if(pts.at(-1)?.key===p.key)badgeRow.append(node('span','গন্তব্য','place-badge badge-hub'));
+  }
+  box.append(badgeRow);
+
+  box.append(node('strong',p.bn,'place-title'));
+  box.append(node('small',p.en+' · '+city.name,'place-sub'));
+
+  const corridors=[];
+  (city.lines||[]).forEach((seq,ci)=>{
+    if(seq.includes(idx)){
+      const first=city.stops[seq[0]]?.bn,last=city.stops[seq.at(-1)]?.bn;
+      if(first&&last)corridors.push('রুট '+bn(ci+1)+': '+first+' ↔ '+last);
+    }
+  });
+  if(corridors.length){
+    box.append(node('span','সংযুক্ত প্রধান রুট','place-section-label'));
+    const cChips=node('div',null,'place-chips');
+    for(const c of corridors)cChips.append(node('span',c,'place-chip is-bus'));
+    box.append(cChips);
+  }
+
+  const modes=city.info?.modes||[];
+  if(modes.length){
+    box.append(node('span','স্থানীয় গণপরিবহন ও আনুমানিক ভাড়া','place-section-label'));
+    const mChips=node('div',null,'place-chips');
+    for(const m of modes.slice(0,4)){
+      mChips.append(node('span',shortModeChip(m),'place-chip is-fare'));
+    }
+    box.append(mChips);
+  }
+
+  if(trip){
+    const usage=trip.legs.filter(l=>l.stops.some(s=>s.key===p.key)).map(l=>l.name);
+    if(usage.length){
+      box.append(node('p','এই যাত্রায় ব্যবহার: '+usage.join(' / '),'place-fare-note'));
+    }
+  }
+
+  const actions=node('div',null,'place-actions');
+  const fromBtn=node('button','এখান থেকে','is-primary');
+  fromBtn.type='button';
+  fromBtn.onclick=()=>{onChoose(0,idx);box.hidden=true;};
+  const toBtn=node('button','এখানে যাব','is-dest');
+  toBtn.type='button';
+  toBtn.onclick=()=>{onChoose(1,idx);box.hidden=true;};
+  actions.append(fromBtn,toBtn);
+  if(Number.isFinite(p.lat)&&Number.isFinite(p.lon)){
+    const walk=document.createElement('a');
+    walk.href='https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+p.lat+','+p.lon;
+    walk.target='_blank';
+    walk.rel='noopener';
+    walk.textContent='হাঁটার পথ ↗';
+    actions.append(walk);
+  }
+  box.append(actions);
+}
+
+function showIntercityHubCard(p,trip,onSelectDistrict){
+  const box=$('inter-point-info');
+  if(!box||!p)return;
+  box.hidden=false;
+  box.replaceChildren();
+
+  const close=node('button','×','place-close');
+  close.type='button';
+  close.setAttribute('aria-label','বন্ধ করুন');
+  close.onclick=()=>box.hidden=true;
+  box.append(close);
+
+  const badgeRow=node('div',null,'place-badge-row');
+  const usage=trip?trip.legs.filter(l=>l.stops.some(s=>s.key===p.key)).map(l=>
+    l.mode==='transfer'?l.board+(l.drop===l.board?'':' → '+l.drop):l.name):[];
+  badgeRow.append(node('span',hubs[p.key]?'আন্তঃজেলা কেন্দ্র':'যাত্রাপথের এলাকা','place-badge badge-metro'));
+  box.append(badgeRow);
+
+  box.append(node('strong',p.bn,'place-title'));
+  if(usage.length){
+    box.append(node('small','এই রুটে: '+usage.join(' / '),'place-sub'));
+  }
+
+  const hubList=hubs[p.key];
+  if(hubList){
+    box.append(node('span','প্রধান টার্মিনাল ও স্টেশন','place-section-label'));
+    const chips=node('div',null,'place-chips');
+    const labels=['বাস','ট্রেন','বিমান'];
+    for(let i=0;i<3;i++){
+      if(hubList[i])chips.append(node('span',labels[i]+': '+hubList[i],'place-chip '+(i===1?'is-metro':'is-bus')));
+    }
+    box.append(chips);
+  }
+
+  const actions=node('div',null,'place-actions');
+  if(onSelectDistrict&&p.key&&!p.key.startsWith('pier-')){
+    const startOpt=$('start-district')?.querySelector('option[value="'+p.key+'"]');
+    if(startOpt){
+      const b1=node('button','এখান থেকে','is-primary');
+      b1.type='button';
+      b1.onclick=()=>{onSelectDistrict(0,p.key);box.hidden=true;};
+      const b2=node('button','এখানে যাব','is-dest');
+      b2.type='button';
+      b2.onclick=()=>{onSelectDistrict(1,p.key);box.hidden=true;};
+      actions.append(b1,b2);
+    }
+  }
+  if(Number.isFinite(p.lat)&&Number.isFinite(p.lon)){
+    const gmap=document.createElement('a');
+    gmap.href='https://www.google.com/maps/search/?api=1&query='+p.lat.toFixed(5)+','+p.lon.toFixed(5);
+    gmap.target='_blank';
+    gmap.rel='noopener';
+    gmap.textContent='Google Maps ↗';
+    actions.append(gmap);
+  }
+  box.append(actions);
+}
+
+function attachSvgGestures(svg,{maxZoom,size,getState,setState,onFit,onTapBlank}){
+  const pointers=new Map();
+  let drag=null,pinch=null,lastTap=0;
+  svg.onpointerdown=e=>{
+    if(e.target.closest('.hub'))return;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    try{svg.setPointerCapture(e.pointerId);}catch{}
+    const st=getState();
+    if(pointers.size===2){
+      drag=null;
+      const [a,b]=[...pointers.values()];
+      pinch={
+        dist:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),
+        zoom:st.zoom,
+        dx:st.dx,
+        dy:st.dy,
+        midX:(a.x+b.x)/2,
+        midY:(a.y+b.y)/2,
+        u:svg.viewBox.baseVal.width/(svg.clientWidth||550)
+      };
+    } else if(pointers.size===1){
+      drag={x:e.clientX,y:e.clientY,dx:st.dx,dy:st.dy,u:svg.viewBox.baseVal.width/(svg.clientWidth||550),moved:false};
+    }
+  };
+  svg.onpointermove=e=>{
+    if(!pointers.has(e.pointerId))return;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===2&&pinch){
+      const [a,b]=[...pointers.values()];
+      const dist=Math.max(10,Math.hypot(a.x-b.x,a.y-b.y));
+      const nextZoom=Math.max(.45,Math.min(maxZoom,pinch.zoom*(dist/pinch.dist)));
+      const midX=(a.x+b.x)/2,midY=(a.y+b.y)/2;
+      const nextDx=Math.max(-size*1.8,Math.min(size*1.8,pinch.dx+(pinch.midX-midX)*pinch.u));
+      const nextDy=Math.max(-size*1.8,Math.min(size*1.8,pinch.dy+(pinch.midY-midY)*pinch.u));
+      setState(nextZoom,nextDx,nextDy);
+      onFit();
+      return;
+    }
+    if(!drag)return;
+    if(Math.hypot(drag.x-e.clientX,drag.y-e.clientY)<5)return;
+    drag.moved=true;
+    const st=getState();
+    const nextDx=Math.max(-size*1.8,Math.min(size*1.8,drag.dx+(drag.x-e.clientX)*drag.u));
+    const nextDy=Math.max(-size*1.8,Math.min(size*1.8,drag.dy+(drag.y-e.clientY)*drag.u));
+    setState(st.zoom,nextDx,nextDy);
+    onFit();
+  };
+  const end=e=>{
+    const wasSingle=pointers.size===1&&drag&&!drag.moved;
+    pointers.delete(e.pointerId);
+    if(pointers.size<2)pinch=null;
+    if(pointers.size===1){
+      const [rem]=[...pointers.values()];
+      const st=getState();
+      drag={x:rem.x,y:rem.y,dx:st.dx,dy:st.dy,u:svg.viewBox.baseVal.width/(svg.clientWidth||550),moved:true};
+      return;
+    }
+    if(wasSingle){
+      const now=Date.now();
+      if(now-lastTap<300){
+        lastTap=0;
+        const st=getState();
+        setState(Math.min(maxZoom,st.zoom*1.55),st.dx,st.dy);
+        onFit();
+      } else {
+        lastTap=now;
+        onTapBlank?.();
+      }
+    }
+    drag=null;
+  };
+  svg.onpointercancel=e=>{pointers.delete(e.pointerId);pinch=null;drag=null;};
+  svg.onpointerup=end;
+  svg.onwheel=e=>{
+    if(e.ctrlKey||e.metaKey||matchMedia('(max-width:850px)').matches)return;
+    e.preventDefault();
+    const st=getState();
+    setState(Math.max(.45,Math.min(maxZoom,st.zoom*(e.deltaY<0?1.22:1/1.22))),st.dx,st.dy);
+    onFit();
+  };
+}
+
+function drawSvgUserMarker(group,point){
+  group.querySelector('.gps-user-group')?.remove();
+  if(!point)return;
+  const [px,py]=project(point);
+  const g=svgNode(group,'g',{class:'gps-user-group',transform:'translate('+px+' '+py+')'});
+  const metresPerUnit=111000/1000;
+  const r=Math.max(12,Math.min(80,(point.accuracy||25)/metresPerUnit));
+  svgNode(g,'circle',{class:'gps-user-halo',r:r.toFixed(1)});
+  svgNode(g,'circle',{class:'gps-user-dot',r:1});
+}
+
+function plot(container,trip,city,cityId,onChooseStop,userPoint){
   const svg=container.querySelector('svg');
   svg.querySelector('.route-drawing')?.remove();
   const group=svgNode(svg,'g',{class:'route-drawing'});
@@ -191,7 +448,8 @@ function plot(container,trip,city,cityId){
   for(const l of roads)for(const p of l.stops)pins.set(p.key,p);
   const points=[...pins.values()];
   const all=city?city.stops:points;
-  const xy=all.map(project).concat(roads.flatMap(l=>l.geometry));
+  const focusPts=city?points:points;
+  const xy=focusPts.map(project).concat(roads.flatMap(l=>l.geometry));
   if(!city){
     svgNode(group,'path',{class:'highway-layer',d:highwayLayer()});
     const link=$('district-directions');
@@ -210,59 +468,56 @@ function plot(container,trip,city,cityId){
   let zoom=1;
   let dx=0,dy=0;
   function fit(){
-    const ratio=(svg.clientWidth||550)/(svg.clientHeight||450);
-    const height=svg.clientHeight||450;
-    const vertical=city?1.5:Math.max(1.45,height/Math.max(120,height-212));
-    const width=Math.max(w*(city||ratio<1.4?1.55:1.38),h*vertical*ratio,size*.6)/zoom;
-    const vb=[cx+dx-width/2,cy+dy-width/ratio/2,width,width/ratio];
+    const pw=svg.clientWidth||550,ph=svg.clientHeight||450;
+    const ratio=pw/ph;
+    const vertical=city?1.9:Math.max(1.55,ph/Math.max(120,ph-212));
+    const width=Math.max(w*(city||ratio<1.4?1.72:1.45),h*vertical*ratio,size*.65)/zoom;
+    const vh=width/ratio;
+    const topShift=city&&zoom===1?-vh*0.03:0;
+    const vb=[cx+dx-width/2,cy+dy+topShift-vh/2,width,vh];
     svg.setAttribute('viewBox',vb.join(' '));
     const tiles=syncSvgRoadTiles(svg,{viewBox:vb,project,minZoom:city?11:9,maxZoom:17,active:city?true:zoom>1.35});
     container.classList.toggle('has-road-tiles',tiles.visible);
-    const unit=width/(svg.clientWidth||550);
+    const unit=width/pw;
     group.style.setProperty('--unit',unit+'px');
     const boxes=[];
+    const minSy=-ph/2+(city?68:56),maxSy=ph/2-(city?64:54);
     for(const {text,px,py,isHub} of annotations){
-      const tw=text.textContent.length*7.5+9;
-      const sx=(px-cx-dx)/unit,sy=(py-cy-dy)/unit;
+      const tw=text.textContent.length*7.5+10;
+      const sx=(px-cx-dx)/unit,sy=(py-(cy+dy+topShift))/unit;
       const top=py<cy?1:-1;
-      const offsets=isHub?[-20,26,0]:[0,-20,26,-40,44];
+      const offsets=isHub?[24,-22,0,38,-36]:[0,24,-22,40,-38];
       let placed=false;
       for(const off of offsets){
         const left=sx+(px>cx?-tw-10:10),ty=sy+off*top;
+        if(ty<minSy||ty>maxSy)continue;
         if(boxes.some(([a,b,c])=>left<c&&left+tw>a&&Math.abs(b-ty)<22))continue;
-        if(!isHub&&svg.clientWidth<500&&
-          Math.abs(ty)>svg.clientHeight/2-12)continue;
         text.setAttribute('y',off*top*unit);
         boxes.push([left,ty,left+tw]);
         placed=true;break;
+      }
+      if(!placed&&isHub){
+        const clampedOff=Math.max(minSy-sy,Math.min(maxSy-sy,sy<0?24:-24));
+        text.setAttribute('y',clampedOff*unit);
       }
       text.style.display=placed||isHub?'':'none';
     }
   }
   container.querySelector('[data-fit]').onclick=()=>{zoom=1;dx=dy=0;fit();};
-  let drag;
-  svg.onpointerdown=e=>{
-    if(!e.isPrimary)return;
-    drag=[e.clientX,e.clientY,dx,dy,svg.viewBox.baseVal.width/svg.clientWidth];
-  };
-  svg.onpointermove=e=>{
-    if(!drag||!e.isPrimary)return;
-    const [ox,oy,left,top,u]=drag;
-    if(Math.hypot(ox-e.clientX,oy-e.clientY)<5)return;
-    svg.setPointerCapture(e.pointerId);
-    dx=Math.max(-size*1.5,Math.min(size*1.5,left+(ox-e.clientX)*u));
-    dy=Math.max(-size*1.5,Math.min(size*1.5,top+(oy-e.clientY)*u));
-    fit();
-  };
-  svg.onpointercancel=svg.onpointerup=()=>drag=null;
-  svg.onwheel=e=>{
-    if(e.ctrlKey||e.metaKey||matchMedia('(max-width:850px)').matches)return;
-    e.preventDefault();
-    zoom=Math.max(.45,Math.min(city?18:48,zoom*(e.deltaY<0?1.22:1/1.22)));
-    fit();
-  };
+  attachSvgGestures(svg,{
+    maxZoom:city?18:48,
+    size,
+    getState:()=>({zoom,dx,dy}),
+    setState:(z,x0,y0)=>{zoom=z;dx=x0;dy=y0;},
+    onFit:fit,
+    onTapBlank:()=>{
+      const card=container.querySelector('.map-place-card');
+      if(card)card.hidden=true;
+    }
+  });
   for(const b of container.querySelectorAll('[data-zoom]'))b.onclick=()=>{zoom=Math.max(.45,Math.min(city?18:48,zoom*Number(b.dataset.zoom)));fit();};
   container.fitRoute=fit;
+  container.updateUserMarker=pt=>drawSvgUserMarker(group,pt);
   fit();
   const line=(pts,cls)=>svgNode(group,'polyline',{points:pts.join(' '),class:cls,fill:'none','vector-effect':'non-scaling-stroke'});
   if(city)for(const seq of city.lines){
@@ -295,16 +550,21 @@ function plot(container,trip,city,cityId){
     const outlineEl=(l.geometry||city)?line(shape,'road-outline'):null;
     const strokeEl=line(shape,'route-stroke '+l.mode);
   }
-  const hubs=new Set(trip.legs.flatMap(l=>[l.stops[0].key,l.stops.at(-1).key]));
+  const hubsSet=new Set(trip.legs.flatMap(l=>[l.stops[0].key,l.stops.at(-1).key]));
   const label=container.querySelector('output');
-  label.textContent=city?points[0].bn+' → '+points.at(-1).bn+' · '+km(trip.km):
-    'আনুমানিক '+km(trip.km)+'  ·  '+duration(trip.minutes);
-  const order=[...all].sort((a,b)=>Number(hubs.has(b.key))-Number(hubs.has(a.key)));
+  label.textContent=city?points[0].bn+' → '+points.at(-1).bn+' · '+range(trip)+' · '+km(trip.km):
+    'আনুমানিক '+range(trip)+' · '+km(trip.km)+' · '+duration(trip.minutes);
+  const order=[...all].sort((a,b)=>{
+    const rank=p=>p===points.at(-1)?3:p===points[0]?2:hubsSet.has(p.key)?1:0;
+    return rank(a)-rank(b);
+  });
   for(const p of order){
     const [px,py]=project(p);
-    const isHub=hubs.has(p.key);
-    const role=p===points[0]?'start':p===points.at(-1)?'finish':isHub?'via':'minor';
+    const isHub=hubsSet.has(p.key);
+    const isUpazilaStop=/উপজেলা|Upazila/i.test((p.bn||'')+' '+(p.en||''));
+    const role=(p===points[0]?'start':p===points.at(-1)?'finish':isHub?'via':'minor')+(isUpazilaStop?' upazila':'');
     const g=svgNode(group,'g',{transform:'translate('+px+' '+py+')',class:'hub '+role,tabindex:0,role:'button','aria-label':p.bn});
+    svgNode(g,'circle',{class:'hit-ring',r:1});
     svgNode(g,'circle',{r:1});
     svgNode(g,'title',{}).textContent=p.bn;
     if(isHub||points.some(s=>s.key===p.key)){
@@ -312,16 +572,26 @@ function plot(container,trip,city,cityId){
       text.textContent=p.bn;
       annotations.push({text,px,py,isHub});
     }
-    g.onclick=()=>{
+    g.onclick=ev=>{
+      ev?.stopPropagation?.();
+      group.querySelectorAll('.hub.is-selected').forEach(el=>el.classList.remove('is-selected'));
+      g.classList.add('is-selected');
       const usage=trip.legs.filter(l=>l.stops.some(s=>s.key===p.key)).map(l=>
         l.mode==='transfer'?l.board+(l.drop===l.board?'':' → '+l.drop):l.name);
       label.textContent=p.bn+' · '+(usage.join(' / ')||'এই পথে নেই');
+      if(city){
+        const idx=city.stops.indexOf(p);
+        if(idx>=0)showCityStopCard(city,idx,trip,onChooseStop);
+      } else {
+        showIntercityHubCard(p,trip,onChooseStop);
+      }
     };
     g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();g.onclick();}};
   }
+  if(userPoint)drawSvgUserMarker(group,userPoint);
   fit();
 }
-function plotCityOverview(container,city,cityId,onPick){
+function plotCityOverview(container,city,cityId,onChooseStop,userPoint){
   const svg=container.querySelector('svg');
   svg.replaceChildren();
   const group=svgNode(svg,'g',{class:'route-drawing'});
@@ -334,24 +604,28 @@ function plotCityOverview(container,city,cityId,onPick){
   const annotations=[];
   let zoom=1,dx=0,dy=0;
   function fit(){
-    const ratio=(svg.clientWidth||550)/(svg.clientHeight||450);
-    const width=Math.max(w*(ratio<1.4?1.55:1.38),h*1.5*ratio,size*.6)/zoom;
-    const vb=[cx+dx-width/2,cy+dy-width/ratio/2,width,width/ratio];
+    const pw=svg.clientWidth||550,ph=svg.clientHeight||450;
+    const ratio=pw/ph;
+    const width=Math.max(w*(ratio<1.4?1.72:1.45),h*1.9*ratio,size*.65)/zoom;
+    const vh=width/ratio;
+    const topShift=zoom===1?-vh*0.03:0;
+    const vb=[cx+dx-width/2,cy+dy+topShift-vh/2,width,vh];
     svg.setAttribute('viewBox',vb.join(' '));
     const tiles=syncSvgRoadTiles(svg,{viewBox:vb,project,minZoom:11,maxZoom:17,active:true});
     container.classList.toggle('has-road-tiles',tiles.visible);
-    const unit=width/(svg.clientWidth||550);
+    const unit=width/pw;
     group.style.setProperty('--unit',unit+'px');
     const boxes=[];
+    const minSy=-ph/2+68,maxSy=ph/2-64;
     for(const {text,px,py} of annotations){
-      const tw=text.textContent.length*7.5+9;
-      const sx=(px-cx-dx)/unit,sy=(py-cy-dy)/unit;
+      const tw=text.textContent.length*7.5+10;
+      const sx=(px-cx-dx)/unit,sy=(py-(cy+dy+topShift))/unit;
       const top=py<cy?1:-1;
       let placed=false;
-      for(const off of [0,-20,26,-40,44]){
+      for(const off of [0,24,-22,40,-38]){
         const left=sx+(px>cx?-tw-10:10),ty=sy+off*top;
+        if(ty<minSy||ty>maxSy)continue;
         if(boxes.some(([a,b,c])=>left<c&&left+tw>a&&Math.abs(b-ty)<22))continue;
-        if(svg.clientWidth<500&&Math.abs(ty)>svg.clientHeight/2-12)continue;
         text.setAttribute('y',off*top*unit);
         boxes.push([left,ty,left+tw]);
         placed=true;break;
@@ -360,46 +634,45 @@ function plotCityOverview(container,city,cityId,onPick){
     }
   }
   container.querySelector('[data-fit]').onclick=()=>{zoom=1;dx=dy=0;fit();};
-  let drag;
-  svg.onpointerdown=e=>{
-    if(!e.isPrimary)return;
-    drag=[e.clientX,e.clientY,dx,dy,svg.viewBox.baseVal.width/svg.clientWidth];
-  };
-  svg.onpointermove=e=>{
-    if(!drag||!e.isPrimary)return;
-    const [ox,oy,left,top,u]=drag;
-    if(Math.hypot(ox-e.clientX,oy-e.clientY)<5)return;
-    svg.setPointerCapture(e.pointerId);
-    dx=Math.max(-size*1.5,Math.min(size*1.5,left+(ox-e.clientX)*u));
-    dy=Math.max(-size*1.5,Math.min(size*1.5,top+(oy-e.clientY)*u));
-    fit();
-  };
-  svg.onpointercancel=svg.onpointerup=()=>drag=null;
-  svg.onwheel=e=>{
-    if(e.ctrlKey||e.metaKey||matchMedia('(max-width:850px)').matches)return;
-    e.preventDefault();
-    zoom=Math.max(.45,Math.min(18,zoom*(e.deltaY<0?1.22:1/1.22)));
-    fit();
-  };
+  attachSvgGestures(svg,{
+    maxZoom:18,
+    size,
+    getState:()=>({zoom,dx,dy}),
+    setState:(z,x0,y0)=>{zoom=z;dx=x0;dy=y0;},
+    onFit:fit,
+    onTapBlank:()=>{
+      const card=$('sample-point-info');
+      if(card)card.hidden=true;
+    }
+  });
   for(const b of container.querySelectorAll('[data-zoom]'))b.onclick=()=>{zoom=Math.max(.45,Math.min(18,zoom*Number(b.dataset.zoom)));fit();};
   container.fitRoute=fit;
+  container.updateUserMarker=pt=>drawSvgUserMarker(group,pt);
   for(const seq of city.lines){
     const roadPts=expandRoadPoints(seq.map(i=>city.stops[i]),(a,b)=>getCityEdge(cityId,a,b)).map(project);
     svgNode(group,'polyline',{points:roadPts.join(' '),class:'sample-street',fill:'none','vector-effect':'non-scaling-stroke'});
   }
   const label=container.querySelector('output');
-  label.textContent=city.name+' · '+bn(all.length)+'টি স্টপেজ (স্টপ বাছতে ট্যাপ করুন)';
+  label.textContent=city.name+' · '+bn(all.length)+'টি স্টপেজ · যেকোনো স্টপে ট্যাপ করুন';
   all.forEach((p,idx)=>{
     const [px,py]=project(p);
-    const g=svgNode(group,'g',{transform:'translate('+px+' '+py+')',class:'hub minor',tabindex:0,role:'button','aria-label':p.bn});
+    const isUpazilaStop=/উপজেলা|Upazila/i.test((p.bn||'')+' '+(p.en||''));
+    const g=svgNode(group,'g',{transform:'translate('+px+' '+py+')',class:'hub minor'+(isUpazilaStop?' upazila':''),tabindex:0,role:'button','aria-label':p.bn});
+    svgNode(g,'circle',{class:'hit-ring',r:1});
     svgNode(g,'circle',{r:1});
     svgNode(g,'title',{}).textContent=p.bn+' · '+p.en;
     const text=svgNode(g,'text',{'text-anchor':px>cx?'end':'start',dx:px>cx?'-.8em':'.8em',dy:'.35em'});
     text.textContent=p.bn;
     annotations.push({text,px,py});
-    g.onclick=()=>onPick(idx);
-    g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();onPick(idx);}};
+    g.onclick=ev=>{
+      ev?.stopPropagation?.();
+      group.querySelectorAll('.hub.is-selected').forEach(el=>el.classList.remove('is-selected'));
+      g.classList.add('is-selected');
+      showCityStopCard(city,idx,null,onChooseStop);
+    };
+    g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();g.onclick();}};
   });
+  if(userPoint)drawSvgUserMarker(group,userPoint);
   fit();
 }
 
@@ -447,7 +720,7 @@ export function setupTravel(locations,openCityTrip){
   for(const [id,c] of Object.entries(cities))city.add(new Option(c.name,id));
   const start=$('start-district'),end=$('end-district');
 
-  let activeCityTrip=null,paxCount=1,studentHalf=false,navSteps=[],navIdx=-1,navSpeak=false,navFix=null;
+  let activeCityTrip=null,paxCount=1,studentHalf=false,navSteps=[],navIdx=-1,navSpeak=false,navFix=null,sampleUserPoint=null;
 
   function renderFareCalc(){
     const box=$('sample-fare-calc'),summary=$('sample-fare-summary');
@@ -811,10 +1084,40 @@ export function setupTravel(locations,openCityTrip){
     else if(from.value!==v)to.value=v;
     renderCity(true);
   }
+  function setSampleEndpoint(side,idx){
+    const v=String(idx);
+    if(side===0)from.value=v;
+    else to.value=v;
+    renderCity(true);
+  }
+  const sampleMapGps=$('sample-map-gps');
+  if(sampleMapGps){
+    sampleMapGps.onclick=()=>{
+      const c=cities[city.value];
+      if(!c?.stops)return;
+      if(tracking(sampleMapGps))return stopGPS();
+      track(sampleMapGps,point=>{
+        sampleUserPoint=point;
+        $('sample-map').updateUserMarker?.(point);
+        const matches=nearby(point,c.stops,3);
+        if(matches[0]){
+          const nearIdx=c.stops.indexOf(matches[0].stop);
+          flashToast('সবচেয়ে কাছের স্টপেজ: '+matches[0].stop.bn+' ('+formatDistance(matches[0].km)+')');
+          if(nearIdx>=0)showCityStopCard(c,nearIdx,activeCityTrip,setSampleEndpoint);
+        } else {
+          flashToast('২ কিমির মধ্যে '+c.name+'-র তালিকাভুক্ত স্টপেজ মেলেনি');
+        }
+      },text=>flashToast(text),()=>{
+        sampleUserPoint=null;
+        $('sample-map').updateUserMarker?.(null);
+      });
+    };
+  }
   function renderCity(persist=true){
     const id=city.value,c=cities[id];
     if(id==='dhaka')return;
     stopCityNav();
+    if($('sample-point-info'))$('sample-point-info').hidden=true;
     if(persist)setLastCityTrip(id,from.value,to.value);
     const a=from.value!==''?c.stops[from.value]:null;
     const b=to.value!==''?c.stops[to.value]:null;
@@ -831,12 +1134,12 @@ export function setupTravel(locations,openCityTrip){
       $('sample-panel').textContent=a?'এবার গন্তব্য স্টপ বেছে নিন (তালিকা, সার্চ বা মানচিত্র থেকে)।':
         b?'এবার শুরুর স্টপ বেছে নিন (তালিকা, সার্চ বা মানচিত্র থেকে)।':
         'শুরু ও গন্তব্য স্টপ বেছে নিন (তালিকা, সার্চ বা মানচিত্র থেকে)।';
-      plotCityOverview($('sample-map'),c,id,pickSampleStop);
+      plotCityOverview($('sample-map'),c,id,setSampleEndpoint,sampleUserPoint);
       return;
     }
     if(a===b){
       $('sample-panel').textContent='আলাদা দুটি স্টপ বাছুন।';
-      plotCityOverview($('sample-map'),c,id,pickSampleStop);
+      plotCityOverview($('sample-map'),c,id,setSampleEndpoint,sampleUserPoint);
       return;
     }
     if(persist){
@@ -853,7 +1156,7 @@ export function setupTravel(locations,openCityTrip){
       if($('sample-nav-actions'))$('sample-nav-actions').hidden=false;
       describe($('sample-panel'),trip);
       renderFareCalc();
-      plot($('sample-map'),trip,c,id);
+      plot($('sample-map'),trip,c,id,setSampleEndpoint,sampleUserPoint);
     },sort);
   }
   onCityRoadsReady=()=>{if(city.value&&city.value!=='dhaka')renderCity(false);};
@@ -879,6 +1182,7 @@ export function setupTravel(locations,openCityTrip){
     from.value=savedFrom!==''&&c.stops[savedFrom]?savedFrom:'';
     to.value=savedTo!==''&&c.stops[savedTo]?savedTo:'';
     $('sample-title').textContent=c.name+' · '+bn(c.stops.length)+'টি স্টপেজ';
+    renderCityModePills(c);
     renderCityGuide($('city-guide'),c);
     renderCitySafety($('city-safety'),lastCity,true);
     renderSampleRecents();
@@ -922,6 +1226,7 @@ export function setupTravel(locations,openCityTrip){
     planSvg.querySelector('.route-drawing')?.remove();
     planSvg.querySelector('.osm-tile-layer')?.replaceChildren();
     $('area-plan').classList.remove('has-road-tiles');
+    if($('inter-point-info'))$('inter-point-info').hidden=true;
     $('road-caption').textContent='';
     if(!a||!b){
       planSvg.setAttribute('viewBox','-170 120 5520 6320');
@@ -939,7 +1244,11 @@ export function setupTravel(locations,openCityTrip){
     $('pair-note').textContent=options.some(t=>t.generic)?'দূরত্বভিত্তিক আনুমানিক বাজেট · সরাসরি সেবা যাচাই করা হয়নি।':'নমুনা পরিকল্পনা · ভাড়া ও সময় আনুমানিক। টিকিটের আগে যাচাই করুন।';
     compare(box,options,trip=>{
       describe(panel,trip);
-      plot($('area-plan'),trip);
+      plot($('area-plan'),trip,null,null,(side,distId)=>{
+        if(side===0)start.value=distId;
+        else end.value=distId;
+        start.dispatchEvent(new Event('change'));
+      });
       renderIntercitySafety($('intercity-safety'),a,b,trip);
     },'road');
   }
