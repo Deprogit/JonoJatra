@@ -1329,3 +1329,86 @@ html.easy *,html.easy *::before,html.easy *::after{animation:none!important;tran
 .terminal-list summary{cursor:pointer;padding:9px 0}
 #local.riding :is(.daily-tools,#daily,#correction){display:none}
 #local.riding #live-step .daily-tools:not(:empty){display:flex}
+
+/* 1-tap Dhaka Under-Construction MRT & Proposed Monorail Map Controls, Legend & Interchange Hubs */
+.badge-interchange{background:color-mix(in srgb,#007e74 18%,var(--surface));color:#00695c}
+html[data-theme=dark] .badge-interchange{color:#5eead4}
+.map-pin.network-future.is-interchange{
+  width:17px;
+  height:17px;
+  border:3px solid #fff;
+  box-shadow:0 0 0 2.5px #0f172a,0 2px 8px rgba(0,0,0,.45);
+  z-index:4;
+}
+#btn-future-map[aria-pressed=true]{
+  background:#e65100!important;
+  color:#fff!important;
+  border-color:#e65100!important;
+}
+.future-map-bar{
+  position:absolute;
+  left:14px;
+  top:54px;
+  z-index:7;
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  max-width:calc(100% - 28px);
+}
+.future-map-bar[hidden]{display:none}
+.future-map-bar button{
+  padding:5px 10px;
+  min-height:32px;
+  border-radius:999px;
+  border:1px solid var(--border-strong);
+  background:rgba(255,255,255,.94);
+  color:#0f172a;
+  font:650 .74rem var(--font-sans);
+  cursor:pointer;
+  box-shadow:0 2px 8px rgba(15,23,42,.12);
+}
+.future-map-bar button[aria-pressed=true]{
+  background:#e65100;
+  color:#fff;
+  border-color:#e65100;
+}
+.future-map-bar .future-map-close{
+  background:rgba(241,245,249,.95);
+  color:#334155;
+}
+html[data-theme=dark] .future-map-bar button{
+  background:rgba(20,35,51,.94);
+  color:#e4ecfa;
+  border-color:#3d5066;
+}
+html[data-theme=dark] .future-map-bar button[aria-pressed=true]{
+  background:#ea580c;
+  color:#fff;
+  border-color:#ea580c;
+}
+.future-line-chip{
+  cursor:pointer;
+  border:1.5px solid var(--accent);
+  background:var(--surface-subtle);
+  color:var(--text);
+  font:600 .74rem var(--font-sans);
+}
+.future-line-chip:hover{background:var(--accent-soft)}
+#map-legend .lg-future-only{display:none}
+#map-legend.future .lg-normal:not(.lg-future){display:none}
+#map-legend.future .lg-future-only{display:inline-flex}
+.lg-construction{border-top:3px dashed #e65100;height:0}
+.lg-planned{border-top:3px dashed #7c3aed;height:0}
+.lg-monorail{border-top:3px dotted #d97706;height:0}
+.lg-interchange{background:#e65100;box-shadow:0 0 0 2px #0f172a}
+.atlas-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:8px;
+}
+.atlas-actions .btn{margin:0}
+@media(max-width:850px){
+  .future-map-bar{left:8px;top:44px;gap:4px;max-width:calc(100% - 16px)}
+  .future-map-bar button{padding:4px 8px;min-height:28px;font-size:.69rem}
+}

@@ -6,7 +6,7 @@ import {supportsSpeechOutput,speakBengali,stopSpeaking,normalizeQuery} from './u
 import {drawCanvasRoadTiles,streetEdge,expandRoadPoints,fetchLiveRoadRoute} from './map-tiles.js';
 import {roads,trains,classes as railClasses} from '../../data/intercity/routes.js';
 import {hubs as districtHubs} from '../../data/intercity/hubs.js';
-import {FUTURE_RAIL_LINES,FUTURE_STATUS_META,MONORAIL_MASTERPLAN_SUMMARY} from '../../data/future-rail.js';
+import {FUTURE_RAIL_LINES,FUTURE_STATUS_META,MONORAIL_MASTERPLAN_SUMMARY,FUTURE_INTERCHANGES,getFutureInterchangeLines} from '../../data/future-rail.js';
 
 const $=id=>document.getElementById(id);
 const icons={
@@ -100,11 +100,29 @@ function cityMap(select) {
     status:line.status,
     stops:line.stops.map(s=>({...s,_futureLine:line,_kind:line.kind,_status:line.status}))
   }));
+  const futureBtn=$('btn-future-map');
+  const futureBar=$('future-map-bar');
+  function syncFutureUi(value,isFuture) {
+    if(futureBtn)futureBtn.setAttribute('aria-pressed',String(isFuture));
+    if(futureBar){
+      futureBar.hidden=!isFuture;
+      for(const b of futureBar.querySelectorAll('[data-future-layer]')){
+        b.setAttribute('aria-pressed',String(b.dataset.futureLayer===value));
+      }
+    }
+    const legend=$('map-legend');
+    if(legend){
+      legend.classList.toggle('future',isFuture);
+      legend.classList.toggle('overview',!!overview&&!isFuture);
+    }
+  }
   function showNetwork(value) {
     layer.value=value;
     let lines=[];
     let isFuture=false;
     if(value==='future-all'){lines=futureServices;isFuture=true;}
+    else if(value==='future-construction'){lines=futureServices.filter(l=>l.status==='under-construction');isFuture=true;}
+    else if(value==='future-planned'){lines=futureServices.filter(l=>l.status==='planned');isFuture=true;}
     else if(value==='future-mrt'){lines=futureServices.filter(l=>l.kind==='mrt');isFuture=true;}
     else if(value==='future-monorail'){lines=futureServices.filter(l=>l.kind==='monorail');isFuture=true;}
     else if(futureServices.some(l=>l.key===value)){lines=futureServices.filter(l=>l.key===value);isFuture=true;}
@@ -113,16 +131,55 @@ function cityMap(select) {
     const seen=new Set();
     const pts=[];
     for(const l of lines)for(const s of l.stops){
+      if(isFuture){
+        const existing=pts.find(p=>Math.hypot(p.lat-s.lat,p.lon-s.lon)<0.0022);
+        if(existing){
+          if(!existing._lines.includes(s._futureLine))existing._lines.push(s._futureLine);
+          if(s._kind==='monorail')existing._hasMonorail=true;
+          if(s._status==='under-construction')existing._hasConstruction=true;
+          continue;
+        }
+        const hub=FUTURE_INTERCHANGES.find(h=>Math.hypot(h.lat-s.lat,h.lon-s.lon)<0.0028)||null;
+        const allConn=getFutureInterchangeLines(s);
+        const operationalMrt=stations.some(ms=>Math.hypot(ms.lat-s.lat,ms.lon-s.lon)<0.003);
+        pts.push({
+          ...s,
+          _lines:[s._futureLine],
+          _allLines:allConn,
+          _hub:hub,
+          _hasOperationalMrt:operationalMrt,
+          _hasMonorail:s._kind==='monorail',
+          _hasConstruction:s._status==='under-construction',
+          _isInterchange:Boolean(hub)||allConn.length>1||(operationalMrt&&allConn.length>=1)
+        });
+        continue;
+      }
       const id=s.key ?? s.bn;
       if(!seen.has(id)){seen.add(id);pts.push(s);}
     }
-    overview=lines.length?{lines,points:pts,isFuture}:null;
+    overview=lines.length?{lines,points:pts,isFuture,key:value}:null;
     $('point-info').hidden=true;
     $('fit').textContent=overview?'পুরো মানচিত্র':'পুরো রুট';
-    $('map-legend').classList.toggle('overview',!!overview);
+    syncFutureUi(value,isFuture);
     fit();
   }
   layer.onchange=()=>{stopGPS();showNetwork(layer.value);};
+  if(futureBtn){
+    futureBtn.onclick=()=>{
+      stopGPS();
+      const next=overview?.isFuture?'':'future-all';
+      showNetwork(next);
+      if(next)notify('নির্মাণাধীন মেট্রো ও প্রস্তাবিত মনোরেল মানচিত্র (এখনো চালু নয়)');
+    };
+  }
+  if(futureBar){
+    for(const b of futureBar.querySelectorAll('[data-future-layer]')){
+      b.onclick=()=>{
+        stopGPS();
+        showNetwork(b.dataset.futureLayer);
+      };
+    }
+  }
   let loadPlaces;
   const places=new Promise(resolve=>loadPlaces=resolve);
   const screen=([x,y])=>[w/2+(x-cx)*scale,h/2+(y-cy)*scale];
@@ -154,29 +211,57 @@ function cityMap(select) {
     if(s._futureLine){
       const fl=s._futureLine;
       const meta=FUTURE_STATUS_META[fl.status]||{labelBn:'পরিকল্পনাধীন',tone:'planned'};
+      const allLines=s._allLines?.length?s._allLines:getFutureInterchangeLines(s);
       const badgeRow=document.createElement('div');
       badgeRow.className='place-badge-row';
+      if(s._isInterchange){
+        const intBadge=document.createElement('span');
+        intBadge.className='place-badge badge-interchange';
+        intBadge.textContent='ইন্টারচেঞ্জ হাব';
+        badgeRow.append(intBadge);
+      }
       const stBadge=document.createElement('span');
       stBadge.className='place-badge '+(fl.kind==='monorail'?'badge-monorail':fl.status==='under-construction'?'badge-construction':'badge-planned');
       stBadge.textContent=meta.labelBn;
       const authBadge=document.createElement('span');
       authBadge.className='place-badge badge-hub';
-      authBadge.textContent=fl.authority;
+      authBadge.textContent=fl.structureBn||fl.authority;
       badgeRow.append(stBadge,authBadge);
       box.append(badgeRow);
 
       const titleEl=document.createElement('strong');
       titleEl.className='place-title';
-      titleEl.textContent=s.bn;
+      titleEl.textContent=s._hub?.bn||s.bn;
       box.append(titleEl);
 
       const subEl=document.createElement('small');
-      subEl.textContent=[s.en,fl.nameBn].filter(Boolean).join(' · ');
+      subEl.textContent=[s._hub?.en||s.en,fl.nameBn].filter(Boolean).join(' · ');
       box.append(subEl);
+
+      if(allLines.length>1||s._hasOperationalMrt){
+        const chips=document.createElement('div');
+        chips.className='place-chips';
+        if(s._hasOperationalMrt){
+          const op=document.createElement('span');
+          op.className='place-chip is-metro';
+          op.textContent='চালু: এমআরটি লাইন ৬';
+          chips.append(op);
+        }
+        for(const conn of allLines){
+          const btn=document.createElement('button');
+          btn.type='button';
+          btn.className='place-chip future-line-chip';
+          btn.style.borderColor=conn.color;
+          btn.textContent=conn.nameBn.split('·')[0].trim();
+          btn.onclick=()=>{showNetwork(conn.id);};
+          chips.append(btn);
+        }
+        box.append(chips);
+      }
 
       const noteEl=document.createElement('p');
       noteEl.className='place-fare-note';
-      noteEl.textContent=fl.lengthBn+' · '+fl.targetBn+'। এই স্টেশনটি এখনো চালু হয়নি — কেবল নির্মাণাধীন/পরিকল্পিত নেটওয়ার্ক মানচিত্র।';
+      noteEl.textContent=(s._hub?.noteBn?s._hub.noteBn+' ':'')+fl.lengthBn+' · '+fl.targetBn+'। এই ভবিষ্যৎ স্টেশনটি এখনো চালু হয়নি — কেবল নির্মাণাধীন/পরিকল্পিত নেটওয়ার্ক মানচিত্র।';
       box.append(noteEl);
 
       const row=document.createElement('div');
@@ -343,17 +428,31 @@ function cityMap(select) {
     }
     function line(points,color,width,leg=null) {
       const metro=!multi&&!overview||overview?.lines.some(l=>l.key==='metro'&&l.stops===points);
-      const pts=overview?.isFuture?points:roadPointsFor(points,leg||(metro?{mode:'metro'}:null));
+      const pts=(overview?.isFuture&&leg?.mode!=='metro')?points:roadPointsFor(points,leg||(metro?{mode:'metro'}:null));
       ctx.beginPath();
       pts.forEach(s=>ctx.lineTo(...screen(project(s))));
       ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
     }
     if(overview){
+      if(overview.isFuture){
+        // Always draw operational MRT Line 6 as solid teal context beneath future lines.
+        line(stations,'#fff',8.5,{mode:'metro'});
+        line(stations,'#007e74',4.5,{mode:'metro'});
+        for(const ms of stations){
+          const [mx,my]=screen(project(ms));
+          if(mx<-10||mx>w+10||my<-10||my>h+10)continue;
+          ctx.beginPath();ctx.arc(mx,my,3.5,0,Math.PI*2);
+          ctx.fillStyle='#007e74';ctx.fill();
+          ctx.lineWidth=1.5;ctx.strokeStyle='#fff';ctx.stroke();
+        }
+      }
       for(const l of overview.lines){
         if(overview.isFuture){
-          line(l.stops,'#fff',7.5);
-          ctx.setLineDash([10,6]);
-          line(l.stops,l.color||'#e65100',4.5);
+          const isMono=l.kind==='monorail';
+          const isConstr=l.status==='under-construction';
+          line(l.stops,'#fff',isConstr||isMono?7.5:6.5);
+          ctx.setLineDash(isMono?[4,5]:isConstr?[12,6]:[7,7]);
+          line(l.stops,l.color||'#e65100',isConstr||isMono?4.5:3.8);
           ctx.setLineDash([]);
         } else {
           line(l.stops,'#fff',6);
@@ -388,13 +487,13 @@ function cityMap(select) {
       const pts=overview.points;
       for(const s of pts) {
         const [x,y]=screen(project(s));
-        const label=(overview.lines.length===1||scale>.35) && x>0 && y>35 && x<w && y<h-45 &&
+        const label=(overview.lines.length===1||s._isInterchange||scale>.35) && x>0 && y>45 && x<w && y<h-45 &&
           !labels.some(([a,b])=>Math.abs(a-x)<145&&Math.abs(b-y)<33);
         if(label)labels.push([x,y]);
         const pinCls=overview.isFuture
-          ? 'network-future '+(s._kind==='monorail'?'is-monorail':s._status==='under-construction'?'is-construction':'is-planned')
+          ? 'network-future '+(s._kind==='monorail'||s._hasMonorail?'is-monorail ':s._status==='under-construction'||s._hasConstruction?'is-construction ':'is-planned ')+(s._isInterchange?'is-interchange':'')
           : (s.id===undefined?'network-bus':'network-rail');
-        pin(project(s),s,pinCls,label);
+        pin(project(s),s,pinCls.trim(),label);
       }
     }else if(multi){
       if(multi.active) {
@@ -594,7 +693,9 @@ function cityMap(select) {
         grp.dataset.future='1';
         grp.append(
           new Option('সব নির্মাণাধীন মেট্রো ও মনোরেল','future-all'),
-          new Option('নির্মাণাধীন ও পরিকল্পিত MRT (লাইন ১–৬)','future-mrt'),
+          new Option('নির্মাণাধীন MRT (লাইন ১, ৫ উত্তর, ৬ সম্প্রসারণ)','future-construction'),
+          new Option('পরিকল্পিত ও অনুমোদিত MRT (লাইন ২, ৪, ৫ দক্ষিণ)','future-planned'),
+          new Option('সব ভবিষ্যৎ MRT (লাইন ১–৬)','future-mrt'),
           new Option('প্রস্তাবিত ঢাকা মনোরেল (৩ অগ্রাধিকার রুট)','future-monorail')
         );
         for(const fl of FUTURE_RAIL_LINES)grp.append(new Option(fl.nameBn,fl.id));
@@ -865,9 +966,14 @@ function renderFutureTransit(map) {
     const showAll=document.createElement('button');
     showAll.type='button';
     showAll.className='btn btn-sm future-map-all-btn';
-    showAll.textContent='ম্যাপে সব ভবিষ্যৎ লাইন দেখুন';
+    showAll.textContent=activeFilter==='under-construction'?'ম্যাপে নির্মাণাধীন MRT দেখুন':
+      activeFilter==='planned'?'ম্যাপে পরিকল্পিত MRT দেখুন':
+      activeFilter==='proposed-monorail'?'ম্যাপে মনোরেল রুট দেখুন':
+      'ম্যাপে সব ভবিষ্যৎ লাইন দেখুন';
     showAll.onclick=()=>{
-      const layerKey=activeFilter==='proposed-monorail'?'future-monorail':activeFilter==='all'?'future-all':'future-mrt';
+      const layerKey=activeFilter==='proposed-monorail'?'future-monorail':
+        activeFilter==='under-construction'?'future-construction':
+        activeFilter==='planned'?'future-planned':'future-all';
       map.showNetwork(layerKey);
       if(matchMedia('(max-width:850px)').matches)$('city')?.scrollIntoView({behavior:'smooth',block:'start'});
       notify('মানচিত্রে নির্মাণাধীন মেট্রো ও মনোরেল দেখানো হচ্ছে (এখনো চালু নয়)');

@@ -1,0 +1,9 @@
+# Default repository owner for review requests
+* @Deprogit
+
+# Security, licensing, workflows, and bundled datasets require maintainer review
+/.github/ @Deprogit
+/data/ @Deprogit
+/SECURITY.md @Deprogit
+/LICENSE @Deprogit
+/THIRD_PARTY_NOTICES.md @Deprogit

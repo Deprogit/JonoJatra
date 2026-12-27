@@ -1,6 +1,7 @@
 name: "Feature request · প্রস্তাব"
 description: "Suggest an improvement"
 title: "[feature] "
+labels: ["enhancement"]
 body:
   - type: markdown
     attributes:

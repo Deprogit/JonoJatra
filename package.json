@@ -1,9 +1,28 @@
 {
   "name": "jonojatra",
-  "version": "0.6.5",
+  "version": "0.6.6",
+  "description": "Bangla-first, offline-capable public transport planner and verified source directory for Bangladesh.",
   "private": true,
   "type": "module",
   "license": "MIT",
+  "homepage": "https://github.com/Deprogit/JonoJatra#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Deprogit/JonoJatra.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Deprogit/JonoJatra/issues"
+  },
+  "keywords": [
+    "bangladesh",
+    "public-transport",
+    "transit",
+    "dhaka",
+    "metro-rail",
+    "pwa",
+    "offline-first",
+    "bengali"
+  ],
   "engines": {
     "node": ">=22.13"
   },

@@ -57,7 +57,7 @@ function getCachedImage(z, x, y, onReady) {
   if (navigator.onLine === false) return null;
   const img = new Image();
   img.decoding = 'async';
-  img.referrerPolicy = 'no-referrer';
+  // Send default Referer so tile.openstreetmap.org requests comply with OSM's Tile Usage Policy.
   const entry = { img, ready: false, failed: false };
   img.onload = () => {
     entry.ready = true;

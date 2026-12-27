@@ -1,44 +1,90 @@
 # Changelog
 
-## 0.6.5 · Detailed routes, train connections and commuter tools
+All notable changes to **JonoJatra** are documented in this file.
 
-- Search for districts and terminals in Bangla or English, pick a frequent route and jump between the map, fare comparison and directions.
-- Zoom into detailed offline road routes, local walking paths and MRT Line 6. Explore estimated rail alignments for 59 intercity corridors.
-- Check 80 directional train services, weekly closures and overnight connections. Open an SMS draft for train tracking.
-- Plan a group budget, calculate departure or arrival time, compare lower-walking and direct journeys, and add supported local connections to terminals.
-- Use optional GPS reminders before getting off and open Bangla safety guidance from the map.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-The train finder uses [Bangladesh Railway timetable 54](docs/TRAVEL.md), effective 10 March 2025. Check current service, prices and seats before travel. Map paths are estimates. Safety tips are general guidance, and GPS reminders can be missed.
+## [Unreleased]
 
-## 0.6.4 · Dhaka–all districts bus & Bangladesh Railway fares, Dhaka future MRT/Monorail, Dhaka govt records & update controls
+## [0.6.6] - 2026-12-28
 
-- Added **all 61 direct highway-connected Dhaka ↔ District bus routes** (`data/intercity/routes.js`) with BRTA-calibrated 2025–26 Non-AC & AC fares, accurate Dhaka departure terminals (`গাবতলী`, `সায়েদাবাদ`, `যাত্রাবাড়ী`, `মহাখালী` in `assets/js/options.js`), major bus operators, and an offline searchable **ঢাকা থেকে সব জেলার বাস রুট ও সর্বশেষ ভাড়া** directory (`#bus-directory`) in the Services tab with division filters and 1-tap map view.
-- Added **58 nationwide Bangladesh Railway intercity routes** (`data/intercity/routes.js`), **45 rail-connected district hubs** (`data/intercity/hubs.js`), and **latest post-May 2024 fares** (including 15% AC VAT and Padma Bridge direct routes such as Jahanabad & Ruposhi Bangla Express) with an offline searchable **বাংলাদেশ রেলওয়ে · সব আন্তঃজেলা রুট ও সর্বশেষ ভাড়া** directory in the Services tab and 1-tap map view.
-- Added **Dhaka under-construction & planned Metro Rail lines** (`MRT Line 6 Kamalapur extension`, `MRT Line 1 Airport & Purbachal`, `MRT Line 5 North & South`, `MRT Line 2`, `MRT Line 4`) and **DTCA–BUET proposed Dhaka Monorail priority routes** (`MR-9`, `MR-18`, `MR-6` + 18-route masterplan summary) in `data/future-rail.js`, with interactive dashed map overlays, status badges, and station lists inside the Dhaka Metro view.
-- Added **8 official Dhaka District government records** (`datasetVersion: 0.4.0-data`) in `data/transport-records.json` covering DTCA Rapid Pass (`rapidpass.com.bd`), BRTC (`brtc.gov.bd`), DTCA Nagar Paribahan & Monorail (`dtca.gov.bd`), DMTCL under-construction MRT lines (`dmtcl.gov.bd`), Bangladesh Railway Dhaka hubs (`railway.gov.bd`), BIWTA Sadarghat (`biwta.gov.bd`, helpline `16113`), and Dhaka District + all 5 Upazilas (`dhaka.gov.bd`).
-- Added prominent in-app `↻ আপডেট যাচাই করুন` ("Check for updates") controls with live inline version & status feedback inside the Services tab (`#app-update-card`), site footer, and Install/App guide dialog alongside Settings.
-- Updated the PWA application name (`manifest.webmanifest` and iOS web app title) to **`JonoJatra - জনযাত্রা`**.
+### Added
+- Expanded Chattogram from 20 to 66 stoppages across 9 corridors (`data/cities/local.js`, `data/cities/roads.json`, `data/cities/streets.js`), covering full city junctions, hospitals, markets, port/CEPZ/Patenga/Airport, Karnaphuli Tunnel, CU, CUET, IIUC, and Sitakunda, Hathazari, Raozan, Boalkhali, Karnaphuli, Patiya, and Anwara upazilas with Banglish search aliases and updated passenger guides.
+- Dedicated 1-tap **Dhaka Under-Construction MRT & Proposed Monorail Map** (`#btn-future-map`, `#future-map-bar`, `#show-future-network` in Explore, and color-coded `#map-legend.future`) overlaying operational MRT Line 6 (solid teal), under-construction MRT lines (dashed), planned MRT lines, proposed Monorail priority corridors (dotted), and merged multimodal interchange hubs (`FUTURE_INTERCHANGES`).
+- Expanded Greater Dhaka planning network from 107 to 199 stoppages and 26 to 47 bus services (`data/bus-network.json`), covering Old Dhaka, West/North/East Dhaka, Gazipur & Tongi (`Chowrasta`, `Joydebpur`, `DUET`, `Board Bazar`, `Konabari`, `Pubail`), Savar/Ashulia/Dhamrai (`Gabtoli`, `Hemayetpur`, `Savar`, `Jahangirnagar University`, `Nabinagar`, `Baipail`, `DEPZ`), Narayanganj/Demra/Purbachal (`Signboard`, `Chittagong Road`, `Kanchpur`, `Fatullah`, `Chashara`, `300ft`, `Kanchan Bridge`), and Keraniganj/Nawabganj/Dohar with bundled OSM road geometries (`data/dhaka-routes.json`) and Banglish search aliases.
+- Standard open-source project configuration: `.github/ISSUE_TEMPLATE/config.yml`, issue auto-labels, `.github/CODEOWNERS`, `.github/dependabot.yml`, `.github/workflows/codeql.yml`, `.nvmrc`, and [SUPPORT.md](SUPPORT.md).
+- OSM/ODbL attribution for `data/cities/roads.json` and `data/dhaka-routes.json` in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- Expanded Markdown link validation and `package-lock.json` version parity checks in [scripts/validate.mjs](scripts/validate.mjs).
+- Offline service worker precaching for `LICENSE`, `docs/MAP_SOURCES.md`, and `assets/fonts/OFL.txt`.
 
-## 0.6.3 · In-app update notifications & 1-tap PWA updates
+### Changed
+- Standardized [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) (Contributor Covenant v2.1), [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), [README.md](README.md), and [README.bn.md](README.bn.md).
+- Synced [docs/PROVENANCE_AND_REVIEW.md](docs/PROVENANCE_AND_REVIEW.md) with `v0.6.5` and `0.4.0-data` (including all 8 Dhaka District government records).
+- Updated `assets/js/map-tiles.js` so OpenStreetMap tile requests send the default `Referer` header in line with OSM's Tile Usage Policy.
+- Enforced consistent LF line endings in `.gitattributes`.
 
-- Added a non-blocking floating in-app update banner (`নতুন আপডেট প্রস্তুত!`) displaying the incoming release version with 1-tap `এখনই আপডেট করুন` and `পরে` actions.
-- Added a manual `আপডেট যাচাই করুন` button in the Settings menu alongside automatic background checks on tab resume, reconnection, and periodic intervals.
-- Updated `sw.js` to wait for user confirmation on upgrades (while activating immediately on first-ever install) and cleanly activate + reload on `skip-waiting`.
+### Fixed
+- Removed unused `data/intercity/corridors.js` from the repository and static build.
+- Replaced hardcoded XAMPP-only `file://` error copy in `assets/js/app.js` with generic local server instructions.
+- Fixed missing `target="_blank" rel="noopener"` attributes in `index.html`, replaced inline `onclick` in `offline.html`, and fixed an Arabic comma typo in `assets/js/planning.js`.
 
-## 0.6.2 · Interactive maps, Rajshahi city & upazila coverage, calibrated fares
+## [0.6.5] - 2026-12-27
 
-- Upgraded mobile and desktop maps to larger full-bleed views with 1-tap full-screen expand mode, mobile sheet handle, 2-finger pinch-to-zoom, double-tap zoom, and floating GPS location buttons.
-- Added Google Maps-style interactive transit place cards on Dhaka, divisional city, and intercity maps showing local transport modes, serving lines, corridor links, estimated fares, and one-tap start/destination/walking actions.
-- Expanded Rajshahi from 17 to 66 stoppages covering major city junctions, Varendra University (permanent campus), Khorkhori Bypass, Belpukur Bypass, hospitals/colleges, and all 9 Rajshahi Upazilas with bundled OpenStreetMap road geometry and Banglish search aliases.
-- Recalibrated local and upazila fares (`cityFareProfiles`) across Rajshahi and all divisional cities to align with current RCC/BRTA and street transport rates, and switched >15 km Rajshahi upazila routes to upazila bus & shared CNG/Mahindra modes.
+### Added
+- Bangla and English district/terminal search, frequent route shortcuts, and section jump controls between map, fare comparison, and step directions.
+- Street-level offline road paths, local walking paths, continuous MRT Line 6 alignment, and estimated rail alignments for 59 intercity corridors.
+- Offline train finder covering 80 directional Bangladesh Railway services ([timetable 54](docs/TRAVEL.md), effective 10 March 2025), weekly off-days, Dhaka overnight connections, and SMS tracking drafts.
+- Commuter budget calculator, departure/arrival time planner, lower-walking and direct-only Dhaka options, local terminal connections, foreground GPS arrival alerts, and map-accessible Bangla safety guidance.
 
-## 0.6.1 · Public beta release
+## [0.6.4] - 2026-12-27
 
-- Added English and Bangla setup instructions, contribution forms, project licensing and third-party notices.
-- Added schema checks, mobile browser coverage, offline reload tests and a GitHub Pages workflow.
-- Generate the deployed cache revision from the bundled files. Keep the dataset review date independent of app releases.
+### Added
+- All 61 direct highway-connected Dhaka ↔ District bus routes (`data/intercity/routes.js`) with BRTA-calibrated Non-AC & AC fare ranges, Dhaka departure terminals, operators, and an offline searchable directory (`#bus-directory`).
+- 58 nationwide Bangladesh Railway intercity routes, 45 rail-connected district hubs, post-May 2024 fares (including 15% AC VAT and Padma Bridge routes), and an offline searchable railway directory (`#railway-directory`).
+- Dhaka under-construction & planned Metro Rail lines and DTCA–BUET proposed Monorail priority routes (`data/future-rail.js`) with interactive map overlays.
+- 8 official Dhaka District government records (`datasetVersion: 0.4.0-data`) in `data/transport-records.json`.
+- Prominent in-app `↻ আপডেট যাচাই করুন` controls with inline status feedback in the Services tab, footer, and install dialog.
 
-## 0.6.0 · Local development milestone
+### Changed
+- Updated PWA application name (`manifest.webmanifest` and iOS web app title) to `JonoJatra - জনযাত্রা`.
 
-- Combined selected Dhaka buses and MRT Line 6 in the planner with alternative routes, estimated fares and journey guidance.
-- Added offline map layers, district exploration and saved trips.
+## [0.6.3] - 2026-12-27
+
+### Added
+- Non-blocking floating in-app update banner (`নতুন আপডেট প্রস্তুত!`) showing the incoming version with 1-tap update and dismiss actions.
+- Manual update check control in Settings alongside automatic background checks on tab resume, reconnection, and periodic intervals.
+
+### Changed
+- Updated `sw.js` to wait for user confirmation on upgrades (while activating immediately on first install) and cleanly reload on `skip-waiting`.
+
+## [0.6.2] - 2026-12-27
+
+### Added
+- Larger full-bleed mobile and desktop maps with 1-tap full-screen expand mode, pinch-to-zoom, double-tap zoom, and floating GPS controls.
+- Interactive transit place cards on Dhaka, divisional city, and intercity maps showing local modes, corridors, estimated fares, and quick route actions.
+- Expanded Rajshahi coverage from 17 to 66 stoppages across city junctions, universities, hospitals, bypasses, and all 9 upazilas with bundled OSM road geometry.
+
+### Changed
+- Recalibrated local and upazila fares (`cityFareProfiles`) across Rajshahi and all divisional cities, switching >15 km Rajshahi upazila routes to upazila bus and shared CNG/Mahindra modes.
+
+## [0.6.1] - 2026-12-27
+
+### Added
+- English and Bangla setup guides, issue/PR templates, MIT license, and third-party attribution notices.
+- Schema validation, Playwright mobile browser smoke tests, offline reload tests, and GitHub Pages deployment workflow.
+- Content-hashed service worker cache revisions generated at build time, keeping dataset review dates independent of app releases.
+
+## [0.6.0] - 2026-12-26
+
+### Added
+- Combined selected Dhaka bus services and MRT Line 6 planner with alternative routes, estimated fares, and step-by-step guidance.
+- Offline district and Dhaka map layers, district coverage explorer, and local saved trips.
+
+[Unreleased]: https://github.com/Deprogit/JonoJatra/compare/v0.6.6...HEAD
+[0.6.6]: https://github.com/Deprogit/JonoJatra/compare/v0.6.5...v0.6.6
+[0.6.5]: https://github.com/Deprogit/JonoJatra/compare/v0.6.4...v0.6.5
+[0.6.4]: https://github.com/Deprogit/JonoJatra/compare/v0.6.3...v0.6.4
+[0.6.3]: https://github.com/Deprogit/JonoJatra/compare/v0.6.2...v0.6.3
+[0.6.2]: https://github.com/Deprogit/JonoJatra/compare/v0.2.0-mvp...v0.6.2
+[0.6.1]: https://github.com/Deprogit/JonoJatra/releases/tag/v0.6.1
+[0.6.0]: https://github.com/Deprogit/JonoJatra/releases/tag/v0.6.0

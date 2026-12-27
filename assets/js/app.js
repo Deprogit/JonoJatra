@@ -1474,7 +1474,7 @@ async function init() {
     const isFileProtocol = window.location.protocol === 'file:';
     els.loadErrorBanner.hidden = false;
     els.loadErrorBanner.innerHTML = isFileProtocol
-      ? '<strong>লোকাল ফাইল (file://) থেকে খোলা হয়েছে:</strong> ব্রাউজারের নিরাপত্তা নীতির কারণে স্থানীয় JSON ডেটা লোড করা যায়নি। অনুগ্রহ করে XAMPP চালু করে <code>http://localhost/JonoJatra/</code> ঠিকানায় খুলুন।'
+      ? '<strong>লোকাল ফাইল (file://) থেকে খোলা হয়েছে:</strong> ব্রাউজারের নিরাপত্তা নীতির কারণে স্থানীয় JSON ডেটা লোড করা যায়নি। অনুগ্রহ করে একটি লোকাল HTTP সার্ভার (যেমন <code>npm run dev</code>) চালু করে <code>http://127.0.0.1:8080/</code> বা <code>localhost</code> ঠিকানায় খুলুন।'
       : `<strong>ডেটা লোড করতে সমস্যা হয়েছে:</strong> ${escapeHtml(error.message)}। আপনি অফলাইনে থাকলে আগে একবার অনলাইনে পাতাটি লোড করে নিন।`;
     els.resultsCount.textContent = 'ডেটা লোড হয়নি।';
   }

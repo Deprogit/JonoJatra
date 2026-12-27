@@ -18,6 +18,7 @@ export const FUTURE_RAIL_LINES = [
     nameEn: 'MRT Line 6 Extension (Motijheel → Kamalapur)',
     authority: 'ডিএমটিসিএল (DMTCL)',
     lengthBn: '১.১৬ কিমি (উড়াল)',
+    structureBn: 'উড়াল (Elevated)',
     targetBn: 'লক্ষ্য: ২০২৭ (চূড়ান্ত নির্মাণাধীন)',
     summaryBn: 'চালু এমআরটি লাইন ৬-কে মতিঝিল থেকে কমলাপুর রেলওয়ে স্টেশন (মাল্টিমোডাল হাব) পর্যন্ত যুক্ত করছে।',
     sourceUrl: 'https://dmtcl.gov.bd',
@@ -35,6 +36,7 @@ export const FUTURE_RAIL_LINES = [
     nameEn: 'MRT Line 1 — Airport Route (Underground)',
     authority: 'ডিএমটিসিএল (DMTCL)',
     lengthBn: '১৯.৮৭ কিমি (১২টি পাতাল স্টেশন)',
+    structureBn: 'পাতাল মেট্রো (Underground)',
     targetBn: 'নির্মাণাধীন · লক্ষ্য: ২০৩৩',
     summaryBn: 'বাংলাদেশের প্রথম পাতাল মেট্রোরেল; হযরত শাহজালাল আন্তর্জাতিক বিমানবন্দর থেকে কমলাপুর পর্যন্ত।',
     sourceUrl: 'https://dmtcl.gov.bd',
@@ -62,6 +64,7 @@ export const FUTURE_RAIL_LINES = [
     nameEn: 'MRT Line 1 — Purbachal Branch (Elevated)',
     authority: 'ডিএমটিসিএল (DMTCL)',
     lengthBn: '১১.৩৭ কিমি (৯ স্টেশন · পিতলগঞ্জ ডিপো)',
+    structureBn: 'উড়াল (Elevated)',
     targetBn: 'নির্মাণাধীন · লক্ষ্য: ২০৩৩',
     summaryBn: 'নতুন বাজার থেকে ৩০০ ফিট সড়ক হয়ে পূর্বাচল টার্মিনাল ও পিতলগঞ্জ ডিপো পর্যন্ত উড়াল মেট্রো শাখা।',
     sourceUrl: 'https://dmtcl.gov.bd',
@@ -86,6 +89,7 @@ export const FUTURE_RAIL_LINES = [
     nameEn: 'MRT Line 5 (Northern Route) — Hemayetpur ↔ Bhatara',
     authority: 'ডিএমটিসিএল (DMTCL)',
     lengthBn: '২০ কিমি (১৩.৫ কিমি পাতাল + ৬.৫ কিমি উড়াল · ১৪ স্টেশন)',
+    structureBn: 'পাতাল ও উড়াল (Underground + Elevated)',
     targetBn: 'নির্মাণাধীন · লক্ষ্য: ২০৩২',
     summaryBn: 'সাভারের হেমায়েতপুর থেকে গাবতলী, মিরপুর ১, মিরপুর ১০, বনানী ও গুলশান ২ হয়ে ভাটারা পর্যন্ত পূর্ব–পশ্চিম মেট্রো।',
     sourceUrl: 'https://dmtcl.gov.bd',
@@ -115,6 +119,7 @@ export const FUTURE_RAIL_LINES = [
     nameEn: 'MRT Line 5 (Southern Route) — Gabtoli ↔ Dasherkandi',
     authority: 'ডিএমটিসিএল (DMTCL)',
     lengthBn: '১৭.২০ কিমি (১৩.১০ কিমি পাতাল · ১৫ স্টেশন)',
+    structureBn: 'পাতাল ও উড়াল (Underground + Elevated)',
     targetBn: 'একনেক অনুমোদিত · লক্ষ্য: ২০৩৩',
     summaryBn: 'গাবতলী থেকে শ্যামলী, আসাদ গেট, কারওয়ান বাজার, হাতিরঝিল ও আফতাবনগর হয়ে দাশেরকান্দি পর্যন্ত।',
     sourceUrl: 'https://dmtcl.gov.bd',
@@ -145,6 +150,7 @@ export const FUTURE_RAIL_LINES = [
     nameEn: 'MRT Line 2 — Gabtoli ↔ Chattogram Road (Demra)',
     authority: 'ডিএমটিসিএল (DMTCL)',
     lengthBn: '২৩.৫০ কিমি (সম্ভাব্যতা যাচাই পর্যায়ে)',
+    structureBn: 'পাতাল ও উড়াল (পরিকল্পিত)',
     targetBn: 'পরিকল্পনাধীন',
     summaryBn: 'গাবতলী থেকে বসিলা, মোহাম্মদপুর, ধানমন্ডি, সায়েন্স ল্যাব, নিউমার্কেট, গুলিস্তান ও কমলাপুর হয়ে ডেমরা/চট্টগ্রাম রোড।',
     sourceUrl: 'https://dmtcl.gov.bd',
@@ -175,6 +181,7 @@ export const FUTURE_RAIL_LINES = [
     nameEn: 'MRT Line 4 — Kamalapur ↔ Narayanganj (Madanpur)',
     authority: 'ডিএমটিসিএল (DMTCL)',
     lengthBn: '১৬ কিমি (সম্ভাব্যতা যাচাই পর্যায়ে)',
+    structureBn: 'পাতাল ও উড়াল (পরিকল্পিত)',
     targetBn: 'পরিকল্পনাধীন',
     summaryBn: 'কমলাপুর থেকে সায়েদাবাদ, যাত্রাবাড়ী, শনির আখড়া ও সাইনবোর্ড হয়ে নারায়ণগঞ্জের মদনপুর পর্যন্ত পরিকল্পিত রুট।',
     sourceUrl: 'https://dmtcl.gov.bd',
@@ -197,6 +204,7 @@ export const FUTURE_RAIL_LINES = [
     nameEn: 'Dhaka Monorail MR-9 (Priority Route 1)',
     authority: 'ডিটিসিএ ও বুয়েট (DTCA / BUET)',
     lengthBn: '১ম ধাপে অগ্রাধিকারপ্রাপ্ত · পূর্ব ঢাকা ফিডার',
+    structureBn: 'উড়াল মনোরেল (Elevated Monorail)',
     targetBn: 'প্রাক-সম্ভাব্যতা সম্পন্ন (ডিসেম্বর ২০২৬)',
     summaryBn: 'ডিসেম্বর ২০২৬-এ চূড়ান্ত হওয়া প্রথম ধাপের ৩টি অগ্রাধিকার মনোরেল রুটের একটি: কমলাপুর থেকে বাসাবো ও সবুজবাগ হয়ে মাদারটেক।',
     sourceUrl: 'https://dtca.gov.bd',
@@ -216,6 +224,7 @@ export const FUTURE_RAIL_LINES = [
     nameEn: 'Dhaka Monorail MR-18 (Priority Route 2)',
     authority: 'ডিটিসিএ ও বুয়েট (DTCA / BUET)',
     lengthBn: '১ম ধাপে অগ্রাধিকারপ্রাপ্ত · পশ্চিম ঢাকা ফিডার',
+    structureBn: 'উড়াল মনোরেল (Elevated Monorail)',
     targetBn: 'প্রাক-সম্ভাব্যতা সম্পন্ন (ডিসেম্বর ২০২৬)',
     summaryBn: 'ফার্মগেট থেকে আসাদ গেট, মোহাম্মদপুর ও বসিলা হয়ে কেরানীগঞ্জের আটিবাজার পর্যন্ত অগ্রাধিকার মনোরেল করিডোর।',
     sourceUrl: 'https://dtca.gov.bd',
@@ -236,6 +245,7 @@ export const FUTURE_RAIL_LINES = [
     nameEn: 'Dhaka Monorail MR-6 (Priority Route 3)',
     authority: 'ডিটিসিএ ও বুয়েট (DTCA / BUET)',
     lengthBn: '১ম ধাপে অগ্রাধিকারপ্রাপ্ত · উত্তর-পশ্চিম ফিডার',
+    structureBn: 'উড়াল মনোরেল (Elevated Monorail)',
     targetBn: 'প্রাক-সম্ভাব্যতা সম্পন্ন (ডিসেম্বর ২০২৬)',
     summaryBn: 'আগারগাঁও মেট্রো স্টেশন থেকে মিরপুর ১ ও গাবতলী হয়ে সাভারের ভাকুর্তা পর্যন্ত অগ্রাধিকার মনোরেল রুট।',
     sourceUrl: 'https://dtca.gov.bd',
@@ -253,3 +263,21 @@ export const MONORAIL_MASTERPLAN_SUMMARY = {
   summaryBn: 'ডিটিসিএ ও বুয়েটের প্রাক-সম্ভাব্যতা যাচাইয়ে মোট ১৮টি রুটে ১৭৫.৮ কিমি ও ১৯৩টি স্টেশনের প্রস্তাব করা হয়েছে। ২১ ডিসেম্বর ২০২৬-এর বৈঠকে প্রথম ধাপে ৩টি রুট (MR-9 কমলাপুর–মাদারটেক, MR-18 ফার্মগেট–আটিবাজার, MR-6 আগারগাঁও–ভাকুর্তা) অগ্রাধিকার পেয়েছে। বৃহত্তর পরিকল্পনায় দক্ষিণখান, উত্তরখান, গোড়ান, হাজারীবাগ ও কামরাঙ্গীরচরের মতো ঘনবসতিপূর্ণ পকেট এলাকাও অন্তর্ভুক্ত রয়েছে।',
   sourceUrl: 'https://dtca.gov.bd'
 };
+
+export const FUTURE_INTERCHANGES = [
+  { id: 'kamalapur', bn: 'কমলাপুর মাল্টিমোডাল হাব', en: 'Kamalapur Multimodal Hub', lat: 23.7316, lon: 90.4263, noteBn: 'এমআরটি লাইন ৬, ১, ২, ৪, মনোরেল MR-9 ও বাংলাদেশ রেলওয়ের প্রধান ইন্টারচেঞ্জ।' },
+  { id: 'notun-bazar', bn: 'নতুন বাজার ইন্টারচেঞ্জ', en: 'Notun Bazar Interchange', lat: 23.7979, lon: 90.4237, noteBn: 'এমআরটি লাইন ১ (বিমানবন্দর ও পূর্বাচল) এবং লাইন ৫ (উত্তর) সংযোগস্থল।' },
+  { id: 'gabtoli', bn: 'গাবতলী ইন্টারচেঞ্জ', en: 'Gabtoli Interchange', lat: 23.7834, lon: 90.3442, noteBn: 'এমআরটি লাইন ৫ (উত্তর ও দক্ষিণ), লাইন ২ ও মনোরেল MR-6 সংযোগস্থল।' },
+  { id: 'mirpur-10', bn: 'মিরপুর ১০ ইন্টারচেঞ্জ', en: 'Mirpur 10 Interchange', lat: 23.8069, lon: 90.3687, noteBn: 'চালু এমআরটি লাইন ৬ ও নির্মাণাধীন লাইন ৫ (উত্তর) সংযোগস্থল।' },
+  { id: 'karwan-bazar', bn: 'কারওয়ান বাজার ইন্টারচেঞ্জ', en: 'Karwan Bazar Interchange', lat: 23.7510, lon: 90.3932, noteBn: 'চালু এমআরটি লাইন ৬ ও অনুমোদিত লাইন ৫ (দক্ষিণ) সংযোগস্থল।' },
+  { id: 'motijheel', bn: 'মতিঝিল ইন্টারচেঞ্জ', en: 'Motijheel Interchange', lat: 23.7330, lon: 90.4172, noteBn: 'চালু এমআরটি লাইন ৬ ও পরিকল্পিত লাইন ২ সংযোগস্থল।' },
+  { id: 'farmgate', bn: 'ফার্মগেট ইন্টারচেঞ্জ', en: 'Farmgate Interchange', lat: 23.7575, lon: 90.3895, noteBn: 'চালু এমআরটি লাইন ৬ ও প্রস্তাবিত মনোরেল MR-18 সংযোগস্থল।' },
+  { id: 'agargaon', bn: 'আগারগাঁও ইন্টারচেঞ্জ', en: 'Agargaon Interchange', lat: 23.7785, lon: 90.3801, noteBn: 'চালু এমআরটি লাইন ৬ ও প্রস্তাবিত মনোরেল MR-6 সংযোগস্থল।' }
+];
+
+export function getFutureInterchangeLines(point, maxDeg = 0.0025) {
+  if (!point || !Number.isFinite(point.lat) || !Number.isFinite(point.lon)) return [];
+  return FUTURE_RAIL_LINES.filter((line) =>
+    line.stops.some((s) => Math.hypot(s.lat - point.lat, s.lon - point.lon) <= maxDeg)
+  );
+}

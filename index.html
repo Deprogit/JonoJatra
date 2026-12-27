@@ -28,7 +28,7 @@
         <div class="brand-text">
           <p class="brand-title">জনযাত্রা <span class="en-sub">(JonoJatra)</span></p>
           <p class="brand-subtitle">
-            <span>অ্যাপ <span id="header-app-version">0.6.5</span></span>
+            <span>অ্যাপ <span id="header-app-version">0.6.6</span></span>
             <span aria-hidden="true">•</span>
             <span>ডেটা হালনাগাদ: <span id="header-data-updated">—</span></span>
           </p>
@@ -116,7 +116,7 @@
         <div class="app-update-card-info">
           <h2 id="app-update-card-title">অ্যাপ আপডেট ও সংস্করণ</h2>
           <p class="app-update-meta">
-            অ্যাপ: <strong id="services-app-version">0.6.5</strong>
+            অ্যাপ: <strong id="services-app-version">0.6.6</strong>
             · ডেটাসেট: <strong id="services-dataset-version">—</strong>
             · হালনাগাদ: <strong id="services-data-updated">—</strong>
           </p>
@@ -513,17 +513,29 @@
           <option value="all">সব রুট</option>
           <option value="metro">MRT Line 6</option>
         </select>
+        <button id="btn-future-map" type="button" aria-pressed="false" title="নির্মাণাধীন মেট্রোরেল ও প্রস্তাবিত মনোরেল মানচিত্র দেখুন">নির্মাণাধীন ম্যাপ</button>
         <button id="layer" type="button" aria-pressed="false"><i data-icon="layers"></i>রেল ও ঘাট</button>
         <button id="fit" type="button"><i data-icon="fit"></i>পুরো রুট</button>
         <button type="button" class="map-expand-btn" data-expand-map aria-pressed="false" aria-label="মানচিত্র বড় করুন" title="মানচিত্র বড় বা ছোট করুন"><i data-icon="expand"></i><span>বড় ম্যাপ</span></button>
       </div>
+      <div id="future-map-bar" class="future-map-bar" role="toolbar" aria-label="নির্মাণাধীন মেট্রো ও মনোরেল ফিল্টার" hidden>
+        <button type="button" data-future-layer="future-all" aria-pressed="false">সব (১০)</button>
+        <button type="button" data-future-layer="future-construction" aria-pressed="false">নির্মাণাধীন MRT</button>
+        <button type="button" data-future-layer="future-planned" aria-pressed="false">পরিকল্পিত MRT</button>
+        <button type="button" data-future-layer="future-monorail" aria-pressed="false">মনোরেল</button>
+        <button type="button" data-future-layer="" class="future-map-close" aria-label="নির্মাণাধীন ম্যাপ বন্ধ করুন">× যাত্রাপথ</button>
+      </div>
       <button id="city-route-pill" class="map-route-pill" type="button" hidden></button>
       <div id="map-legend" aria-label="মানচিত্রের রঙের নির্দেশিকা">
-        <span><i class="lg-line lg-metro"></i>মেট্রো</span>
-        <span><i class="lg-line lg-bus"></i>বাস</span>
-        <span><i class="lg-line lg-walk"></i>হাঁটা</span>
-        <span><i class="lg-dot lg-start"></i>শুরু</span>
-        <span><i class="lg-dot lg-end"></i>গন্তব্য</span>
+        <span class="lg-normal lg-future"><i class="lg-line lg-metro"></i>চালু MRT-6</span>
+        <span class="lg-normal"><i class="lg-line lg-bus"></i>বাস</span>
+        <span class="lg-normal"><i class="lg-line lg-walk"></i>হাঁটা</span>
+        <span class="lg-normal"><i class="lg-dot lg-start"></i>শুরু</span>
+        <span class="lg-normal"><i class="lg-dot lg-end"></i>গন্তব্য</span>
+        <span class="lg-future-only"><i class="lg-line lg-construction"></i>নির্মাণাধীন MRT</span>
+        <span class="lg-future-only"><i class="lg-line lg-planned"></i>পরিকল্পিত MRT</span>
+        <span class="lg-future-only"><i class="lg-line lg-monorail"></i>মনোরেল</span>
+        <span class="lg-future-only"><i class="lg-dot lg-interchange"></i>ইন্টারচেঞ্জ</span>
       </div>
       <div id="city-right-controls">
         <button type="button" class="map-safety" aria-haspopup="dialog">নিরাপত্তা</button>
@@ -637,11 +649,14 @@
       <section id="atlas" aria-label="জেলার মানচিত্র" hidden>
         <div class="atlas-head"><strong id="area">বাংলাদেশ</strong><button id="country" class="btn">পুরো দেশ</button></div>
         <div id="map-coverage"></div>
-        <button id="show-network" type="button" class="btn">ঢাকার বাস ও মেট্রো দেখুন</button>
+        <div class="atlas-actions">
+          <button id="show-network" type="button" class="btn">ঢাকার বাস ও মেট্রো দেখুন</button>
+          <button id="show-future-network" type="button" class="btn">নির্মাণাধীন মেট্রো ও মনোরেল ম্যাপ</button>
+        </div>
         <svg id="map" viewBox="-150 100 5550 6350" aria-label="জেলা বেছে নিন" role="group"></svg>
         <div class="zoom"><button class="btn" aria-label="বড় করুন" id="plus">+</button><button class="btn" aria-label="ছোট করুন" id="minus">−</button></div>
         <div class="legend"><span>জেলার তথ্য</span><span>● যাচাইকৃত</span><span>◆ যাচাই বাকি</span><span>○ তথ্য নেই</span></div>
-        <small>সীমানা © BBS, OCHA ROAP · <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a> 2020 · <a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a> · সরলীকৃত</small>
+        <small>সীমানা © BBS, OCHA ROAP · <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a> 2020 · <a href="https://creativecommons.org/licenses/by/3.0/igo/" target="_blank" rel="noopener">CC BY 3.0 IGO</a> · সরলীকৃত</small>
       </section>
       <div id="results">
       <button class="btn" id="sheet" hidden>ফলাফল বড় করুন</button>
@@ -767,7 +782,7 @@
             <span id="bundled-notice-en" class="en-sub-block"></span>
           </p>
           <div class="version-pills">
-            <span class="version-pill">অ্যাপ সংস্করণ: <strong id="hero-app-version">0.6.5</strong></span>
+            <span class="version-pill">অ্যাপ সংস্করণ: <strong id="hero-app-version">0.6.6</strong></span>
             <span class="version-pill">ডেটাসেট সংস্করণ: <strong id="hero-dataset-version">—</strong></span>
             <span class="version-pill">ডেটা হালনাগাদ: <strong id="hero-data-updated">—</strong></span>
             <span class="version-pill">সর্বশেষ পর্যালোচনা: <strong id="hero-dataset-review">—</strong></span>
@@ -785,14 +800,14 @@
         <strong>জনযাত্রা (JonoJatra)</strong> — অফলাইন-সক্ষম, ব্যাকএন্ড-বিহীন গণপরিবহন তথ্য (বান্ডেল্ড ডেটা, লাইভ নয়)।
         <br>
         <span>
-          অ্যাপ সংস্করণ: <strong id="footer-app-version">0.6.5</strong>
+          অ্যাপ সংস্করণ: <strong id="footer-app-version">0.6.6</strong>
           • ডেটাসেট: <strong id="footer-dataset-version">—</strong>
           • ডেটা হালনাগাদ: <strong id="footer-data-updated">—</strong>
         </span>
       </div>
       <div>
-        <a href="./PRIVACY.md" lang="en">Privacy</a>
-        <a href="./THIRD_PARTY_NOTICES.md" lang="en">Credits</a>
+        <a href="./PRIVACY.md" target="_blank" rel="noopener" lang="en">Privacy</a>
+        <a href="./THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener" lang="en">Credits</a>
         <button id="btn-footer-check-update" class="btn btn-sm" type="button" data-check-update>↻ আপডেট যাচাই</button>
         <button id="btn-footer-install"  class="btn btn-sm" type="button">অ্যাপ ইনস্টল / iOS গাইড</button>
       </div>

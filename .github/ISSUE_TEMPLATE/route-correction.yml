@@ -1,6 +1,7 @@
 name: "Route correction · রুট সংশোধন"
 description: "Correct a stop, fare or service"
 title: "[route-correction] "
+labels: ["data", "route-correction"]
 body:
   - type: markdown
     attributes:
