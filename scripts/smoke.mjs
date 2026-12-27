@@ -169,7 +169,7 @@ try {
   await page.locator('#map-coverage').getByText(/স্থানীয় রুটের মানচিত্র এখনও নেই/).waitFor();
   await page.locator('#map [data-id="dhaka"]').press('Enter');
   await page.locator('#show-network').click();
-  await page.waitForFunction(() => document.querySelectorAll('#pins .map-pin').length === 107);
+  await page.waitForFunction(() => document.querySelectorAll('#pins .map-pin').length === 199);
   await page.locator('#network-layer').selectOption('metro');
   assert.equal(await page.locator('#pins .network-rail').count(), 16);
   await page.locator('#network-layer').selectOption({ label: 'বাহন' });

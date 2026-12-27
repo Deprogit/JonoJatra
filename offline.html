@@ -96,8 +96,11 @@
     </p>
     <div class="actions">
       <a class="primary" href="./index.html">মূল ড্যাশবোর্ডে ফিরুন</a>
-      <button class="secondary" type="button" onclick="window.location.reload()">পুনরায় চেষ্টা করুন</button>
+      <button id="btn-retry-offline" class="secondary" type="button">পুনরায় চেষ্টা করুন</button>
     </div>
   </main>
+  <script>
+    document.getElementById('btn-retry-offline')?.addEventListener('click', () => window.location.reload());
+  </script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 name: "New route · নতুন রুট"
 description: "Propose a route for review"
 title: "[new-route] "
+labels: ["data", "new-route"]
 body:
   - type: markdown
     attributes:

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {cities} from '../data/cities/local.js';
 import {roads,trains} from '../data/intercity/routes.js';
-import {FUTURE_RAIL_LINES,FUTURE_STATUS_META} from '../data/future-rail.js';
+import {FUTURE_RAIL_LINES,FUTURE_STATUS_META,FUTURE_INTERCHANGES,getFutureInterchangeLines} from '../data/future-rail.js';
 import {localOptions,intercityOptions} from '../assets/js/options.js';
 import {EMERGENCY_CONTACTS,CORE_SAFETY_ALERTS,CITY_SAFETY,METRO_SAFETY,getIntercitySafety} from '../data/safety.js';
 import {lonToTileX,latToTileY,tileBounds,expandRoadPoints} from '../assets/js/map-tiles.js';
@@ -136,6 +136,19 @@ test('Rajshahi covers major city stoppages, all 9 upazilas, and calibrated local
   assert.ok(godagari.some(o=>o.legs[0].mode==='scng'),'Expected shared CNG/Mahindra option for upazila trip');
 });
 
+test('Chattogram covers full city stoppages, universities, Karnaphuli Tunnel, airport and nearby upazilas',()=>{
+  const ctg=cities.chattogram;
+  assert.ok(ctg.stops.length>=60,'Expected expanded Chattogram city + upazila stoppages');
+  for(const name of ['চট্টগ্রাম মেডিকেল','চট্টগ্রাম রেলস্টেশন','নতুন ব্রিজ','অলংকার','হালিশহর','বড়পোল','কর্ণফুলী টানেল','বিমানবন্দর','চট্টগ্রাম বিশ্ববিদ্যালয়','হাটহাজারী','চুয়েট','রাউজান','ভাটিয়ারী','আইআইইউসি','সীতাকুণ্ড','বোয়ালখালী','পটিয়া','আনোয়ারা']){
+    assert.ok(ctg.stops.some(s=>s.bn.includes(name)),'Missing Chattogram stoppage: '+name);
+  }
+  const byName=q=>ctg.stops.find(s=>s.bn.includes(q));
+  const gecToCu=localOptions('chattogram',byName('জিইসি মোড়'),byName('চট্টগ্রাম বিশ্ববিদ্যালয়'));
+  assert.ok(gecToCu.some(o=>o.legs[0].mode==='bus'),'Expected bus option for GEC -> CU');
+  const patengaToAnwara=localOptions('chattogram',byName('পতেঙ্গা'),byName('আনোয়ারা'));
+  assert.ok(patengaToAnwara.length>=3,'Expected options for Patenga -> Anwara via Karnaphuli Tunnel');
+});
+
 test('safety and robbery awareness covers all 8 cities, metro, intercity modes, and emergency contacts',()=>{
   assert.ok(EMERGENCY_CONTACTS.some(c=>c.number==='999'));
   assert.ok(EMERGENCY_CONTACTS.some(c=>c.number==='109'));
@@ -170,16 +183,30 @@ test('Bangladesh Railway covers nationwide intercity routes with latest post-May
   }
 });
 
-test('Dhaka future rail dataset covers under-construction MRT lines and proposed Monorail priority routes',()=>{
+test('Dhaka future rail dataset covers under-construction MRT lines, monorail priority routes, interchanges, and offline tiles',()=>{
   const ids=new Set(FUTURE_RAIL_LINES.map(l=>l.id));
+  const {tiles}=JSON.parse(readFileSync(new URL('../data/dhaka.json',import.meta.url)));
   for(const id of ['mrt6-ext','mrt1-airport','mrt1-purbachal','mrt5-north','mrt5-south','mrt2','mrt4','mono-mr9','mono-mr18','mono-mr6']){
     assert.ok(ids.has(id),'Missing future Dhaka transit line: '+id);
   }
   for(const line of FUTURE_RAIL_LINES){
     assert.ok(FUTURE_STATUS_META[line.status],'Unknown status: '+line.status);
+    assert.ok(line.structureBn,line.id+' missing structureBn');
     assert.ok(line.stops.length>=2,line.id+' must list stations');
     for(const s of line.stops){
       assert.ok(s.bn&&s.en&&Number.isFinite(s.lat)&&Number.isFinite(s.lon));
+      const u=(4096*(s.lon+180)/360-3074)*1024;
+      const v=(2048*(1-Math.asinh(Math.tan(s.lat*Math.PI/180))/Math.PI)-1767)*1024;
+      assert.ok(tiles.some(({a,b,coarse})=>{
+        const size=coarse?2048:1024;
+        return a<=u&&u<a+size&&b<=v&&v<b+size;
+      }),line.id+' '+s.en+' missing offline tile');
     }
+  }
+  assert.ok(FUTURE_INTERCHANGES.length>=6,'Expected major Dhaka MRT/Monorail interchange hubs');
+  for(const hubId of ['kamalapur','notun-bazar','gabtoli']){
+    const hub=FUTURE_INTERCHANGES.find(h=>h.id===hubId);
+    assert.ok(hub,'Missing interchange hub: '+hubId);
+    assert.ok(getFutureInterchangeLines(hub).length>=3,'Expected >=3 connecting future lines at '+hubId);
   }
 });

@@ -174,7 +174,7 @@ export function fillTrainBoard(box,a,b,names,viaAllowed){
       }
       results.append(row);
     }
-    if(closed.length)results.append(node('small',dayName(date,0)+' বন্ধ · '+closed.map(t=>t.name+' '+bn(t.no)).join('، ')));
+    if(closed.length)results.append(node('small',dayName(date,0)+' বন্ধ · '+closed.map(t=>t.name+' '+bn(t.no)).join(', ')));
   }
   box.oninput=draw;
   draw();

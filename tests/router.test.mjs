@@ -9,14 +9,32 @@ const stop=id=>net.stops.get(id);
 const trips=(a,b,mode)=>findTrips(net,stop(a),stop(b),mode);
 
 test('Dhaka service segments have connected, distinct and local stop references',()=>{
-  assert.equal(data.lines.length,26);
-  assert.equal(net.stops.size,107);
+  assert.equal(data.lines.length,47);
+  assert.equal(net.stops.size,199);
   for(const [name,ids] of data.lines){
     assert.equal(ids.length,new Set(ids).size,name);
     for(let j=1;j<ids.length;j++) {
       const km=distance(stop(ids[j-1]),stop(ids[j]));
-      assert.ok(km>0 && km<3.2,name+' '+km);
+      assert.ok(km>0 && km<7.5,name+' '+km);
     }
+  }
+});
+
+test('Greater Dhaka corridors connect Dhaka city with Gazipur, Savar, Narayanganj, Purbachal and Keraniganj/Dohar',()=>{
+  for(const [a,b,label] of [
+    ['m15','g12','Motijheel -> Gazipur Chowrasta'],
+    ['m10','g14','Farmgate -> Joydebpur / Gazipur Sadar'],
+    ['b3','sv5','Mirpur 1 -> Savar Bazar'],
+    ['d18','sv9','Gabtoli -> Dhamrai'],
+    ['d26','sv11','Abdullahpur -> DEPZ'],
+    ['b96','ng9','Gulistan -> Narayanganj Chashara'],
+    ['b13','ng14','Kuril -> Purbachal Kanchan'],
+    ['d1','d18','Sadarghat -> Gabtoli'],
+    ['b96','kr11','Gulistan -> Dohar / Joypara']
+  ]){
+    const res=trips(a,b);
+    assert.ok(res.length>=1,'Expected route for '+label);
+    assert.ok(res[0].fare>0 && res[0].minutes>0,label);
   }
 });
 

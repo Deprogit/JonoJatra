@@ -1,2 +1,6 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Enforce consistent LF line endings for all text files across platforms
+* text=auto eol=lf
+
+# Explicitly mark binary assets
+*.png binary
+*.woff2 binary

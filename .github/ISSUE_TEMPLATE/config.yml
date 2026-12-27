@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability Report (Private)
+    url: https://github.com/Deprogit/JonoJatra/security/advisories/new
+    about: Report security vulnerabilities privately instead of opening a public issue.
+  - name: Documentation & Data Sources
+    url: https://github.com/Deprogit/JonoJatra/blob/main/docs/MAP_SOURCES.md
+    about: Check data sources, modeling assumptions, and known coverage limits before filing an issue.
+  - name: Support & Usage Questions
+    url: https://github.com/Deprogit/JonoJatra/blob/main/SUPPORT.md
+    about: Learn where to get help and how to contribute route corrections or feedback.

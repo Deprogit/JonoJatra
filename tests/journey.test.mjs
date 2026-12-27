@@ -17,11 +17,13 @@ test('district paths match all 64 locations and fit the compressed map budget',(
   assert.ok(gzipSync(JSON.stringify(map)).length<250000);
 });
 
-test('all planning stops are served, inside Dhaka district and covered by offline tiles',()=>{
+test('all planning stops are served, inside Greater Dhaka (Dhaka/Gazipur/Narayanganj) and covered by offline tiles',()=>{
   const {stops,edges}=network(load('bus-network'));
   const {tiles}=load('dhaka');
-  const rings=load('district-map').dhaka.split('Z').filter(Boolean).map(ring=>
-    [...ring.matchAll(/(\d+),(\d+)/g)].map(([,x,y])=>[Number(x),Number(y)]));
+  const dmap=load('district-map');
+  const rings=['dhaka','gazipur','narayanganj'].flatMap(id=>
+    dmap[id].split('Z').filter(Boolean).map(ring=>
+      [...ring.matchAll(/(\d+),(\d+)/g)].map(([,x,y])=>[Number(x),Number(y)])));
   for(const s of stops.values()){
     assert.ok(edges.get(s.key).length,s.en);
     // Same district projection and even-odd polygon fill as the SVG atlas.
@@ -33,7 +35,7 @@ test('all planning stops are served, inside Dhaka district and covered by offlin
         if((b>y)!==(d>y) && x<a+(c-a)*(y-b)/(d-b))inside=!inside;
       }
     }
-    assert.ok(inside,s.en+' outside Dhaka');
+    assert.ok(inside,s.en+' outside Greater Dhaka');
     const u=(4096*(s.lon+180)/360-3074)*1024;
     const v=(2048*(1-Math.asinh(Math.tan(s.lat*Math.PI/180))/Math.PI)-1767)*1024;
     assert.ok(tiles.some(({a,b,coarse})=>{
@@ -129,7 +131,7 @@ test('activation removes only stale caches from this installation',async()=>{
   const handlers={};
   runInNewContext(readFileSync(new URL('../sw.js',import.meta.url),'utf8'),{
     self:{registration:{scope},clients:{claim(){}},addEventListener(name,fn){ handlers[name]=fn; }},
-    caches:{keys:async()=>[stale,prefix+'jonojatra-v0.6.5-local-5','other-site','jonojatra-https://example.org/other/:old'],
+    caches:{keys:async()=>[stale,prefix+'jonojatra-v0.6.6-local-5','other-site','jonojatra-https://example.org/other/:old'],
       delete:key=>removed.push(key)}
   });
   let work;

@@ -29,7 +29,7 @@ The metro overlay connects approximate station points in order. It is a visual g
 
 [Selected Dhaka services](../data/bus-network.json) are a separate community reference layer adapted from [Muhtashim Shahrier's 2025 stop sequences and coordinates](https://github.com/muhtashimshahrier/dhaka-bus-access-heatmap/tree/d9b22bc5f2d4a67793d9b73c97aaedce2857179f/data). [MIT notice](BUS-LICENSE.txt). Geocoding and additional area references including Airport, Azampur and Khilkhet include © OpenStreetMap contributors, ODbL as above. The modified JSON is available here for reuse under ODbL with the accompanying MIT notice.
 
-The app uses 26 selected bus service segments and 16 metro stations, covering 107 distinct planning points. Incorrect geocodes and outlying stops were omitted. Shared bus and metro names use a common interchange point. Stop sequences can omit intermediate stops. The router assumes reversibility only for legacy entries. The data has not been field-checked for current operations, boarding sides, footpaths, accessibility, actual route lengths or operating hours.
+The app uses 47 selected Greater Dhaka bus service segments (covering Dhaka city, Gazipur, Tongi, Savar, Ashulia, Dhamrai, Narayanganj, Demra, Purbachal, Keraniganj, Nawabganj, and Dohar) and 16 metro stations, covering 199 distinct planning points. Incorrect geocodes and outlying stops were omitted. Shared bus and metro names use a common interchange point. Stop sequences can omit intermediate stops. The router assumes reversibility only for legacy entries. The data has not been field-checked for current operations, boarding sides, footpaths, accessibility, actual route lengths or operating hours.
 
 ## Routing and cost assumptions
 

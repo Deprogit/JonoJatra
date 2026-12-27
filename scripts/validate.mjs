@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { dirname, posix } from 'node:path';
 import assert from 'node:assert/strict';
 import Ajv from 'ajv/dist/2020.js';
 import formats from 'ajv-formats';
@@ -17,20 +18,35 @@ for (const file of files) {
 const valid = ajv.validate(json('data/schema.json'), json('data/transport-records.json'));
 assert.ok(valid, ajv.errorsText(ajv.errors));
 assert.equal(json('package.json').version, APP_VERSION);
+assert.equal(json('package-lock.json').version, APP_VERSION);
+assert.equal(json('package-lock.json').packages?.['']?.version, APP_VERSION);
 for (const id of ['header', 'hero', 'footer']) {
   assert.ok(read('index.html').includes(id + '-app-version">' + APP_VERSION + '<'), id);
 }
 for (const folder of ['.github/ISSUE_TEMPLATE', '.github/workflows']) {
   for (const name of readdirSync(folder).filter(n => n.endsWith('.yml'))) {
     const doc = parse(read(folder + '/' + name));
-    assert.ok(doc.name && (doc.jobs || doc.body?.length), name);
+    if (folder === '.github/ISSUE_TEMPLATE' && name === 'config.yml') {
+      assert.ok(typeof doc.blank_issues_enabled === 'boolean' && Array.isArray(doc.contact_links), name);
+    } else {
+      assert.ok(doc.name && (doc.jobs || doc.body?.length), name);
+    }
   }
 }
-for (const file of ['README.md', 'README.bn.md', 'CONTRIBUTING.md', 'THIRD_PARTY_NOTICES.md']) {
+const dependabot = parse(read('.github/dependabot.yml'));
+assert.ok(dependabot.version === 2 && Array.isArray(dependabot.updates) && dependabot.updates.length > 0, 'dependabot.yml');
+const docFiles = [
+  'README.md', 'README.bn.md', 'CONTRIBUTING.md', 'THIRD_PARTY_NOTICES.md',
+  'CHANGELOG.md', 'PRIVACY.md', 'SECURITY.md', 'CODE_OF_CONDUCT.md', 'SUPPORT.md',
+  ...readdirSync('docs').filter(n => n.endsWith('.md')).map(n => 'docs/' + n)
+];
+for (const file of docFiles) {
+  const base = dirname(file);
   for (const [, link] of read(file).matchAll(/\]\(([^)#]+)(?:#[^)]*)?\)/g)) {
-    if (/^https?:\/\//.test(link)) continue;
-    read(link);
-    if (file === 'THIRD_PARTY_NOTICES.md') assert.ok(files.includes(link), link);
+    if (/^(https?:\/\/|mailto:|tel:)/.test(link)) continue;
+    const target = base === '.' ? link : posix.normalize(posix.join(base, link));
+    read(target);
+    if (file === 'THIRD_PARTY_NOTICES.md') assert.ok(files.includes(target), target);
   }
 }
 console.log('Validated JSON, record schema, JS syntax, versions, YAML and documentation links');

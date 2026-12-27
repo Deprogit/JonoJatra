@@ -529,10 +529,11 @@ async function makeMap(locations,records,choose) {
     }
     const dhaka=selected.some(d=>d.id==='dhaka');
     $('show-network').hidden=selected.length>0&&!dhaka;
+    if($('show-future-network'))$('show-future-network').hidden=selected.length>0&&!dhaka;
     $('map-coverage').textContent=district==='dhaka'
-      ?'ঢাকা জেলা · ২৬টি বাস সার্ভিস ও এমআরটি লাইন ৬ · ১০৭টি পয়েন্ট'
+      ?'ঢাকা ও আশপাশ (গাজীপুর, সাভার, নারায়ণগঞ্জ) · ৪৭টি বাস সার্ভিস ও এমআরটি লাইন ৬ · ১৯৯টি পয়েন্ট'
       :selected.length&&!dhaka?'এই এলাকায় স্থানীয় রুটের মানচিত্র এখনও নেই।'
-      :'৬৪ জেলার সীমানা · বাস ও মেট্রোর রুট শুধু ঢাকা জেলায়।';
+      :'৬৪ জেলার সীমানা · বাস ও মেট্রোর বিস্তারিত রুট ঢাকা, গাজীপুর ও নারায়ণগঞ্জ জুড়ে।';
     focus=full;
     if(selected.length) {
       const boxes=selected.map(d=>bounds.get(d.id));
@@ -637,6 +638,7 @@ export function setupExplorer({state,els,populateDistrictOptions,renderFilterChi
   const trips=setupTrips(city,openDhaka);
   $('show-network').disabled=true;
   $('show-network').onclick=()=>{openDhaka('local');city.showNetwork('all');};
+  if($('show-future-network'))$('show-future-network').onclick=()=>{openDhaka('metro');city.showNetwork('future-all');};
   $('local-type').onclick=()=>open('local');
   intercity(locations,dataset.records,open,choose,travel);
   $('rail-type').onclick=()=>open('metro');

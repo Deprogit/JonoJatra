@@ -1,10 +1,22 @@
-## What changed and why? · কী বদলেছে এবং কেন?
+## Summary · কী বদলেছে এবং কেন?
 
-Link the issue and describe how to reproduce the result. For visual changes include a mobile screenshot with personal data removed.
+<!-- Describe what changed, why it is needed, and link any related issue (e.g. Closes #123). -->
 
-## Checks · যাচাই
+## Type of change · পরিবর্তনের ধরন
 
-- [ ] I ran the applicable tests and listed any skipped checks below.
-- [ ] For data changes I included sources, dates, directions, uncertainty and reuse terms.
-- [ ] I checked Bangla labels, keyboard use and offline behavior where applicable.
-- [ ] I have permission to contribute the included material under its stated terms.
+- [ ] Bug fix (non-breaking change fixing an issue)
+- [ ] New feature (non-breaking change adding functionality)
+- [ ] Data / route / provenance update
+- [ ] Documentation or translation update
+- [ ] Refactor, performance, or CI improvement
+
+## Verification · যাচাই
+
+<!-- List commands run (`npm test`, `npm run validate`, `npm run build`, `npm run smoke` or `npm run check`) and any skipped checks. For visual changes, attach a mobile screenshot with personal data removed. -->
+
+- [ ] Ran `npm run check` (or listed applicable tests and any skipped checks above)
+- [ ] Added or updated regression tests where applicable
+- [ ] Checked Bangla labels, keyboard navigation, mobile viewport, and offline reload (for UI changes)
+- [ ] Included public sources, review dates, direction evidence, uncertainty, and reuse terms (for data changes)
+- [ ] Updated `THIRD_PARTY_NOTICES.md` and `sw.js` precache list if new assets or datasets were added
+- [ ] Confirmed I have permission to contribute all included material under the project's [MIT license](LICENSE) and stated data terms
