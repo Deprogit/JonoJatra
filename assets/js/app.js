@@ -54,7 +54,11 @@ const state = {
   textSize: getTextSizePreference(),
   highContrast: getHighContrastPreference(),
   deferredInstallPrompt: null,
-  activeDetailId: null
+  activeDetailId: null,
+  swRegistration: null,
+  waitingWorker: null,
+  applyingUpdate: false,
+  lastUpdateCheck: 0
 };
 
 const els = {
@@ -72,7 +76,13 @@ const els = {
   networkStatusText: document.getElementById('network-status-text'),
   btnInstallPwa: document.getElementById('btn-install-pwa'),
   btnOpenInstallGuide: document.getElementById('btn-open-install-guide'),
+  btnCheckUpdate: document.getElementById('btn-check-update'),
   btnFooterInstall: document.getElementById('btn-footer-install'),
+  updateBanner: document.getElementById('app-update-banner'),
+  updateBannerTitle: document.getElementById('update-banner-title'),
+  updateBannerNote: document.getElementById('update-banner-note'),
+  btnApplyUpdate: document.getElementById('btn-apply-update'),
+  btnDismissUpdate: document.getElementById('btn-dismiss-update'),
   btnToggleLang: document.getElementById('btn-toggle-lang'),
   btnToggleTheme: document.getElementById('btn-toggle-theme'),
   btnToggleTextSize: document.getElementById('btn-toggle-text-size'),
@@ -223,10 +233,156 @@ function setupIosGuidance() {
   }
 }
 
+let appToastTimer;
+function showAppToast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  clearTimeout(appToastTimer);
+  el.hidden = false;
+  el.textContent = msg;
+  appToastTimer = setTimeout(() => { el.hidden = true; }, 3800);
+}
+
+function queryWorkerVersion(worker) {
+  return new Promise((resolve) => {
+    if (!worker) return resolve(null);
+    const channel = new MessageChannel();
+    const timer = setTimeout(() => {
+      channel.port1.close();
+      resolve(null);
+    }, 1500);
+    channel.port1.onmessage = ({ data }) => {
+      clearTimeout(timer);
+      channel.port1.close();
+      const raw = String(data?.version || '');
+      const clean = raw.replace(/^jonojatra-/, '');
+      resolve(clean || null);
+    };
+    try {
+      worker.postMessage({ type: 'get-version' }, [channel.port2]);
+    } catch {
+      clearTimeout(timer);
+      channel.port1.close();
+      resolve(null);
+    }
+  });
+}
+
+async function showUpdateBanner(worker) {
+  if (!els.updateBanner || !worker) return;
+  state.waitingWorker = worker;
+  const nextVer = await queryWorkerVersion(worker);
+  if (els.updateBannerTitle) {
+    els.updateBannerTitle.textContent = nextVer
+      ? `নতুন আপডেট প্রস্তুত! (${nextVer})`
+      : 'নতুন আপডেট প্রস্তুত!';
+  }
+  if (els.updateBannerNote) {
+    els.updateBannerNote.textContent = 'নতুন রুট, ভাড়া ও সুবিধা পেতে এখনই অ্যাপটি আপডেট করুন।';
+  }
+  if (els.btnApplyUpdate) {
+    els.btnApplyUpdate.disabled = false;
+    els.btnApplyUpdate.textContent = 'এখনই আপডেট করুন';
+  }
+  els.updateBanner.hidden = false;
+}
+
+function applyAppUpdate() {
+  const worker = state.waitingWorker || state.swRegistration?.waiting;
+  if (els.btnApplyUpdate) {
+    els.btnApplyUpdate.disabled = true;
+    els.btnApplyUpdate.textContent = 'আপডেট হচ্ছে…';
+  }
+  state.applyingUpdate = true;
+  if (worker) {
+    worker.postMessage({ type: 'skip-waiting' });
+    setTimeout(() => {
+      if (state.applyingUpdate) window.location.reload();
+    }, 4000);
+  } else {
+    window.location.reload();
+  }
+}
+
+async function checkForAppUpdate(manual = false) {
+  if (manual) {
+    const settingsEl = document.getElementById('settings');
+    settingsEl?.hidePopover?.();
+    settingsEl?.classList.remove('is-open');
+  }
+  if (!navigator.onLine) {
+    if (manual) showAppToast('আপডেট যাচাই করতে ইন্টারনেট সংযোগ প্রয়োজন।');
+    return;
+  }
+  const reg = state.swRegistration;
+  if (!reg) {
+    if (manual) showAppToast(`বর্তমান সংস্করণ: v${APP_VERSION}`);
+    return;
+  }
+  if (!manual && Date.now() - state.lastUpdateCheck < 5 * 60 * 1000) return;
+  state.lastUpdateCheck = Date.now();
+  if (manual) showAppToast('নতুন আপডেট যাচাই হচ্ছে…');
+  try {
+    await reg.update();
+    if (reg.waiting) {
+      await showUpdateBanner(reg.waiting);
+      if (manual) showAppToast('নতুন আপডেট পাওয়া গেছে — নিচ থেকে আপডেট করুন।');
+      return;
+    }
+    const installing = reg.installing;
+    if (installing) {
+      await new Promise((resolve) => {
+        const done = () => {
+          if (installing.state === 'installed' || installing.state === 'redundant') {
+            installing.removeEventListener('statechange', done);
+            resolve();
+          }
+        };
+        installing.addEventListener('statechange', done);
+        setTimeout(resolve, 12000);
+      });
+      if (reg.waiting) {
+        await showUpdateBanner(reg.waiting);
+        return;
+      }
+    }
+    if (manual) showAppToast(`আপনি সর্বশেষ সংস্করণ (v${APP_VERSION}) ব্যবহার করছেন ✓`);
+  } catch {
+    if (manual) showAppToast('আপডেট যাচাই করা যায়নি। পরে আবার চেষ্টা করুন।');
+  }
+}
+
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
-  navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
+
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!state.applyingUpdate || reloaded) return;
+    reloaded = true;
+    window.location.reload();
+  });
+
+  navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
+    state.swRegistration = reg;
+    if (reg.waiting && navigator.serviceWorker.controller) {
+      showUpdateBanner(reg.waiting);
+    }
+    reg.addEventListener('updatefound', () => {
+      const installing = reg.installing;
+      if (!installing) return;
+      installing.addEventListener('statechange', () => {
+        if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+          showUpdateBanner(reg.waiting || installing);
+        }
+      });
+    });
+    window.addEventListener('online', () => checkForAppUpdate(false));
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) checkForAppUpdate(false);
+    });
+    setInterval(() => checkForAppUpdate(false), 30 * 60 * 1000);
+  }).catch((err) => {
     console.warn('Service worker registration failed:', err);
     document.getElementById('offline-info').hidden=false;
     document.getElementById('offline-info').textContent='অফলাইন কপি তৈরি হয়নি। সংযোগ পরীক্ষা করে পাতা আবার খুলুন।';
@@ -1083,6 +1239,11 @@ function bindEvents() {
   els.btnOpenInstallGuide.addEventListener('click', () => {
     document.getElementById('settings').hidePopover?.();
     openDialog(els.installDialog);
+  });
+  els.btnCheckUpdate?.addEventListener('click', () => checkForAppUpdate(true));
+  els.btnApplyUpdate?.addEventListener('click', applyAppUpdate);
+  els.btnDismissUpdate?.addEventListener('click', () => {
+    if (els.updateBanner) els.updateBanner.hidden = true;
   });
   els.btnFooterInstall.addEventListener('click', () => openDialog(els.installDialog));
   els.btnIosBannerGuide.addEventListener('click', () => openDialog(els.installDialog));

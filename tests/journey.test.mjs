@@ -129,13 +129,41 @@ test('activation removes only stale caches from this installation',async()=>{
   const handlers={};
   runInNewContext(readFileSync(new URL('../sw.js',import.meta.url),'utf8'),{
     self:{registration:{scope},clients:{claim(){}},addEventListener(name,fn){ handlers[name]=fn; }},
-    caches:{keys:async()=>[stale,prefix+'jonojatra-v0.6.2-local-1','other-site','jonojatra-https://example.org/other/:old'],
+    caches:{keys:async()=>[stale,prefix+'jonojatra-v0.6.3-local-1','other-site','jonojatra-https://example.org/other/:old'],
       delete:key=>removed.push(key)}
   });
   let work;
   handlers.activate({waitUntil(promise){work=promise;}});
   await work;
   assert.deepEqual(removed,[stale]);
+});
+
+test('service worker waits on update and activates immediately on skip-waiting message',async()=>{
+  const {runInNewContext}=await import('node:vm');
+  const scope='https://example.org/JonoJatra/';
+  const swCode=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
+  let skipped=0;
+  const handlers={};
+  const posted=[];
+  runInNewContext(swCode,{
+    self:{
+      registration:{scope,active:{state:'activated'}},
+      skipWaiting(){skipped++;return Promise.resolve();},
+      clients:{claim(){}},
+      addEventListener(name,fn){handlers[name]=fn;}
+    },
+    caches:{open:async()=>({addAll:async()=>{},match:async()=>true}),keys:async()=>[]}
+  });
+  let p;
+  handlers.install({waitUntil(promise){p=promise;}});
+  await p;
+  assert.equal(skipped,0,'Should wait for user confirmation when an active worker already exists');
+  handlers.message({data:{type:'get-version'},ports:[{postMessage(msg){posted.push(msg);}}]});
+  assert.equal(posted.length,1);
+  assert.match(posted[0].version,/^jonojatra-v/);
+  handlers.message({data:{type:'skip-waiting'},waitUntil(promise){p=promise;}});
+  await p;
+  assert.equal(skipped,1,'Should call skipWaiting when user clicks update');
 });
 
 
