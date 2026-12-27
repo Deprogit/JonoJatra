@@ -25,7 +25,8 @@ const icons={
   work:'M3 8h18v12H3ZM8 8V5q0-1 1-1h6q1 0 1 1v3M3 13h18',
   card:'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM4 15l4-4 3 3 4-4 5 5',
   volume:'M11 5L6 9H2v6h4l5 4ZM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13',
-  phone:'M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.8a2 2 0 0 1-.5 2.1L9 10.9a16 16 0 0 0 4.1 4.1l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z'
+  phone:'M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.8a2 2 0 0 1-.5 2.1L9 10.9a16 16 0 0 0 4.1 4.1l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z',
+  expand:'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'
 };
 const svg=id=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[id]+'"/></svg>';
 let timer;
@@ -104,14 +105,80 @@ function cityMap(select) {
   function info(s) {
     const box=$('point-info');
     box.hidden=false;
-    box.innerHTML='<button aria-label="বন্ধ করুন">×</button><strong></strong><small></small><div></div>';
-    box.querySelector('strong').textContent=s.bn;
-    const lines=servedBy?.get(s.key ?? ('m'+s.id));
-    box.querySelector('small').textContent=[s.en,...(lines||[])].join(' · ');
-    box.querySelector('button').onclick=()=>box.hidden=true;
-    const row=box.querySelector('div');
-    if(multi || s.id!==undefined) for(const [label,start] of [['এখান থেকে',true],['এখানে যাব',false]]) {
+    box.replaceChildren();
+    const close=document.createElement('button');
+    close.type='button';
+    close.setAttribute('aria-label','বন্ধ করুন');
+    close.textContent='×';
+    close.onclick=()=>box.hidden=true;
+    box.append(close);
+
+    const key=s.key ?? (s.id!==undefined?'m'+s.id:null);
+    const lines=key&&servedBy?.get(key)?[...servedBy.get(key)]:[];
+    const hasMetro=s.id!==undefined || key?.startsWith('m') || lines.includes('এমআরটি লাইন ৬');
+    const busLines=lines.filter(l=>l!=='এমআরটি লাইন ৬');
+
+    const badgeRow=document.createElement('div');
+    badgeRow.className='place-badge-row';
+    const kind=document.createElement('span');
+    kind.className='place-badge '+(hasMetro?'badge-metro':busLines.length?'badge-bus':'badge-hub');
+    kind.textContent=hasMetro?'মেট্রো স্টেশন':busLines.length?'বাস স্টপেজ ('+bn(busLines.length)+'টি সার্ভিস)':s.en==='Map point'?'মানচিত্রের অবস্থান':'রেল / নদীবন্দর';
+    badgeRow.append(kind);
+    if(multi&&multi.points.length>1){
+      if(s===multi.points[0]){
+        const r=document.createElement('span');r.className='place-badge badge-metro';r.textContent='শুরুর স্টপ';badgeRow.append(r);
+      }else if(s===multi.points.at(-1)){
+        const r=document.createElement('span');r.className='place-badge badge-hub';r.textContent='গন্তব্য';badgeRow.append(r);
+      }
+    }
+    box.append(badgeRow);
+
+    const titleEl=document.createElement('strong');
+    titleEl.className='place-title';
+    titleEl.textContent=s.bn;
+    box.append(titleEl);
+
+    const subEl=document.createElement('small');
+    subEl.textContent=[s.en,...lines].filter(Boolean).join(' · ');
+    box.append(subEl);
+
+    if(hasMetro||busLines.length){
+      const chips=document.createElement('div');
+      chips.className='place-chips';
+      if(hasMetro){
+        const mc=document.createElement('span');
+        mc.className='place-chip is-metro';
+        mc.textContent='এমআরটি লাইন ৬ · ৳২০–৳১০০';
+        chips.append(mc);
+      }
+      for(const bName of busLines.slice(0,7)){
+        const bc=document.createElement('span');
+        bc.className='place-chip is-bus';
+        bc.textContent=bName;
+        chips.append(bc);
+      }
+      if(busLines.length>7){
+        const more=document.createElement('span');
+        more.className='place-chip';
+        more.textContent='+'+bn(busLines.length-7)+'টি বাস';
+        chips.append(more);
+      }
+      box.append(chips);
+      const fareHint=document.createElement('p');
+      fareHint.className='place-fare-note';
+      fareHint.textContent=hasMetro&&busLines.length
+        ?'বাস ভাড়া: সর্বনিম্ন ৳১০ (৳২.৭০/কিমি) · মেট্রো পাস কার্ডে ১০% ছাড়'
+        :hasMetro?'একক টিকিট ৳২০–৳১০০ · MRT/Rapid Pass-এ ১০% ছাড়'
+        :'সিটি বাস ভাড়া: সর্বনিম্ন ৳১০ · প্রতি কিমি ৳২.৭০ (ছাত্র আইডিতে হাফ ভাড়া যাচাই করুন)';
+      box.append(fareHint);
+    }
+
+    const row=document.createElement('div');
+    row.className='place-actions';
+    if(multi || s.id!==undefined) for(const [label,start,cls] of [['এখান থেকে',true,'is-primary'],['এখানে যাব',false,'is-dest']]) {
       const b=document.createElement('button');
+      b.type='button';
+      b.className=cls;
       b.textContent=label;
       b.onclick=()=>{
         if(multi)multi.choose(s,start);
@@ -124,10 +191,11 @@ function cityMap(select) {
       };
       row.append(b);
     }
-    if(!multi){
+    if(Number.isFinite(s.lat)&&Number.isFinite(s.lon)){
       const a=document.createElement('a');
       a.textContent='হাঁটার পথ ↗';a.href=walking(s);a.target='_blank';a.rel='noopener';row.append(a);
     }
+    box.append(row);
   }
   function pin(pt,s,cls,label) {
     const [x,y]=screen(pt);
@@ -275,37 +343,100 @@ function cityMap(select) {
       marker.style.width=marker.style.height=2*radius+'px';
     }
   }
-  function zoom(by) {
-    scale=Math.max(Math.min(base,.15),Math.min(28,scale*by));draw();
+  function zoom(by,focalX=w/2,focalY=h/2) {
+    if(!scale)return;
+    const next=Math.max(Math.min(base,.15),Math.min(28,scale*by));
+    if(next===scale)return;
+    const wx=cx+(focalX-w/2)/scale;
+    const wy=cy+(focalY-h/2)/scale;
+    scale=next;
+    cx=Math.min(10240,Math.max(-4096,wx-(focalX-w/2)/scale));
+    cy=Math.min(5120,Math.max(-1024,wy-(focalY-h/2)/scale));
+    draw();
   }
   $('in').onclick=()=>zoom(1.35);
   $('out').onclick=()=>zoom(1/1.35);
   $('fit').onclick=fit;
   $('layer').onclick=()=>{extras=!extras;$('layer').setAttribute('aria-pressed',String(extras));draw();};
+  const mapGpsBtn=$('city-map-gps');
+  if(mapGpsBtn){
+    mapGpsBtn.onclick=()=>{
+      if(!$('local').hidden&&$('nearby-stops-btn')){$('nearby-stops-btn').click();return;}
+      if(!$('metro').hidden&&$('nearby')){$('nearby').click();return;}
+    };
+  }
   canvas.addEventListener('wheel',e=>{
     if(e.ctrlKey || e.metaKey || matchMedia('(max-width:850px)').matches)return;
     e.preventDefault();
-    zoom(e.deltaY<0?1.16:1/1.16);
+    zoom(e.deltaY<0?1.18:1/1.18,e.offsetX,e.offsetY);
   },{passive:false});
+  const pointers=new Map();
+  let pinch=null, lastTap=0;
   canvas.onpointerdown=e=>{
     $('point-info').hidden=true;
-    drag=[e.clientX,e.clientY,cx,cy];canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    try{canvas.setPointerCapture(e.pointerId);}catch{}
+    if(pointers.size===2){
+      drag=null;
+      const [a,b]=[...pointers.values()];
+      const rect=canvas.getBoundingClientRect();
+      const midX=(a.x+b.x)/2-rect.left, midY=(a.y+b.y)/2-rect.top;
+      pinch={
+        dist:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),
+        scale,
+        wx:cx+(midX-w/2)/scale,
+        wy:cy+(midY-h/2)/scale
+      };
+    } else if(pointers.size===1){
+      drag=[e.clientX,e.clientY,cx,cy];
+    }
   };
   canvas.onpointermove=e=>{
+    if(!pointers.has(e.pointerId))return;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===2&&pinch){
+      const [a,b]=[...pointers.values()];
+      const dist=Math.max(10,Math.hypot(a.x-b.x,a.y-b.y));
+      const rect=canvas.getBoundingClientRect();
+      const midX=(a.x+b.x)/2-rect.left, midY=(a.y+b.y)/2-rect.top;
+      scale=Math.max(Math.min(base,.15),Math.min(28,pinch.scale*(dist/pinch.dist)));
+      cx=Math.min(10240,Math.max(-4096,pinch.wx-(midX-w/2)/scale));
+      cy=Math.min(5120,Math.max(-1024,pinch.wy-(midY-h/2)/scale));
+      draw();
+      return;
+    }
     if(!drag)return;
     cx=Math.min(10240,Math.max(-4096,drag[2]-(e.clientX-drag[0])/scale));
     cy=Math.min(5120,Math.max(-1024,drag[3]-(e.clientY-drag[1])/scale));
     draw();
   };
-  canvas.onpointercancel=()=>drag=null;
-  canvas.onpointerup=e=>{
-    if(multi&&drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<6){
-      const x=cx+(e.offsetX-w/2)/scale,y=cy+(e.offsetY-h/2)/scale;
-      const point={lat:Math.atan(Math.sinh((1-(1767+y/1024)/2048)*Math.PI))*180/Math.PI,lon:(x/1024+3074)*360/4096-180,bn:'ম্যাপে নির্বাচিত স্থান',en:'Map point'};
-      if(pick)pick(point);else info(point);
+  const endPointer=e=>{
+    const wasSingle=pointers.size===1&&drag;
+    pointers.delete(e.pointerId);
+    if(pointers.size<2)pinch=null;
+    if(pointers.size===1){
+      const [rem]=[...pointers.values()];
+      drag=[rem.x,rem.y,cx,cy];
+      return;
+    }
+    if(wasSingle&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<6){
+      const now=Date.now();
+      if(now-lastTap<300){
+        lastTap=0;
+        zoom(1.6,e.offsetX,e.offsetY);
+      } else {
+        lastTap=now;
+        if(multi){
+          const x=cx+(e.offsetX-w/2)/scale,y=cy+(e.offsetY-h/2)/scale;
+          const point={lat:Math.atan(Math.sinh((1-(1767+y/1024)/2048)*Math.PI))*180/Math.PI,lon:(x/1024+3074)*360/4096-180,bn:'ম্যাপে নির্বাচিত স্থান',en:'Map point'};
+          if(pick)pick(point);else info(point);
+        }
+      }
     }
     drag=null;
   };
+  canvas.onpointercancel=e=>{pointers.delete(e.pointerId);pinch=null;drag=null;};
+  canvas.onpointerup=endPointer;
   new ResizeObserver(()=>{
     w=canvas.clientWidth;h=canvas.clientHeight;
     if(!w||!h)return;
@@ -336,8 +467,25 @@ function cityMap(select) {
   window.addEventListener('online',scheduleDraw);
   window.addEventListener('offline',scheduleDraw);
   loadStreets();
+  const routePill=$('city-route-pill');
+  function setRouteSummary(summary) {
+    if(!routePill)return;
+    if(!summary){routePill.hidden=true;routePill.replaceChildren();return;}
+    routePill.hidden=false;
+    routePill.innerHTML='<span class="pill-fare"></span><span class="pill-sep">·</span><span class="pill-meta"></span>';
+    routePill.querySelector('.pill-fare').textContent=summary.fare;
+    routePill.querySelector('.pill-meta').textContent=summary.meta;
+  }
+  if(routePill){
+    routePill.onclick=()=>{
+      setMapExpanded(false);
+      const target=!$('local').hidden?$('instructions'):$('itinerary');
+      target?.scrollIntoView({behavior:'smooth',block:'start'});
+    };
+  }
   return {
     places,
+    setRouteSummary,
     setNetwork(net,lines,stopLines){
       servedBy=stopLines;
       services=lines.map(([name,keys],i)=>({key:'bus-'+i,name,stops:keys.map(k=>net.stops.get(k))}));
@@ -364,6 +512,7 @@ function cityMap(select) {
     route(list){path=list.length?list:stations;active=null;$('point-info').hidden=true;fit();},
     step(s){active=s;if(s){[cx,cy]=coords[s.id];scale=Math.max(base,.65);}else fit();draw();},
     locate(position,points=null){
+      if(mapGpsBtn)mapGpsBtn.setAttribute('aria-pressed',String(Boolean(position)));
       const unchanged=points===nearbyPoints || (points && nearbyPoints &&
         points.length===nearbyPoints.length && points.every((s,i)=>s===nearbyPoints[i]));
       const reset=nearbyPoints!==null && !points;
@@ -389,8 +538,67 @@ function cityMap(select) {
   };
 }
 
+export function setMapExpanded(expanded) {
+  const ws=$('workspace');
+  if(!ws)return;
+  ws.dataset.mapExpanded=expanded?'true':'false';
+  const restore=$('map-restore-panel');
+  if(restore)restore.hidden=!expanded;
+  for(const btn of document.querySelectorAll('[data-expand-map]')){
+    btn.setAttribute('aria-pressed',String(expanded));
+    btn.setAttribute('aria-label',expanded?'তালিকা দেখুন':'মানচিত্র বড় করুন');
+    const lbl=btn.querySelector('span');
+    if(lbl)lbl.textContent=expanded?'তালিকা':'বড় ম্যাপ';
+  }
+  const handle=$('sheet-handle');
+  if(handle){
+    handle.setAttribute('aria-pressed',String(expanded));
+    const lbl=$('sheet-handle-label');
+    if(lbl)lbl.textContent=expanded?'তালিকা দেখুন':'বড় ম্যাপ দেখুন';
+  }
+}
+
+function setupSheetAndExpand() {
+  for(const btn of document.querySelectorAll('[data-expand-map]')){
+    btn.onclick=()=>{
+      const cur=$('workspace')?.dataset.mapExpanded==='true';
+      setMapExpanded(!cur);
+    };
+  }
+  const restore=$('map-restore-panel');
+  if(restore){
+    restore.onclick=()=>{
+      setMapExpanded(false);
+      if(matchMedia('(max-width:850px)').matches){
+        $('sidebar')?.scrollIntoView({behavior:'smooth',block:'start'});
+      }
+    };
+  }
+  const handle=$('sheet-handle');
+  if(handle){
+    let startY=null;
+    handle.onclick=()=>{
+      const cur=$('workspace')?.dataset.mapExpanded==='true';
+      setMapExpanded(!cur);
+    };
+    handle.addEventListener('pointerdown',e=>{startY=e.clientY;},{passive:true});
+    handle.addEventListener('pointerup',e=>{
+      if(startY===null)return;
+      const dy=e.clientY-startY;
+      startY=null;
+      if(dy>28)setMapExpanded(true);
+    },{passive:true});
+  }
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&$('workspace')?.dataset.mapExpanded==='true'&&!document.querySelector('dialog[open]')){
+      setMapExpanded(false);
+    }
+  });
+}
+
 export function navigation(select) {
   document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=svg(el.dataset.icon));
+  setupSheetAndExpand();
   const map=cityMap(select);
   let path=[],step=-1,autoSpeak=false;
   const speakBtn=$('speak-metro');
@@ -490,6 +698,7 @@ export function navigation(select) {
           fareBox.hidden=false;
           fareBox.innerHTML='<strong>আনুমানিক ভাড়া:</strong> ৳'+bn(singleFare)+' (একক টিকিট) · <strong>MRT/Rapid Pass:</strong> প্রায় ৳'+bn(passFare)+' (১০% ছাড়) · ট্রেনে '+bn(ride)+' মিনিট, অপেক্ষা বাদে।';
         }
+        map.setRouteSummary({fare:'৳'+bn(singleFare)+' (পাস ৳'+bn(passFare)+')',meta:bn(ride)+' মি · এমআরটি লাইন ৬ ('+bn(path.length-1)+' স্টপ)'});
         const first=path[0],last=path.at(-1);
         box.innerHTML='<div class="leg"><strong>'+first.bn+'</strong><a target="_blank" rel="noopener" href="'+walking(first)+'">হাঁটার পথ ↗</a></div>'+
           (path.length>2?'<details><summary>মাঝের '+bn(path.length-2)+'টি স্টেশন</summary><ol id="line"></ol></details>':'')+
@@ -501,6 +710,7 @@ export function navigation(select) {
         }
       } else if(fareBox) {
         fareBox.hidden=true;
+        map.setRouteSummary(null);
       }
       if(step>=0)guide(-1);
       map.route(path);

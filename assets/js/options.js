@@ -1,4 +1,4 @@
-import {cities,vehicles} from '../../data/cities/local.js';
+import {cities,vehicles,cityFareProfiles} from '../../data/cities/local.js';
 import {centres,hubs,junctions} from '../../data/intercity/hubs.js';
 import {roads,trains,classes,flights} from '../../data/intercity/routes.js';
 import {roadRoute} from './road-map.js';
@@ -15,21 +15,40 @@ export function total(legs,group,note=''){
 function cityPath(city,a,b){
   const part=(seq,start,end)=>start<end?seq.slice(start,end+1):seq.slice(end,start+1).reverse();
   const candidates=[];
-  for(const line of city.lines){
-    const i=line.indexOf(a);
-    if(i<0)continue;
-    const j=line.indexOf(b);
-    if(j>=0){
-      candidates.push([part(line,i,j)]);
-      continue;
-    }
-    for(const other of city.lines){
-      if(other===line||!other.includes(b))continue;
-      const bj=other.indexOf(b);
-      for(const hub of line){
-        const hi=other.indexOf(hub);
+  const linesWith=idx=>city.lines.map((seq,li)=>({seq,li,pos:seq.indexOf(idx)})).filter(x=>x.pos>=0);
+  const startLines=linesWith(a), endLines=linesWith(b);
+  // 0 transfers (direct)
+  for(const sl of startLines){
+    const j=sl.seq.indexOf(b);
+    if(j>=0)candidates.push([part(sl.seq,sl.pos,j)]);
+  }
+  // 1 transfer
+  if(!candidates.length){
+    for(const sl of startLines)for(const el of endLines){
+      if(sl.li===el.li)continue;
+      for(const hub of sl.seq){
+        const hi=el.seq.indexOf(hub);
         if(hi<0)continue;
-        candidates.push([part(line,i,line.indexOf(hub)),part(other,hi,bj)]);
+        candidates.push([part(sl.seq,sl.pos,sl.seq.indexOf(hub)),part(el.seq,hi,el.pos)]);
+      }
+    }
+  }
+  // 2 transfers fallback for peripheral cross-city branches
+  if(!candidates.length){
+    for(const sl of startLines)for(let mi=0;mi<city.lines.length;mi++){
+      if(mi===sl.li)continue;
+      const mid=city.lines[mi];
+      const h1=sl.seq.find(s=>mid.includes(s));
+      if(h1===undefined)continue;
+      for(const el of endLines){
+        if(el.li===sl.li||el.li===mi)continue;
+        const h2=mid.find(s=>el.seq.includes(s));
+        if(h2===undefined||h1===h2)continue;
+        candidates.push([
+          part(sl.seq,sl.pos,sl.seq.indexOf(h1)),
+          part(mid,mid.indexOf(h1),mid.indexOf(h2)),
+          part(el.seq,el.seq.indexOf(h2),el.pos)
+        ]);
       }
     }
   }
@@ -39,7 +58,29 @@ function cityPath(city,a,b){
     return {stops,changes:segs.length-1,km};
   });
   scored.sort((x,y)=>x.changes-y.changes||x.km-y.km);
-  return scored[0].stops;
+  return scored[0]?.stops||[[city.stops[a],city.stops[b]]];
+}
+
+function estimateModeFare(cityId,city,mode,km,fixed){
+  if(mode==='walk')return [0,0];
+  const [,vMin,vRate]=vehicles[mode];
+  const profile=cityFareProfiles[cityId]?.[mode];
+  if(profile?.stages){
+    for(const [maxKm,lo,hi] of profile.stages){
+      if(km<=maxKm)return [lo,hi];
+    }
+    const lo=Math.max(profile.min??vMin,Math.round((km*(profile.rate??vRate))/5)*5);
+    const hi=Math.max(lo+5,Math.ceil((lo*(profile.spread??1.2))/5)*5);
+    return [lo,hi];
+  }
+  const min=profile?.min??vMin;
+  const rate=profile?.rate??(vRate*city.factor);
+  const base=profile?.base??0;
+  const spread=profile?.spread??(fixed?1.2:1.3);
+  const raw=base+rate*km;
+  const fare=Math.max(min,Math.round(raw/5)*5);
+  const high=Math.max(fare+(fixed?0:5),Math.ceil((fare*spread)/5)*5);
+  return [fare,high];
 }
 
 const length=path=>path.slice(1).reduce((s,p,i)=>s+distance(path[i],p),0);
@@ -48,19 +89,29 @@ export function localOptions(id,a,b,traffic='normal'){
   if(!city||!a||!b||distance(a,b)<.015)return [];
   const segments=id==='dhaka'?[[a,b]]:cityPath(city,city.stops.indexOf(a),city.stops.indexOf(b));
   const factor=id==='dhaka'?1.32:1.14;
-  const modes=city.modes.filter(m=>m!=='rickshaw'||distance(a,b)*1.25<=5);
-  if(distance(a,b)*1.25<=1.5)modes.unshift('walk');
+  const directKm=distance(a,b)*1.25;
+  const isUpazila=p=>/উপজেলা|Upazila|বানেশ্বর|কেশরহাট|সারদা|আড়ানী/i.test((p?.bn||'')+' '+(p?.en||''));
+  const regionalTrip=isUpazila(a)||isUpazila(b)||directKm>14;
+  const modes=city.modes.filter(m=>{
+    if(m==='rickshaw'&&directKm>5)return false;
+    if(id==='rajshahi'&&m==='auto'&&directKm>15)return false;
+    if(id==='rajshahi'&&m==='scng'&&!regionalTrip&&directKm<6)return false;
+    return true;
+  });
+  if(directKm<=1.5)modes.unshift('walk');
   return modes.map(mode=>{
-    const [name,min,rate,speed,wait,group]=vehicles[mode];
+    const [baseName,,,baseSpeed,wait,group]=vehicles[mode];
+    const name=mode==='bus'&&regionalTrip?'উপজেলা / জেলা বাস':mode==='scng'&&regionalTrip?'শেয়ার সিএনজি / মাহিন্দ্রা':baseName;
+    const speed=regionalTrip&&['bus','scng','cng','car','bike'].includes(mode)?Math.round(baseSpeed*1.45):baseSpeed;
     const fixed=['auto','scng','bus','leguna','express','ac'].includes(mode);
     const parts=fixed?segments:[[a,b]];
     const legs=parts.map(stops=>{
       const km=length(stops)*(fixed?factor:1.25);
-      const fare=Math.max(min,Math.round(rate*km*city.factor/5)*5);
+      const [fare,high]=estimateModeFare(id,city,mode,km,fixed);
       const ride=Math.ceil(km*60/speed*(mode==='walk'?1:({light:.82,heavy:1.5}[traffic]||1)*(id==='dhaka'?1.35:1)));
-      return {mode,name,stops,km,fare,high:Math.ceil(fare*(fixed?1.2:1.4)/5)*5,ride,wait,minutes:ride+wait};
+      return {mode,name,stops,km,fare,high,ride,wait,minutes:ride+wait};
     });
-    const option=total(legs,group,fixed?'নমুনা পথ। ওঠার আগে স্টপ ও ভাড়া জেনে নিন।':
+    const option=total(legs,group,fixed?(regionalTrip?'উপজেলা ও মহাসড়ক রুট · ওঠার আগে বাস কাউন্টার বা সিএনজি স্ট্যান্ডে ভাড়া নিশ্চিত করুন।':'নমুনা পথ ও প্রচলিত ভাড়া। ওঠার আগে স্টপ ও ভাড়া নিশ্চিত করুন।'):
       mode==='walk'?'নিরাপদ ফুটপাত ও পারাপার দেখে নিন।':'বুকিংয়ের আগে অ্যাপ বা চালকের সঙ্গে ভাড়া মিলিয়ে নিন।');
     option.minutes+=option.changes*4;
     return option;

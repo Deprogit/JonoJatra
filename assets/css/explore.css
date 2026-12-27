@@ -82,7 +82,7 @@ h2{font-size:1.15rem}
   #layout,#metro,#intercity{display:block}
   .line-box{margin-top:1rem}
   #atlas{position:relative;top:auto;padding:.6rem}
-  #map{height:35svh;min-height:230px}
+  #map{height:clamp(320px,48dvh,480px);min-height:280px}
   #sheet{display:flex;margin:0 auto .6rem;border:none;background:transparent;color:var(--accent-ink)}
   #sheet::before{content:"";position:absolute;top:8px;width:40px;height:4px;border-radius:4px;background:var(--border-strong)}
   .split #results{position:relative;background:var(--surface);border:1px solid var(--border);padding:.75rem;border-radius:22px 22px 0 0;box-shadow:0 -5px 22px #13284a0d;margin-top:-.75rem}

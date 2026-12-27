@@ -4,7 +4,7 @@ import {setupTravel} from './compare.js';
 import {renderMetroSafety} from './safety.js';
 import {cities} from '../../data/cities/local.js';
 import {distance} from './router.js';
-import {navigation,services} from './navigation.js';
+import {navigation,services,setMapExpanded} from './navigation.js';
 import {toBengaliDigits as bn} from './data-engine.js';
 import {
   readRaw,
@@ -442,13 +442,31 @@ async function makeMap(locations,records,choose) {
   $('plus').onclick=()=>zoom(.72);
   $('minus').onclick=()=>zoom(1/.72);
   $('country').onclick=()=>{show(full);choose('all','all');};
+  const pointers=new Map();
+  let pinch=null;
   svg.onpointerdown=e=>{
-    if(!e.isPrimary) return;
-    drag={x:e.clientX,y:e.clientY,box,id:e.target.dataset.id,scale:svg.getScreenCTM().a};
-    svg.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    try{svg.setPointerCapture(e.pointerId);}catch{}
+    if(pointers.size===2){
+      drag=null;
+      const [a,b]=[...pointers.values()];
+      pinch={dist:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),box:[...box]};
+    } else if(pointers.size===1){
+      drag={x:e.clientX,y:e.clientY,box,id:e.target.dataset.id,scale:svg.getScreenCTM().a};
+    }
   };
   svg.onpointermove=e=>{
-    if(!drag || !e.isPrimary) return;
+    if(!pointers.has(e.pointerId))return;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===2&&pinch){
+      const [a,b]=[...pointers.values()];
+      const dist=Math.max(10,Math.hypot(a.x-b.x,a.y-b.y));
+      const [x,y,w,h]=pinch.box;
+      const scale=Math.max(450,Math.min(full[2],w*(pinch.dist/dist)))/w;
+      show(scale*w>=full[2]-1?full:[x+w*(1-scale)/2,y+h*(1-scale)/2,w*scale,h*scale]);
+      return;
+    }
+    if(!drag) return;
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
     if(Math.hypot(dx,dy)<6) return;
     drag.moved=true;
@@ -456,9 +474,11 @@ async function makeMap(locations,records,choose) {
     if(w<full[2]) show([Math.min(5200-w/2,Math.max(-w/2,x-dx/drag.scale)),
       Math.min(6300-h/2,Math.max(-h/2,y-dy/drag.scale)),w,h]);
   };
-  svg.onpointercancel=()=>drag=null;
+  svg.onpointercancel=e=>{pointers.delete(e.pointerId);pinch=null;drag=null;};
   svg.onpointerup=e=>{
-    if(!drag || !e.isPrimary) return;
+    pointers.delete(e.pointerId);
+    if(pointers.size<2)pinch=null;
+    if(!drag) return;
     const {id,moved}=drag;
     drag=null;
     if(id && !moved) {
@@ -524,6 +544,7 @@ export function setupExplorer({state,els,populateDistrictOptions,renderFilterChi
   }
   function open(next) {
     if(view==='explore') filters={...state.filters};
+    setMapExpanded(false);
     $('sidebar').scrollTop=0;
     view=next;
     state.filters=next==='explore'?{...defaults,...filters}:{...defaults,onlySaved:next==='saved'};

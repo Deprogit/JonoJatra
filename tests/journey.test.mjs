@@ -129,7 +129,7 @@ test('activation removes only stale caches from this installation',async()=>{
   const handlers={};
   runInNewContext(readFileSync(new URL('../sw.js',import.meta.url),'utf8'),{
     self:{registration:{scope},clients:{claim(){}},addEventListener(name,fn){ handlers[name]=fn; }},
-    caches:{keys:async()=>[stale,prefix+'jonojatra-v0.6.1-local-11','other-site','jonojatra-https://example.org/other/:old'],
+    caches:{keys:async()=>[stale,prefix+'jonojatra-v0.6.2-local-1','other-site','jonojatra-https://example.org/other/:old'],
       delete:key=>removed.push(key)}
   });
   let work;
