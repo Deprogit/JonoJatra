@@ -97,6 +97,31 @@ test('official BRTA URLs, DMTCL stale notice, Bangladesh Railway portal check, a
   assert.equal(rajshahiAuto.verificationStatus, 'gap');
   assert.equal(rajshahiAuto.source.originalUrl, null);
   assert.equal(rajshahiAuto.lastVerifiedDate, null);
+
+  const rapidPass = byId.get('dhaka-rapid-pass-dtca');
+  assert.equal(rapidPass.source.originalUrl, 'https://www.rapidpass.com.bd');
+  assert.equal(rapidPass.verificationStatus, 'source-linked');
+  assert.equal(rapidPass.lastVerifiedDate, '2026-12-27');
+
+  const dhakaRail = byId.get('dhaka-railway-hubs-br');
+  assert.equal(dhakaRail.source.originalUrl, 'https://railway.gov.bd');
+  assert.equal(dhakaRail.lastVerifiedDate, '2026-12-27');
+
+  for (const [id, expectedUrl] of [
+    ['dhaka-brtc-city-expressway-bus', 'https://brtc.gov.bd'],
+    ['dhaka-nagar-paribahan-dtca', 'https://dtca.gov.bd'],
+    ['dhaka-sadarghat-river-port-biwta', 'https://biwta.gov.bd'],
+    ['dhaka-district-upazilas-portal', 'https://www.dhaka.gov.bd'],
+    ['dhaka-under-construction-mrt-dmtcl', 'https://dmtcl.gov.bd'],
+    ['dhaka-proposed-monorail-dtca', 'https://dtca.gov.bd']
+  ]) {
+    const rec = byId.get(id);
+    assert.ok(rec, `Missing Dhaka District government record: ${id}`);
+    assert.equal(rec.source.originalUrl, expectedUrl);
+    assert.equal(rec.verificationStatus, 'source-linked');
+    assert.equal(rec.lastVerifiedDate, null);
+    assert.equal(rec.fareInfo.entries.length, 0);
+  }
 });
 
 test('validator rejects fabricated fares or unverified records claiming verified status', () => {

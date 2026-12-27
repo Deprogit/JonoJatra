@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.2.0",
-  "datasetVersion": "0.3.0-data",
-  "lastDataUpdatedDate": "2026-12-26",
-  "lastDatasetReviewDate": "2026-12-26",
+  "datasetVersion": "0.4.0-data",
+  "lastDataUpdatedDate": "2026-12-27",
+  "lastDatasetReviewDate": "2026-12-27",
   "dataDelivery": {
     "mode": "bundled-release",
     "isLive": false,
@@ -1329,6 +1329,910 @@
         "publicationOrEffectiveDate": null,
         "lastVerifiedDate": null,
         "lastDataUpdatedDate": "2026-12-26",
+        "staleNoteBn": null,
+        "entries": []
+      }
+    },
+    {
+      "id": "dhaka-rapid-pass-dtca",
+      "titleBn": "ঢাকা র‍্যাপিড পাস — সমন্বিত স্মার্ট কার্ড, মেট্রো ও হাতিরঝিল চক্রাকার বাস (DTCA)",
+      "titleEn": "Dhaka Rapid Pass — Unified Smart Card, MRT Line-6 & Hatirjheel Bus (DTCA)",
+      "scope": "district",
+      "divisionId": "dhaka",
+      "districtIds": [
+        "dhaka"
+      ],
+      "cityOrAreaBn": "ঢাকা মহানগরী (মেট্রোরেল ও হাতিরঝিল চক্রাকার বাস)",
+      "cityOrAreaEn": "Dhaka Metropolitan Area (MRT Line-6 & Hatirjheel Circular Bus)",
+      "modeId": "metro",
+      "verificationStatus": "source-linked",
+      "coverage": {
+        "level": "limited",
+        "labelBn": "অফিসিয়াল পোর্টাল যাচাইকৃত — ভ্রমণ খরচ, সময়সূচি ও কার্ড রিচার্জ পাতা সংযুক্ত",
+        "labelEn": "Official portal verified — fare matrix, metro schedule, and recharge guides linked",
+        "gapsBn": [
+          "পুনর্ব্যবহার লাইসেন্স না থাকায় পোর্টালের স্টেশনভিত্তিক ভাড়া ও সময়সূচি সরাসরি অনুলিপি করা হয়নি।",
+          "সব সাধারণ সিটি বাসে এখনো র‍্যাপিড পাস চালু হয়নি।"
+        ]
+      },
+      "lastVerifiedDate": "2026-12-27",
+      "lastVerificationNoteBn": "২৭ ডিসেম্বর ২০২৬-এ https://www.rapidpass.com.bd এবং এর /fare-matrix, /metro-schedule, /where-to-get, /usage-guidelines ও /faq পাতাগুলো কঠোর HTTPS যাচাইয়ে (HTTP 200) সরাসরি পরীক্ষা করা হয়েছে। উন্মুক্ত পুনর্ব্যবহার লাইসেন্স না থাকায় মূল পাতাগুলো লিংক করা হয়েছে।",
+      "lastDataUpdatedDate": "2026-12-27",
+      "source": {
+        "organizationBn": "ঢাকা পরিবহন সমন্বয় কর্তৃপক্ষ (DTCA)",
+        "organizationEn": "Dhaka Transport Coordination Authority (DTCA)",
+        "titleBn": "র‍্যাপিড পাস — DTCA অফিসিয়াল সমন্বিত ই-টিকেটিং পোর্টাল",
+        "titleEn": "Rapid Pass — DTCA Official Unified E-Ticketing Portal",
+        "originalUrl": "https://www.rapidpass.com.bd",
+        "additionalSources": [
+          {
+            "organizationBn": "ঢাকা পরিবহন সমন্বয় কর্তৃপক্ষ (DTCA)",
+            "titleBn": "ভ্রমণ খরচ — MRT Line-6 ও হাতিরঝিল (এইচআর ট্রান্সপোর্ট) ভাড়া যাচাই",
+            "originalUrl": "https://www.rapidpass.com.bd/fare-matrix"
+          },
+          {
+            "organizationBn": "ঢাকা পরিবহন সমন্বয় কর্তৃপক্ষ (DTCA)",
+            "titleBn": "মেট্রোরেলের চলাচলের সময়সূচি (রবি–বৃহস্পতি, শুক্র ও শনিবার)",
+            "originalUrl": "https://www.rapidpass.com.bd/metro-schedule"
+          },
+          {
+            "organizationBn": "ঢাকা পরিবহন সমন্বয় কর্তৃপক্ষ (DTCA)",
+            "titleBn": "র‍্যাপিড পাস যেখানে পাওয়া যাবে ও ডাচ-বাংলা ব্যাংক রিচার্জ কেন্দ্র",
+            "originalUrl": "https://www.rapidpass.com.bd/where-to-get"
+          },
+          {
+            "organizationBn": "ঢাকা পরিবহন সমন্বয় কর্তৃপক্ষ (DTCA)",
+            "titleBn": "র‍্যাপিড পাস ব্যবহারের নিয়ম ও TVM টপ-আপ প্রক্রিয়া",
+            "originalUrl": "https://www.rapidpass.com.bd/usage-guidelines"
+          },
+          {
+            "organizationBn": "ঢাকা পরিবহন সমন্বয় কর্তৃপক্ষ (DTCA)",
+            "titleBn": "DTCA অফিসিয়াল ওয়েবসাইট",
+            "originalUrl": "https://dtca.gov.bd"
+          }
+        ],
+        "publicationOrEffectiveDate": null,
+        "publicationDateNoteBn": "চলমান সরকারি পোর্টাল — সর্বশেষ ভাড়া, ছাড় ও সময়সূচি সরাসরি rapidpass.com.bd-এ হালনাগাদ হয়।",
+        "reuseTermsStatus": "not-cleared",
+        "reuseTermsCheckedDate": "2026-12-27",
+        "reuseTermsNoteBn": "২৭ ডিসেম্বর ২০২৬-এ পোর্টাল পর্যালোচনায় © সর্বস্বত্ব সংরক্ষিত ডিটিসিএ উল্লেখ থাকায় সারণি অনুলিপি না করে সরাসরি অফিসিয়াল লিংক সংযুক্ত করা হয়েছে।"
+      },
+      "fareInfo": {
+        "status": "not-imported",
+        "currency": "BDT",
+        "summaryBn": "MRT Line-6 (র‍্যাপিড পাসে ১০% ভাড়া ছাড়) ও হাতিরঝিল চক্রাকার বাসের ভাড়া সরাসরি DTCA র‍্যাপিড পাস পোর্টালের ভ্রমণ খরচ পাতায় দেখুন।",
+        "summaryEn": "Check live MRT Line-6 (10% discount with Rapid Pass) and Hatirjheel Circular Bus fares directly on DTCA's Rapid Pass fare-matrix page.",
+        "entries": []
+      },
+      "routes": {
+        "status": "gap",
+        "summaryBn": "র‍্যাপিড পাস সমর্থিত রুট ও স্টেশন তালিকা সরাসরি rapidpass.com.bd-এ হালনাগাদ হয়।",
+        "summaryEn": "Rapid Pass supported routes and station lists are maintained live on rapidpass.com.bd.",
+        "entries": []
+      },
+      "guidanceItems": [
+        {
+          "id": "dhaka-rapid-pass-g1",
+          "textBn": "মেট্রোরেলের প্রতিটি যাত্রায় ১০% ভাড়া ছাড় এবং হাতিরঝিল চক্রাকার বাসে ক্যাশলেস যাতায়াতের জন্য DTCA পরিচালিত Rapid Pass ব্যবহার করা যায়।",
+          "textEn": "Use DTCA's Rapid Pass for 10% fare savings on every MRT Line-6 ride and cashless travel on the Hatirjheel Circular Bus.",
+          "verificationStatus": "source-linked",
+          "sourceOrganizationBn": "ঢাকা পরিবহন সমন্বয় কর্তৃপক্ষ (DTCA)",
+          "sourceOrganizationEn": "Dhaka Transport Coordination Authority (DTCA)",
+          "sourceTitleBn": "র‍্যাপিড পাস | হোম ও সাধারণ জিজ্ঞাসিত প্রশ্নোত্তর",
+          "sourceTitleEn": "Rapid Pass | Home & FAQ",
+          "originalUrl": "https://www.rapidpass.com.bd/faq",
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": "2026-12-27",
+          "lastDataUpdatedDate": "2026-12-27",
+          "sourceNoteBn": "২৭ ডিসেম্বর ২০২৬-এ rapidpass.com.bd/faq সরাসরি HTTP 200-এ যাচাইকৃত।"
+        },
+        {
+          "id": "dhaka-rapid-pass-g2",
+          "textBn": "মেট্রোরেলের টিকিট কাউন্টার, স্টেশনের TVM মেশিন ও ডাচ-বাংলা ব্যাংক বুথ থেকে র‍্যাপিড পাস কেনা ও টপ-আপ করা যায়; হেল্পলাইন: ০৯৬৪৪০০০১১১ বা ০২২২৬৬০৩৭৪৫।",
+          "textEn": "Purchase and top up Rapid Pass at MRT station counters, TVMs, and Dutch-Bangla Bank booths; DTCA helpline: 09644000111 / 02226603745.",
+          "verificationStatus": "source-linked",
+          "sourceOrganizationBn": "ঢাকা পরিবহন সমন্বয় কর্তৃপক্ষ (DTCA)",
+          "sourceOrganizationEn": "Dhaka Transport Coordination Authority (DTCA)",
+          "sourceTitleBn": "র‍্যাপিড পাস | যেখানে পাওয়া যাবে ও ব্যবহারের নিয়ম",
+          "sourceTitleEn": "Rapid Pass | Where to Get & Usage Guidelines",
+          "originalUrl": "https://www.rapidpass.com.bd/where-to-get",
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": "2026-12-27",
+          "lastDataUpdatedDate": "2026-12-27",
+          "sourceNoteBn": "২৭ ডিসেম্বর ২০২৬-এ rapidpass.com.bd/where-to-get ও /usage-guidelines সরাসরি HTTP 200-এ যাচাইকৃত।"
+        }
+      ],
+      "keywords": [
+        "ঢাকা",
+        "dhaka",
+        "rapid pass",
+        "র‍্যাপিড পাস",
+        "dtca",
+        "ডিটিসিএ",
+        "মেট্রো",
+        "mrt",
+        "হাতিরঝিল",
+        "hatirjheel",
+        "স্মার্ট কার্ড"
+      ],
+      "scheduleInfo": {
+        "status": "unavailable",
+        "summaryBn": "পুনর্ব্যবহার লাইসেন্স না থাকায় সময়সূচির সারণি সরাসরি আমদানি করা হয়নি। সর্বশেষ মেট্রোরেল সময়সূচি দেখতে সরাসরি DTCA র‍্যাপিড পাস পোর্টালের সময়সূচি পাতা খুলুন।",
+        "summaryEn": "Schedule tables are not copied due to reserved copyright. Open DTCA Rapid Pass's official metro-schedule page for the latest timetable.",
+        "officialPortalLabelBn": "DTCA র‍্যাপিড পাস — মেট্রোরেলের সময়সূচি",
+        "officialPortalUrl": "https://www.rapidpass.com.bd/metro-schedule",
+        "secondaryPortalUrl": "https://www.rapidpass.com.bd/fare-matrix",
+        "publicationOrEffectiveDate": null,
+        "lastVerifiedDate": "2026-12-27",
+        "lastDataUpdatedDate": "2026-12-27",
+        "staleNoteBn": null,
+        "entries": []
+      }
+    },
+    {
+      "id": "dhaka-brtc-city-expressway-bus",
+      "titleBn": "বিআরটিসি ঢাকা সিটি, এলিভেটেড এক্সপ্রেসওয়ে শাটল ও সাভার বাস সেবা (BRTC)",
+      "titleEn": "BRTC Dhaka City, Elevated Expressway Airport Shuttle & Savar Bus Services",
+      "scope": "district",
+      "divisionId": "dhaka",
+      "districtIds": [
+        "dhaka"
+      ],
+      "cityOrAreaBn": "ঢাকা মহানগরী, বিমানবন্দর এক্সপ্রেসওয়ে ও সাভার",
+      "cityOrAreaEn": "Dhaka Metro, Airport Elevated Expressway & Savar",
+      "modeId": "bus-city",
+      "verificationStatus": "source-linked",
+      "coverage": {
+        "level": "limited",
+        "labelBn": "সীমিত কভারেজ — সরকারি BRTC পোর্টাল ও রুট নির্দেশিকা সংযুক্ত",
+        "labelEn": "Limited coverage — official BRTC portal and service guidance linked",
+        "gapsBn": [
+          "BRTC-র ডিপোভিত্তিক বাসের লাইভ সময়সূচি ও আসন প্রাপ্যতা অফলাইন বান্ডেলে নেই।",
+          "রুটভিত্তিক ভাড়ার সংখ্যা সরাসরি BRTC পোর্টাল বা বাসের ই-টিকিট থেকে যাচাই করতে হবে।"
+        ]
+      },
+      "lastVerifiedDate": null,
+      "lastVerificationNoteBn": "২৭ ডিসেম্বর ২০২৬-এ কঠোর HTTPS যাচাইয়ে brtc.gov.bd সার্ভারে TLS সার্টিফিকেট চেইন অসম্পূর্ণ (UNABLE_TO_VERIFY_LEAF_SIGNATURE) থাকায় মূল পাতার তারিখ ও পুনর্ব্যবহার শর্ত সরাসরি যাচাই করা যায়নি।",
+      "lastDataUpdatedDate": "2026-12-27",
+      "source": {
+        "organizationBn": "বাংলাদেশ সড়ক পরিবহন কর্পোরেশন (BRTC)",
+        "organizationEn": "Bangladesh Road Transport Corporation (BRTC)",
+        "titleBn": "বিআরটিসি অফিসিয়াল ওয়েবসাইট — ঢাকা সিটি, শাটল ও উপশহর বাস সেবা",
+        "titleEn": "BRTC Official Portal — Dhaka City, Shuttle & Suburban Bus Services",
+        "originalUrl": "https://brtc.gov.bd",
+        "additionalSources": [
+          {
+            "organizationBn": "বাংলাদেশ সড়ক পরিবহন কর্তৃপক্ষ (BRTA)",
+            "titleBn": "ঢাকা মেট্রো এলাকার বাস ভাড়ার তালিকা — BRTA",
+            "originalUrl": "https://brta.gov.bd/pages/static-pages/6922de89933eb65569e1b600"
+          }
+        ],
+        "publicationOrEffectiveDate": null,
+        "publicationDateNoteBn": "অজানা / অযাচাইকৃত — সর্বশেষ রুট ও শাটল নোটিশ brtc.gov.bd-এ দেখুন।",
+        "reuseTermsStatus": "unverified",
+        "reuseTermsCheckedDate": "2026-12-27",
+        "reuseTermsNoteBn": "উন্মুক্ত পুনর্ব্যবহার লাইসেন্স যাচাই না হওয়ায় কোনো ভাড়ার চার্ট অনুলিপি করা হয়নি।"
+      },
+      "fareInfo": {
+        "status": "not-imported",
+        "currency": "BDT",
+        "summaryBn": "BRTC সিটি ও এলিভেটেড এক্সপ্রেসওয়ে বাসের ভাড়া সরকারি বিআরটিএ হার ও ই-টিকিট অনুযায়ী নির্ধারিত হয়; সর্বশেষ তালিকা brtc.gov.bd-এ দেখুন।",
+        "summaryEn": "BRTC city and Elevated Expressway fares follow official government e-ticket/BRTA rates; verify current fares on brtc.gov.bd.",
+        "entries": []
+      },
+      "routes": {
+        "status": "gap",
+        "summaryBn": "BRTC ঢাকা সিটি, বিমানবন্দর–ফার্মগেট/খেজুরবাগান এক্সপ্রেসওয়ে শাটল ও মতিঝিল–গাবতলী–সাভার রুটের সর্বশেষ তালিকা brtc.gov.bd-এ দেখুন।",
+        "summaryEn": "Check brtc.gov.bd for current BRTC Dhaka city, Airport–Farmgate Elevated Expressway shuttle, and Motijheel–Gabtoli–Savar routes.",
+        "entries": []
+      },
+      "guidanceItems": [
+        {
+          "id": "dhaka-brtc-g1",
+          "textBn": "বিমানবন্দর/উত্তরা থেকে ফার্মগেট–খেজুরবাগান রুটে BRTC এলিভেটেড এক্সপ্রেসওয়ে শাটল এবং মতিঝিল–গাবতলী–সাভার রুটে BRTC সিটি বাস পরিচালিত হয়; সর্বশেষ নোটিশের জন্য brtc.gov.bd দেখুন।",
+          "textEn": "BRTC operates the Airport/Uttara–Farmgate Elevated Expressway shuttle and Motijheel–Gabtoli–Savar city routes; verify current notices at brtc.gov.bd.",
+          "verificationStatus": "source-linked",
+          "sourceOrganizationBn": "বাংলাদেশ সড়ক পরিবহন কর্পোরেশন (BRTC)",
+          "sourceOrganizationEn": "Bangladesh Road Transport Corporation (BRTC)",
+          "sourceTitleBn": "বিআরটিসি অফিসিয়াল ওয়েবসাইট",
+          "sourceTitleEn": "BRTC Official Portal",
+          "originalUrl": "https://brtc.gov.bd",
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-27",
+          "sourceNoteBn": "সরকারি পোর্টাল লিংক সংযুক্ত; কঠোর HTTPS চেইন অসম্পূর্ণ থাকায় ব্রাউজারে সরাসরি যাচাই করুন।"
+        }
+      ],
+      "keywords": [
+        "ঢাকা",
+        "dhaka",
+        "brtc",
+        "বিআরটিসি",
+        "এক্সপ্রেসওয়ে",
+        "expressway",
+        "airport shuttle",
+        "বিমানবন্দর",
+        "সাভার",
+        "savar",
+        "বাস"
+      ],
+      "scheduleInfo": {
+        "status": "unavailable",
+        "summaryBn": "BRTC বাসের যাচাইকৃত ও পুনর্ব্যবহারযোগ্য সময়সূচি অনুপলব্ধ। ডিপো ও শাটল ছাড়ার সময় জানতে brtc.gov.bd দেখুন।",
+        "summaryEn": "Verified reusable BRTC schedules are unavailable. Check brtc.gov.bd for current depot and shuttle timings.",
+        "officialPortalLabelBn": "BRTC অফিসিয়াল পোর্টাল",
+        "officialPortalUrl": "https://brtc.gov.bd",
+        "secondaryPortalUrl": null,
+        "publicationOrEffectiveDate": null,
+        "lastVerifiedDate": null,
+        "lastDataUpdatedDate": "2026-12-27",
+        "staleNoteBn": null,
+        "entries": []
+      }
+    },
+    {
+      "id": "dhaka-nagar-paribahan-dtca",
+      "titleBn": "ঢাকা নগর পরিবহন ও বাস রুট রেশনালাইজেশন (DTCA)",
+      "titleEn": "Dhaka Nagar Paribahan & Bus Route Rationalization (DTCA)",
+      "scope": "district",
+      "divisionId": "dhaka",
+      "districtIds": [
+        "dhaka"
+      ],
+      "cityOrAreaBn": "বৃহত্তর ঢাকা মহানগরী (ক্লাস্টার রুট)",
+      "cityOrAreaEn": "Greater Dhaka Metropolitan Area (Cluster Routes)",
+      "modeId": "bus-city",
+      "verificationStatus": "source-linked",
+      "coverage": {
+        "level": "limited",
+        "labelBn": "সীমিত কভারেজ — DTCA বাস রুট রেশনালাইজেশন ও নগর পরিবহন পোর্টাল সংযুক্ত",
+        "labelEn": "Limited coverage — DTCA Bus Route Rationalization portal linked",
+        "gapsBn": [
+          "ক্লাস্টারভিত্তিক সক্রিয় বাস রুট ও কাউন্টারের তালিকা সময়ে সময়ে পরিবর্তিত হয়।",
+          "রুটভিত্তিক ভাড়ার সারণি সরাসরি DTCA পোর্টাল থেকে যাচাই করতে হবে।"
+        ]
+      },
+      "lastVerifiedDate": null,
+      "lastVerificationNoteBn": "২৭ ডিসেম্বর ২০২৬-এ কঠোর HTTPS যাচাইয়ে dtca.gov.bd সার্ভারে TLS সার্টিফিকেট চেইন অসম্পূর্ণ (UNABLE_TO_VERIFY_LEAF_SIGNATURE) থাকায় মূল নীতিমালা ও রুট তালিকার তারিখ সরাসরি যাচাই করা যায়নি।",
+      "lastDataUpdatedDate": "2026-12-27",
+      "source": {
+        "organizationBn": "ঢাকা পরিবহন সমন্বয় কর্তৃপক্ষ (DTCA)",
+        "organizationEn": "Dhaka Transport Coordination Authority (DTCA)",
+        "titleBn": "বাস রুট রেশনালাইজেশন ও ঢাকা নগর পরিবহন — DTCA অফিসিয়াল পোর্টাল",
+        "titleEn": "Bus Route Rationalization & Dhaka Nagar Paribahan — DTCA Official Portal",
+        "originalUrl": "https://dtca.gov.bd",
+        "additionalSources": [
+          {
+            "organizationBn": "ঢাকা পরিবহন সমন্বয় কর্তৃপক্ষ (DTCA)",
+            "titleBn": "র‍্যাপিড পাস অফিসিয়াল পোর্টাল (ই-টিকেটিং)",
+            "originalUrl": "https://www.rapidpass.com.bd"
+          }
+        ],
+        "publicationOrEffectiveDate": null,
+        "publicationDateNoteBn": "অজানা / অযাচাইকৃত — হালনাগাদ ক্লাস্টার রুট ও পাইলটিং নীতিমালা dtca.gov.bd-এ দেখুন।",
+        "reuseTermsStatus": "unverified",
+        "reuseTermsCheckedDate": "2026-12-27",
+        "reuseTermsNoteBn": "পুনর্ব্যবহার লাইসেন্স যাচাই না হওয়ায় কোনো নথি বা ভাড়ার সংখ্যা অনুলিপি করা হয়নি।"
+      },
+      "fareInfo": {
+        "status": "not-imported",
+        "currency": "BDT",
+        "summaryBn": "ঢাকা নগর পরিবহনের কাউন্টারভিত্তিক ভাড়ার হার ও সক্রিয় রুট সরাসরি DTCA পোর্টালে যাচাই করুন।",
+        "summaryEn": "Verify counter-based Dhaka Nagar Paribahan fares and active routes directly on dtca.gov.bd.",
+        "entries": []
+      },
+      "routes": {
+        "status": "gap",
+        "summaryBn": "ঢাকা নগর পরিবহনের ক্লাস্টার রুট (যেমন ঘাটারচর/গাবতলী–মতিঝিল–কাঁচপুর/চাষাঢ়া) সম্পর্কিত হালনাগাদ তালিকা dtca.gov.bd-এ দেখুন।",
+        "summaryEn": "Check dtca.gov.bd for updated Dhaka Nagar Paribahan cluster route alignments.",
+        "entries": []
+      },
+      "guidanceItems": [
+        {
+          "id": "dhaka-nagar-paribahan-g1",
+          "textBn": "ঢাকা নগর পরিবহনের নির্ধারিত কাউন্টার থেকে টিকিট কেটে উঠুন এবং হালনাগাদ ক্লাস্টার রুট ও নীতিমালা দেখতে dtca.gov.bd ভিজিট করুন।",
+          "textEn": "Board Dhaka Nagar Paribahan from designated ticket counters and check dtca.gov.bd for current cluster routes.",
+          "verificationStatus": "source-linked",
+          "sourceOrganizationBn": "ঢাকা পরিবহন সমন্বয় কর্তৃপক্ষ (DTCA)",
+          "sourceOrganizationEn": "Dhaka Transport Coordination Authority (DTCA)",
+          "sourceTitleBn": "DTCA অফিসিয়াল ওয়েবসাইট",
+          "sourceTitleEn": "DTCA Official Portal",
+          "originalUrl": "https://dtca.gov.bd",
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-27",
+          "sourceNoteBn": "অফিসিয়াল DTCA পোর্টাল লিংক সংযুক্ত; সরাসরি ব্রাউজারে সর্বশেষ প্রজ্ঞাপন যাচাই করুন।"
+        }
+      ],
+      "keywords": [
+        "ঢাকা",
+        "dhaka",
+        "নগর পরিবহন",
+        "nagar paribahan",
+        "dtca",
+        "ডিটিসিএ",
+        "বাস রুট রেশনালাইজেশন",
+        "ঘাটারচর",
+        "গাবতলী",
+        "বাস"
+      ],
+      "scheduleInfo": {
+        "status": "unavailable",
+        "summaryBn": "ঢাকা নগর পরিবহনের যাচাইকৃত ও পুনর্ব্যবহারযোগ্য সময়সূচি অনুপলব্ধ।",
+        "summaryEn": "Verified reusable schedules for Dhaka Nagar Paribahan are unavailable.",
+        "officialPortalLabelBn": "DTCA অফিসিয়াল পোর্টাল",
+        "officialPortalUrl": "https://dtca.gov.bd",
+        "secondaryPortalUrl": "https://www.rapidpass.com.bd",
+        "publicationOrEffectiveDate": null,
+        "lastVerifiedDate": null,
+        "lastDataUpdatedDate": "2026-12-27",
+        "staleNoteBn": null,
+        "entries": []
+      }
+    },
+    {
+      "id": "dhaka-railway-hubs-br",
+      "titleBn": "ঢাকা জেলার প্রধান রেলওয়ে স্টেশন — কমলাপুর, বিমানবন্দর ও ক্যান্টনমেন্ট (বাংলাদেশ রেলওয়ে)",
+      "titleEn": "Dhaka District Major Railway Stations — Kamalapur, Airport & Cantonment (Bangladesh Railway)",
+      "scope": "district",
+      "divisionId": "dhaka",
+      "districtIds": [
+        "dhaka"
+      ],
+      "cityOrAreaBn": "কমলাপুর (ঢাকা), বিমানবন্দর, ক্যান্টনমেন্ট ও তেজগাঁও",
+      "cityOrAreaEn": "Kamalapur (Dhaka), Bimanbandar (Airport), Cantonment & Tejgaon",
+      "modeId": "train",
+      "verificationStatus": "source-linked",
+      "coverage": {
+        "level": "limited",
+        "labelBn": "অফিসিয়াল পোর্টাল যাচাইকৃত — ঢাকা জেলার রেলস্টেশন ও ই-টিকিট নির্দেশিকা",
+        "labelEn": "Official portal verified — Dhaka railway stations and e-ticketing guidance",
+        "gapsBn": [
+          "ট্রেনভিত্তিক লাইভ সময়সূচি, প্ল্যাটফর্ম ও আসন প্রাপ্যতা অফলাইন বান্ডেলে নেই।",
+          "ঢাকার সব উপজেলায় (যেমন কেরানীগঞ্জ, দোহার, নবাবগঞ্জ, সাভার, ধামরাই) সরাসরি রেলস্টেশন নেই।"
+        ]
+      },
+      "lastVerifiedDate": "2026-12-27",
+      "lastVerificationNoteBn": "২৭ ডিসেম্বর ২০২৬-এ https://railway.gov.bd এবং https://eticket.railway.gov.bd উভয় সরকারি পোর্টাল কঠোর HTTPS যাচাইয়ে (HTTP 200) সরাসরি নিশ্চিত করা হয়েছে।",
+      "lastDataUpdatedDate": "2026-12-27",
+      "source": {
+        "organizationBn": "বাংলাদেশ রেলওয়ে (Bangladesh Railway)",
+        "organizationEn": "Bangladesh Railway",
+        "titleBn": "হোম | বাংলাদেশ রেলওয়ে — ঢাকা জেলা রেলওয়ে স্টেশন ও ই-টিকিট সেবা",
+        "titleEn": "Home | Bangladesh Railway — Dhaka District Stations & E-Ticketing",
+        "originalUrl": "https://railway.gov.bd",
+        "additionalSources": [
+          {
+            "organizationBn": "বাংলাদেশ রেলওয়ে (Bangladesh Railway)",
+            "titleBn": "Bangladesh Railway E-Ticketing Service",
+            "originalUrl": "https://eticket.railway.gov.bd"
+          }
+        ],
+        "publicationOrEffectiveDate": null,
+        "publicationDateNoteBn": "চলমান সরকারি পোর্টাল — ট্রেনের ভাড়া ও সময়সূচি ই-টিকিট পোর্টালে লাইভ দেখানো হয়।",
+        "reuseTermsStatus": "not-cleared",
+        "reuseTermsCheckedDate": "2026-12-27",
+        "reuseTermsNoteBn": "উন্মুক্ত পুনর্ব্যবহার লাইসেন্স না থাকায় ট্রেনের সময়সূচি বা ভাড়ার সারণি অনুলিপি করা হয়নি।"
+      },
+      "fareInfo": {
+        "status": "not-imported",
+        "currency": "BDT",
+        "summaryBn": "কমলাপুর (Dhaka), বিমানবন্দর (Biman Bandar) ও ক্যান্টনমেন্ট স্টেশন থেকে ছাড়া সব ট্রেনের ভাড়া ও আসন সরাসরি eticket.railway.gov.bd-এ দেখুন।",
+        "summaryEn": "Check live fares and seat availability for trains departing Dhaka (Kamalapur), Biman Bandar (Airport), and Cantonment at eticket.railway.gov.bd.",
+        "entries": []
+      },
+      "routes": {
+        "status": "gap",
+        "summaryBn": "ঢাকা জেলার প্রধান যাত্রীবাহী স্টেশন: কমলাপুর (ঢাকা), বিমানবন্দর (উত্তরা/এয়ারপোর্ট), ঢাকা ক্যান্টনমেন্ট ও তেজগাঁও। ট্রেনভিত্তিক বিরতি ই-টিকিট পোর্টালে দেখুন।",
+        "summaryEn": "Major Dhaka District stations: Kamalapur (Dhaka), Biman Bandar (Airport), Dhaka Cantonment, and Tejgaon. Check exact train stops on the e-ticket portal.",
+        "entries": []
+      },
+      "guidanceItems": [
+        {
+          "id": "dhaka-rail-g1",
+          "textBn": "উত্তর ঢাকা (উত্তরা, মিরপুর, খিলক্ষেত) থেকে আন্তঃনগর ট্রেন ধরতে কমলাপুরের বদলে বিমানবন্দর রেলস্টেশন (Biman Bandar) অনেক সময় সাশ্রয় করে—টিকিটে স্টপ আছে কি না আগে যাচাই করুন।",
+          "textEn": "Passengers from northern Dhaka (Uttara, Mirpur, Khilkhet) can often board intercity trains at Biman Bandar (Airport) station instead of Kamalapur—verify stops before booking.",
+          "verificationStatus": "source-linked",
+          "sourceOrganizationBn": "বাংলাদেশ রেলওয়ে (Bangladesh Railway)",
+          "sourceOrganizationEn": "Bangladesh Railway",
+          "sourceTitleBn": "Bangladesh Railway E-Ticketing Service",
+          "sourceTitleEn": "Bangladesh Railway E-Ticketing Service",
+          "originalUrl": "https://eticket.railway.gov.bd",
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": "2026-12-27",
+          "lastDataUpdatedDate": "2026-12-27",
+          "sourceNoteBn": "২৭ ডিসেম্বর ২০২৬-এ https://eticket.railway.gov.bd সরাসরি HTTP 200-এ যাচাইকৃত।"
+        },
+        {
+          "id": "dhaka-rail-g2",
+          "textBn": "রেলওয়ে হেল্পলাইন ১৩১ এবং মূল পোর্টাল railway.gov.bd থেকে ঢাকার ট্রেন চলাচল ও বিশেষ বিজ্ঞপ্তি জেনে নিন।",
+          "textEn": "Use Bangladesh Railway helpline 131 and railway.gov.bd for official notices and Dhaka rail service updates.",
+          "verificationStatus": "source-linked",
+          "sourceOrganizationBn": "বাংলাদেশ রেলওয়ে (Bangladesh Railway)",
+          "sourceOrganizationEn": "Bangladesh Railway",
+          "sourceTitleBn": "হোম | বাংলাদেশ রেলওয়ে",
+          "sourceTitleEn": "Home | Bangladesh Railway",
+          "originalUrl": "https://railway.gov.bd",
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": "2026-12-27",
+          "lastDataUpdatedDate": "2026-12-27",
+          "sourceNoteBn": "২৭ ডিসেম্বর ২০২৬-এ https://railway.gov.bd সরাসরি HTTP 200-এ যাচাইকৃত।"
+        }
+      ],
+      "keywords": [
+        "ঢাকা",
+        "dhaka",
+        "কমলাপুর",
+        "kamalapur",
+        "বিমানবন্দর স্টেশন",
+        "biman bandar",
+        "ক্যান্টনমেন্ট",
+        "তেজগাঁও",
+        "ট্রেন",
+        "train",
+        "railway"
+      ],
+      "scheduleInfo": {
+        "status": "unavailable",
+        "summaryBn": "ঢাকা থেকে ছাড়া ট্রেনের লাইভ সময়সূচি ও সাপ্তাহিক ছুটি সরাসরি বাংলাদেশ রেলওয়ের ই-টিকিট পোর্টালে দেখুন।",
+        "summaryEn": "Check live departure schedules and weekly off-days for Dhaka trains directly on Bangladesh Railway's e-ticket portal.",
+        "officialPortalLabelBn": "Bangladesh Railway E-Ticketing Service",
+        "officialPortalUrl": "https://eticket.railway.gov.bd",
+        "secondaryPortalUrl": "https://railway.gov.bd",
+        "publicationOrEffectiveDate": null,
+        "lastVerifiedDate": "2026-12-27",
+        "lastDataUpdatedDate": "2026-12-27",
+        "staleNoteBn": null,
+        "entries": []
+      }
+    },
+    {
+      "id": "dhaka-sadarghat-river-port-biwta",
+      "titleBn": "ঢাকা নদীবন্দর (সদরঘাট লঞ্চ টার্মিনাল) ও বুড়িগঙ্গা নৌপথ (BIWTA)",
+      "titleEn": "Dhaka River Port (Sadarghat Launch Terminal) & Buriganga Waterways (BIWTA)",
+      "scope": "district",
+      "divisionId": "dhaka",
+      "districtIds": [
+        "dhaka"
+      ],
+      "cityOrAreaBn": "সদরঘাট (পুরান ঢাকা / বুড়িগঙ্গা)",
+      "cityOrAreaEn": "Sadarghat (Old Dhaka / Buriganga)",
+      "modeId": "waterway",
+      "verificationStatus": "source-linked",
+      "coverage": {
+        "level": "limited",
+        "labelBn": "সীমিত কভারেজ — BIWTA অফিসিয়াল পোর্টাল ও সদরঘাট নদীবন্দর নির্দেশিকা",
+        "labelEn": "Limited coverage — BIWTA official portal and Sadarghat river port guidance",
+        "gapsBn": [
+          "রুটভিত্তিক লঞ্চের ডেকের/কেবিনের ভাড়া ও দৈনিক ছাড়ার সময়সূচি আমদানি করা হয়নি।",
+          "আবহাওয়া সতর্কতায় নৌযান চলাচল তাৎক্ষণিক স্থগিত হতে পারে—হটলাইন ১৬১১৩-এ নিশ্চিত করুন।"
+        ]
+      },
+      "lastVerifiedDate": null,
+      "lastVerificationNoteBn": "২৭ ডিসেম্বর ২০২৬-এ কঠোর HTTPS যাচাইয়ে biwta.gov.bd সার্ভারে TLS সার্টিফিকেট চেইন অসম্পূর্ণ (UNABLE_TO_VERIFY_LEAF_SIGNATURE) থাকায় মূল পাতার তারিখ সরাসরি যাচাই করা যায়নি।",
+      "lastDataUpdatedDate": "2026-12-27",
+      "source": {
+        "organizationBn": "বাংলাদেশ অভ্যন্তরীণ নৌ-পরিবহন কর্তৃপক্ষ (BIWTA)",
+        "organizationEn": "Bangladesh Inland Water Transport Authority (BIWTA)",
+        "titleBn": "বিআইডব্লিউটিএ অফিসিয়াল পোর্টাল — ঢাকা নদীবন্দর (সদরঘাট)",
+        "titleEn": "BIWTA Official Portal — Dhaka River Port (Sadarghat)",
+        "originalUrl": "https://biwta.gov.bd",
+        "additionalSources": [],
+        "publicationOrEffectiveDate": null,
+        "publicationDateNoteBn": "অজানা / অযাচাইকৃত — সদরঘাট টার্মিনালের সর্বশেষ প্রজ্ঞাপন ও আবহাওয়া নির্দেশনা biwta.gov.bd-এ দেখুন।",
+        "reuseTermsStatus": "unverified",
+        "reuseTermsCheckedDate": "2026-12-27",
+        "reuseTermsNoteBn": "পুনর্ব্যবহার লাইসেন্স যাচাই না হওয়ায় কোনো ভাড়ার চার্ট অনুলিপি করা হয়নি।"
+      },
+      "fareInfo": {
+        "status": "not-imported",
+        "currency": "BDT",
+        "summaryBn": "সদরঘাট থেকে বরিশাল, চাঁদপুর, ভোলা, পটুয়াখালী ও বরগুনাসহ দক্ষিণাঞ্চলীয় নৌরুটের সরকারি ভাড়া ও নৌনিরাপত্তা তথ্য biwta.gov.bd বা হটলাইন ১৬১১৩-এ যাচাই করুন।",
+        "summaryEn": "Check official launch fares and river safety notices from Sadarghat to Barishal, Chandpur, Bhola, Patuakhali, and Barguna via biwta.gov.bd or helpline 16113.",
+        "entries": []
+      },
+      "routes": {
+        "status": "gap",
+        "summaryBn": "সদরঘাট থেকে দক্ষিণাঞ্চলের লঞ্চ রুট ও বুড়িগঙ্গা পারাপারের (কেরানীগঞ্জ সংযোগ) পন্টুন তথ্য ঘাট কাউন্টার ও BIWTA থেকে নিশ্চিত করুন।",
+        "summaryEn": "Confirm pontoon and launch route departures at Sadarghat counters and BIWTA.",
+        "entries": []
+      },
+      "guidanceItems": [
+        {
+          "id": "dhaka-sadarghat-g1",
+          "textBn": "সদরঘাট নদীবন্দরে লঞ্চ চলাচল, আবহাওয়া সতর্কতা ও অভিযোগের জন্য BIWTA হটলাইন ১৬১১৩ এবং অফিসিয়াল পোর্টাল biwta.gov.bd ব্যবহার করুন।",
+          "textEn": "Use BIWTA helpline 16113 and biwta.gov.bd for Sadarghat launch status, weather alerts, and passenger assistance.",
+          "verificationStatus": "source-linked",
+          "sourceOrganizationBn": "বাংলাদেশ অভ্যন্তরীণ নৌ-পরিবহন কর্তৃপক্ষ (BIWTA)",
+          "sourceOrganizationEn": "Bangladesh Inland Water Transport Authority (BIWTA)",
+          "sourceTitleBn": "বিআইডব্লিউটিএ অফিসিয়াল পোর্টাল",
+          "sourceTitleEn": "BIWTA Official Portal",
+          "originalUrl": "https://biwta.gov.bd",
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-27",
+          "sourceNoteBn": "সরকারি BIWTA পোর্টাল লিংক সংযুক্ত; সরাসরি ব্রাউজারে সর্বশেষ বিজ্ঞপ্তি দেখুন।"
+        }
+      ],
+      "keywords": [
+        "ঢাকা",
+        "dhaka",
+        "সদরঘাট",
+        "sadarghat",
+        "বুড়িগঙ্গা",
+        "লঞ্চ",
+        "launch",
+        "নদীবন্দর",
+        "biwta",
+        "১৬১১৩",
+        "কেরানীগঞ্জ"
+      ],
+      "scheduleInfo": {
+        "status": "unavailable",
+        "summaryBn": "সদরঘাট থেকে ছাড়া লঞ্চের দৈনিক সময়সূচি আবহাওয়া ও রুটভেদে পরিবর্তিত হয়; BIWTA (১৬১১৩) বা টার্মিনালে নিশ্চিত করুন।",
+        "summaryEn": "Daily Sadarghat launch timings vary by route and weather; confirm via BIWTA (16113) or terminal counters.",
+        "officialPortalLabelBn": "BIWTA অফিসিয়াল পোর্টাল",
+        "officialPortalUrl": "https://biwta.gov.bd",
+        "secondaryPortalUrl": null,
+        "publicationOrEffectiveDate": null,
+        "lastVerifiedDate": null,
+        "lastDataUpdatedDate": "2026-12-27",
+        "staleNoteBn": null,
+        "entries": []
+      }
+    },
+    {
+      "id": "dhaka-district-upazilas-portal",
+      "titleBn": "ঢাকা জেলার ৫টি উপজেলা যোগাযোগ ব্যবস্থা — সাভার, ধামরাই, কেরানীগঞ্জ, দোহার ও নবাবগঞ্জ (জাতীয় তথ্য বাতায়ন)",
+      "titleEn": "Dhaka District 5 Upazilas Communication & Transport — Savar, Dhamrai, Keraniganj, Dohar & Nawabganj (dhaka.gov.bd)",
+      "scope": "district",
+      "divisionId": "dhaka",
+      "districtIds": [
+        "dhaka"
+      ],
+      "cityOrAreaBn": "সাভার, ধামরাই, কেরানীগঞ্জ, দোহার ও নবাবগঞ্জ উপজেলা",
+      "cityOrAreaEn": "Savar, Dhamrai, Keraniganj, Dohar & Nawabganj Upazilas",
+      "modeId": "bus-city",
+      "verificationStatus": "source-linked",
+      "coverage": {
+        "level": "limited",
+        "labelBn": "ঢাকা জেলা ও ৫টি উপজেলার অফিসিয়াল জাতীয় তথ্য বাতায়ন পোর্টাল সংযুক্ত",
+        "labelEn": "Official National Portal links for Dhaka District and all 5 Upazilas",
+        "gapsBn": [
+          "উপজেলাভিত্তিক সরকারি বাস ও সিএনজি ভাড়ার পিডিএফ চার্ট আমদানি করা হয়নি।",
+          "ইউনিয়নভিত্তিক অভ্যন্তরীণ অটো/লেগুনা স্ট্যান্ডের সময়সূচি এখনো যুক্ত হয়নি।"
+        ]
+      },
+      "lastVerifiedDate": null,
+      "lastVerificationNoteBn": "২৭ ডিসেম্বর ২০২৬-এ কঠোর HTTPS যাচাইয়ে dhaka.gov.bd ও ৫টি উপজেলা উপ-ডোমেইনের TLS সার্টিফিকেট চেইন অসম্পূর্ণ (UNABLE_TO_VERIFY_LEAF_SIGNATURE) থাকায় মূল পাতাগুলোর লিংক সংযুক্ত করা হয়েছে।",
+      "lastDataUpdatedDate": "2026-12-27",
+      "source": {
+        "organizationBn": "ঢাকা জেলা প্রশাসন — জাতীয় তথ্য বাতায়ন",
+        "organizationEn": "Dhaka District Administration — Bangladesh National Portal",
+        "titleBn": "ঢাকা জেলা ও অধীনস্থ ৫টি উপজেলার অফিসিয়াল তথ্য বাতায়ন",
+        "titleEn": "Dhaka District & 5 Upazila Official Government Portals",
+        "originalUrl": "https://www.dhaka.gov.bd",
+        "additionalSources": [
+          {
+            "organizationBn": "সাভার উপজেলা প্রশাসন (জাতীয় তথ্য বাতায়ন)",
+            "titleBn": "সাভার উপজেলা পোর্টাল — ঢাকা-আরিচা ও নবীনগর-চন্দ্রা মহাসড়ক যোগাযোগ",
+            "originalUrl": "https://savar.dhaka.gov.bd"
+          },
+          {
+            "organizationBn": "ধামরাই উপজেলা প্রশাসন (জাতীয় তথ্য বাতায়ন)",
+            "titleBn": "ধামরাই উপজেলা পোর্টাল — ঢাকা-আরিচা মহাসড়ক যোগাযোগ",
+            "originalUrl": "https://dhamrai.dhaka.gov.bd"
+          },
+          {
+            "organizationBn": "কেরানীগঞ্জ উপজেলা প্রশাসন (জাতীয় তথ্য বাতায়ন)",
+            "titleBn": "কেরানীগঞ্জ উপজেলা পোর্টাল — বাবুবাজার/পোস্তগোলা সেতু ও বুড়িগঙ্গা নৌপথ",
+            "originalUrl": "https://keraniganj.dhaka.gov.bd"
+          },
+          {
+            "organizationBn": "দোহার উপজেলা প্রশাসন (জাতীয় তথ্য বাতায়ন)",
+            "titleBn": "দোহার উপজেলা পোর্টাল — গুলিস্তান–জয়পাড়া বাস ও বেড়িবাঁধ সিএনজি",
+            "originalUrl": "https://dohar.dhaka.gov.bd"
+          },
+          {
+            "organizationBn": "নবাবগঞ্জ উপজেলা প্রশাসন (জাতীয় তথ্য বাতায়ন)",
+            "titleBn": "নবাবগঞ্জ উপজেলা পোর্টাল — গুলিস্তান/বাবুবাজার–নবাবগঞ্জ সড়ক যোগাযোগ",
+            "originalUrl": "https://nawabganj.dhaka.gov.bd"
+          }
+        ],
+        "publicationOrEffectiveDate": null,
+        "publicationDateNoteBn": "চলমান সরকারি জেলা ও উপজেলা তথ্য বাতায়ন — সর্বশেষ স্থানীয় যোগাযোগ তথ্য সংশ্লিষ্ট পোর্টালে দেখুন।",
+        "reuseTermsStatus": "unverified",
+        "reuseTermsCheckedDate": "2026-12-27",
+        "reuseTermsNoteBn": "জাতীয় তথ্য বাতায়নের উন্মুক্ত পুনর্ব্যবহার লাইসেন্স যাচাই না হওয়ায় কেবল সারসংক্ষেপ নির্দেশিকা ও অফিসিয়াল পোর্টাল লিংক রাখা হয়েছে।"
+      },
+      "fareInfo": {
+        "status": "not-imported",
+        "currency": "BDT",
+        "summaryBn": "ঢাকা জেলার ৫টি উপজেলার বাস ও সিএনজির সরকারি ভাড়ার সংখ্যা আমদানি করা হয়নি। সরকারি হারের জন্য BRTA পাতা ও স্থানীয় কাউন্টার যাচাই করুন।",
+        "summaryEn": "Official upazila fare tables are not imported locally. Check BRTA fare charts and local bus counters.",
+        "entries": []
+      },
+      "routes": {
+        "status": "gap",
+        "summaryBn": "সাভার ও ধামরাই (গাবতলী–ঢাকা-আরিচা মহাসড়ক), কেরানীগঞ্জ (গুলিস্তান–বাবুবাজার/পোস্তগোলা সেতু ও বুড়িগঙ্গা ঘাট), দোহার ও নবাবগঞ্জ (গুলিস্তান–জয়পাড়া/নবাবগঞ্জ বাস ও মোহাম্মদপুর বেড়িবাঁধ সিএনজি)।",
+        "summaryEn": "Savar & Dhamrai (Gabtoli–Dhaka-Aricha Highway), Keraniganj (Gulistan–Babubazar/Postogola bridges & Buriganga ghats), Dohar & Nawabganj (Gulistan buses & Mohammadpur Beribadh CNG).",
+        "entries": []
+      },
+      "guidanceItems": [
+        {
+          "id": "dhaka-upazila-g1",
+          "textBn": "সাভার ও ধামরাই: গাবতলী থেকে ঢাকা-আরিচা মহাসড়ক হয়ে নিয়মিত বাস, মিনিবাস ও সিএনজি চলাচল করে; সাভার–নবীনগর–আশুলিয়া করিডোরে BRTC ও স্থানীয় বাস সহজলভ্য।",
+          "textEn": "Savar & Dhamrai: Regular buses, minibuses, and CNGs run from Gabtoli along the Dhaka-Aricha Highway toward Savar, Nabinagar, and Dhamrai.",
+          "verificationStatus": "source-linked",
+          "sourceOrganizationBn": "ঢাকা জেলা প্রশাসন — জাতীয় তথ্য বাতায়ন",
+          "sourceOrganizationEn": "Dhaka District Administration — National Portal",
+          "sourceTitleBn": "সাভার ও ধামরাই উপজেলা পোর্টাল (যোগাযোগ ব্যবস্থা)",
+          "sourceTitleEn": "Savar & Dhamrai Upazila Portals (Communication)",
+          "originalUrl": "https://savar.dhaka.gov.bd",
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-27",
+          "sourceNoteBn": "জাতীয় তথ্য বাতায়নের সাভার ও ধামরাই উপজেলা পোর্টাল লিংক সংযুক্ত।"
+        },
+        {
+          "id": "dhaka-upazila-g2",
+          "textBn": "কেরানীগঞ্জ: গুলিস্তান–বাবুবাজার সেতু বা পোস্তগোলা সেতু হয়ে জিনজিরা, কদমতলী, কোনাখোলা ও চুনকুটিয়ায় বাস, লেগুনা ও অটো চলে; বুড়িগঙ্গা ও ধলেশ্বরী নৌপথও ব্যবহৃত হয় (ট্রেন সংযোগ নেই)।",
+          "textEn": "Keraniganj: Connected via Babubazar and Postogola bridges (Jinjira, Kadamtoli, Konakhola, Chunkutia) by bus, leguna, auto, and Buriganga/Dhaleshwari waterways (no rail).",
+          "verificationStatus": "source-linked",
+          "sourceOrganizationBn": "কেরানীগঞ্জ উপজেলা প্রশাসন — জাতীয় তথ্য বাতায়ন",
+          "sourceOrganizationEn": "Keraniganj Upazila Administration — National Portal",
+          "sourceTitleBn": "কেরানীগঞ্জ উপজেলা পোর্টাল (যোগাযোগ ব্যবস্থা)",
+          "sourceTitleEn": "Keraniganj Upazila Portal (Communication)",
+          "originalUrl": "https://keraniganj.dhaka.gov.bd",
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-27",
+          "sourceNoteBn": "জাতীয় তথ্য বাতায়নের কেরানীগঞ্জ উপজেলা পোর্টাল লিংক সংযুক্ত।"
+        },
+        {
+          "id": "dhaka-upazila-g3",
+          "textBn": "দোহার ও নবাবগঞ্জ: গুলিস্তান (গোলাপশাহ মাজার সংলগ্ন) থেকে সরাসরি দোহার (জয়পাড়া) ও নবাবগঞ্জগামী বাস এবং মোহাম্মদপুর বেড়িবাঁধ থেকে সিএনজি চলাচল করে।",
+          "textEn": "Dohar & Nawabganj: Direct buses operate from Gulistan (near Golap Shah Mazar) to Joypara (Dohar) and Nawabganj, plus CNG connections from Mohammadpur Beribadh.",
+          "verificationStatus": "source-linked",
+          "sourceOrganizationBn": "দোহার ও নবাবগঞ্জ উপজেলা প্রশাসন — জাতীয় তথ্য বাতায়ন",
+          "sourceOrganizationEn": "Dohar & Nawabganj Upazila Administrations — National Portal",
+          "sourceTitleBn": "দোহার ও নবাবগঞ্জ উপজেলা পোর্টাল (যোগাযোগ ব্যবস্থা)",
+          "sourceTitleEn": "Dohar & Nawabganj Upazila Portals (Communication)",
+          "originalUrl": "https://dohar.dhaka.gov.bd",
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-27",
+          "sourceNoteBn": "জাতীয় তথ্য বাতায়নের দোহার ও নবাবগঞ্জ উপজেলা পোর্টাল লিংক সংযুক্ত।"
+        }
+      ],
+      "keywords": [
+        "ঢাকা জেলা",
+        "dhaka district",
+        "উপজেলা",
+        "upazila",
+        "সাভার",
+        "savar",
+        "ধামরাই",
+        "dhamrai",
+        "কেরানীগঞ্জ",
+        "keraniganj",
+        "দোহার",
+        "dohar",
+        "জয়পাড়া",
+        "নবাবগঞ্জ",
+        "nawabganj",
+        "dhaka.gov.bd"
+      ],
+      "scheduleInfo": {
+        "status": "unavailable",
+        "summaryBn": "ঢাকা জেলার ৫টি উপজেলার বাস ও নৌযানের যাচাইকৃত সময়সূচি অনুপলব্ধ। সংশ্লিষ্ট উপজেলা পোর্টাল ও টার্মিনাল কাউন্টারে যাচাই করুন।",
+        "summaryEn": "Verified reusable schedules for Dhaka District's 5 upazilas are unavailable. Verify via official upazila portals and local counters.",
+        "officialPortalLabelBn": "ঢাকা জেলা অফিসিয়াল তথ্য বাতায়ন",
+        "officialPortalUrl": "https://www.dhaka.gov.bd",
+        "secondaryPortalUrl": "https://savar.dhaka.gov.bd",
+        "publicationOrEffectiveDate": null,
+        "lastVerifiedDate": null,
+        "lastDataUpdatedDate": "2026-12-27",
+        "staleNoteBn": null,
+        "entries": []
+      }
+    },
+    {
+      "id": "dhaka-under-construction-mrt-dmtcl",
+      "titleBn": "ঢাকা মেট্রোরেল নির্মাণাধীন ও পরিকল্পিত লাইনসমূহ — এমআরটি ১, ৫ (উত্তর/দক্ষিণ), ২, ৪ ও লাইন ৬ সম্প্রসারণ (DMTCL)",
+      "titleEn": "Dhaka Metro Rail Under-Construction & Planned Lines — MRT 1, 5N/5S, 2, 4 & Line 6 Kamalapur Extension (DMTCL)",
+      "scope": "district",
+      "divisionId": "dhaka",
+      "districtIds": [
+        "dhaka"
+      ],
+      "cityOrAreaBn": "ঢাকা মহানগরী, বিমানবন্দর, পূর্বাচল, সাভার (হেমায়েতপুর) ও নারায়ণগঞ্জ",
+      "cityOrAreaEn": "Dhaka Metro, Airport, Purbachal, Hemayetpur & Narayanganj",
+      "modeId": "metro",
+      "verificationStatus": "source-linked",
+      "coverage": {
+        "level": "limited",
+        "labelBn": "নির্মাণাধীন ও পরিকল্পিত প্রকল্প — এখনো বাণিজ্যিক চলাচল শুরু হয়নি (DMTCL)",
+        "labelEn": "Under-construction & planned network — not yet operational (DMTCL)",
+        "gapsBn": [
+          "এমআরটি লাইন ৬ (উত্তরা উত্তর–মতিঝিল) ছাড়া অন্যান্য মেট্রোরেল লাইন এখনো নির্মাণাধীন বা পরিকল্পনাধীন।",
+          "নির্মাণ অগ্রগতি, স্টেশন অবস্থান ও চালুর তারিখ DMTCL-এর অফিসিয়াল পোর্টাল থেকে যাচাই করুন।"
+        ]
+      },
+      "lastVerifiedDate": null,
+      "lastVerificationNoteBn": "২৭ ডিসেম্বর ২০২৬-এ কঠোর HTTPS যাচাইয়ে dmtcl.gov.bd সার্ভারে TLS সার্টিফিকেট চেইন অসম্পূর্ণ (UNABLE_TO_VERIFY_LEAF_SIGNATURE) থাকায় মূল প্রকল্প পাতার তারিখ সরাসরি যাচাই করা যায়নি।",
+      "lastDataUpdatedDate": "2026-12-27",
+      "source": {
+        "organizationBn": "ঢাকা ম্যাস ট্রানজিট কোম্পানি লিমিটেড (DMTCL)",
+        "organizationEn": "Dhaka Mass Transit Company Limited (DMTCL)",
+        "titleBn": "ঢাকা মেট্রোরেল নেটওয়ার্ক প্রকল্পসমূহ (MRT Line 1, 2, 4, 5N, 5S ও Line 6 সম্প্রসারণ)",
+        "titleEn": "Dhaka Metro Rail Network Projects (MRT Line 1, 2, 4, 5N, 5S & Line 6 Extension)",
+        "originalUrl": "https://dmtcl.gov.bd",
+        "additionalSources": [
+          {
+            "organizationBn": "ঢাকা পরিবহন সমন্বয় কর্তৃপক্ষ (DTCA)",
+            "titleBn": "বৃহত্তর ঢাকা কৌশলগত পরিবহন পরিকল্পনা (RSTP / DTCA)",
+            "originalUrl": "https://dtca.gov.bd"
+          }
+        ],
+        "publicationOrEffectiveDate": null,
+        "publicationDateNoteBn": "অজানা / অযাচাইকৃত — হালনাগাদ নির্মাণ অগ্রগতি dmtcl.gov.bd-এ দেখুন।",
+        "reuseTermsStatus": "unverified",
+        "reuseTermsCheckedDate": "2026-12-27",
+        "reuseTermsNoteBn": "পুনর্ব্যবহার লাইসেন্স যাচাই না হওয়ায় কোনো প্রকল্প নথি অনুলিপি করা হয়নি।"
+      },
+      "fareInfo": {
+        "status": "not-imported",
+        "currency": "BDT",
+        "summaryBn": "নির্মাণাধীন ও পরিকল্পিত মেট্রোরেল লাইনগুলোর ভাড়া এখনো চূড়ান্ত হয়নি; চালু হওয়ার পর DMTCL-এ প্রকাশিত হবে।",
+        "summaryEn": "Fares for under-construction and planned MRT lines are not yet finalized and will be published by DMTCL upon commissioning.",
+        "entries": []
+      },
+      "routes": {
+        "status": "gap",
+        "summaryBn": "এমআরটি লাইন ৬ কমলাপুর সম্প্রসারণ (১.১৬ কিমি), লাইন ১ (বিমানবন্দর–কমলাপুর পাতাল ও পূর্বাচল শাখা, ৩১.২৪ কিমি), লাইন ৫ উত্তর (হেমায়েতপুর–ভাটারা, ২০ কিমি), লাইন ৫ দক্ষিণ (গাবতলী–দাশেরকান্দি), লাইন ২ ও লাইন ৪-এর বিস্তারিত dmtcl.gov.bd-এ দেখুন।",
+        "summaryEn": "See dmtcl.gov.bd for official alignments of MRT Line 6 Kamalapur extension, Line 1 (Airport underground & Purbachal), Line 5 North/South, Line 2, and Line 4.",
+        "entries": []
+      },
+      "guidanceItems": [
+        {
+          "id": "dhaka-future-mrt-g1",
+          "textBn": "নির্মাণাধীন প্রধান প্রকল্প: এমআরটি লাইন ৬ মতিঝিল–কমলাপুর সম্প্রসারণ (লক্ষ্য ২০২৭), বাংলাদেশের প্রথম পাতাল মেট্রো এমআরটি লাইন ১ (বিমানবন্দর–কমলাপুর ও পূর্বাচল, ৩১.২৪ কিমি) এবং এমআরটি লাইন ৫ উত্তর (হেমায়েতপুর–ভাটারা, ২০ কিমি)।",
+          "textEn": "Active construction projects include MRT Line 6 Motijheel–Kamalapur extension (target 2027), Bangladesh's first underground MRT Line 1 (Airport–Kamalapur & Purbachal, 31.24 km), and MRT Line 5 North (Hemayetpur–Bhatara, 20 km).",
+          "verificationStatus": "source-linked",
+          "sourceOrganizationBn": "ঢাকা ম্যাস ট্রানজিট কোম্পানি লিমিটেড (DMTCL)",
+          "sourceOrganizationEn": "Dhaka Mass Transit Company Limited (DMTCL)",
+          "sourceTitleBn": "ডিএমটিসিএল অফিসিয়াল ওয়েবসাইট — মেট্রোরেল প্রকল্পসমূহ",
+          "sourceTitleEn": "DMTCL Official Website — Metro Rail Projects",
+          "originalUrl": "https://dmtcl.gov.bd",
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-27",
+          "sourceNoteBn": "অফিসিয়াল DMTCL পোর্টাল লিংক সংযুক্ত; নির্মাণাধীন লাইনগুলো এখনো যাত্রী চলাচলের জন্য উন্মুক্ত নয়।"
+        }
+      ],
+      "keywords": [
+        "ঢাকা",
+        "dhaka",
+        "মেট্রোরেল",
+        "metro",
+        "mrt 1",
+        "mrt 5",
+        "mrt 2",
+        "mrt 4",
+        "পাতাল মেট্রো",
+        "underground metro",
+        "নির্মাণাধীন",
+        "under construction",
+        "পূর্বাচল",
+        "হেমায়েতপুর",
+        "dmtcl"
+      ],
+      "scheduleInfo": {
+        "status": "unavailable",
+        "summaryBn": "নির্মাণাধীন ও পরিকল্পিত মেট্রোরেল লাইনগুলোর এখনো কোনো বাণিজ্যিক সময়সূচি চালু হয়নি।",
+        "summaryEn": "Commercial schedules are not yet active for under-construction and planned MRT lines.",
+        "officialPortalLabelBn": "DMTCL অফিসিয়াল পোর্টাল",
+        "officialPortalUrl": "https://dmtcl.gov.bd",
+        "secondaryPortalUrl": "https://dtca.gov.bd",
+        "publicationOrEffectiveDate": null,
+        "lastVerifiedDate": null,
+        "lastDataUpdatedDate": "2026-12-27",
+        "staleNoteBn": null,
+        "entries": []
+      }
+    },
+    {
+      "id": "dhaka-proposed-monorail-dtca",
+      "titleBn": "ঢাকা মনোরেল প্রকল্প — প্রাক-সম্ভাব্যতা যাচাই ও ৩টি অগ্রাধিকার রুট (DTCA ও BUET)",
+      "titleEn": "Dhaka Monorail Project — Pre-Feasibility Study & 3 Priority Routes (DTCA & BUET)",
+      "scope": "district",
+      "divisionId": "dhaka",
+      "districtIds": [
+        "dhaka"
+      ],
+      "cityOrAreaBn": "কমলাপুর–মাদারটেক, ফার্মগেট–আটিবাজার, আগারগাঁও–ভাকুর্তা ও ঢাকা পকেট করিডোর",
+      "cityOrAreaEn": "Kamalapur–Madartek, Farmgate–Atibazar, Agargaon–Vakurta & Dhaka Pocket Corridors",
+      "modeId": "metro",
+      "verificationStatus": "source-linked",
+      "coverage": {
+        "level": "limited",
+        "labelBn": "প্রস্তাবিত প্রকল্প (প্রাক-সম্ভাব্যতা পর্যায়) — এখনো নির্মাণ বা চলাচল শুরু হয়নি",
+        "labelEn": "Proposed project (pre-feasibility stage) — not yet built or operational",
+        "gapsBn": [
+          "ঢাকা মনোরেল প্রকল্পটি ডিসেম্বর ২০২৬-এ প্রাক-সম্ভাব্যতা ও অগ্রাধিকার রুট নির্বাচন পর্যায়ে রয়েছে।",
+          "চূড়ান্ত স্টেশন, ভাড়া ও চালুর সময়সূচি DPP অনুমোদনের পর DTCA-তে প্রকাশিত হবে।"
+        ]
+      },
+      "lastVerifiedDate": null,
+      "lastVerificationNoteBn": "২৭ ডিসেম্বর ২০২৬-এ কঠোর HTTPS যাচাইয়ে dtca.gov.bd সার্ভারে TLS সার্টিফিকেট চেইন অসম্পূর্ণ (UNABLE_TO_VERIFY_LEAF_SIGNATURE) থাকায় মূল নথির তারিখ সরাসরি যাচাই করা যায়নি।",
+      "lastDataUpdatedDate": "2026-12-27",
+      "source": {
+        "organizationBn": "ঢাকা পরিবহন সমন্বয় কর্তৃপক্ষ (DTCA)",
+        "organizationEn": "Dhaka Transport Coordination Authority (DTCA)",
+        "titleBn": "ঢাকা মহানগরী মনোরেল প্রকল্প — DTCA ও BUET প্রাক-সম্ভাব্যতা সমীক্ষা",
+        "titleEn": "Dhaka Metropolitan Monorail Project — DTCA & BUET Pre-Feasibility Study",
+        "originalUrl": "https://dtca.gov.bd",
+        "additionalSources": [],
+        "publicationOrEffectiveDate": null,
+        "publicationDateNoteBn": "অজানা / অযাচাইকৃত — সর্বশেষ অনুমোদন ও DPP অগ্রগতি dtca.gov.bd-এ দেখুন।",
+        "reuseTermsStatus": "unverified",
+        "reuseTermsCheckedDate": "2026-12-27",
+        "reuseTermsNoteBn": "পুনর্ব্যবহার লাইসেন্স যাচাই না হওয়ায় কোনো সরকারি সমীক্ষা নথি অনুলিপি করা হয়নি।"
+      },
+      "fareInfo": {
+        "status": "not-imported",
+        "currency": "BDT",
+        "summaryBn": "ঢাকা মনোরেল এখনো প্রস্তাবিত পর্যায়ে থাকায় কোনো ভাড়া নির্ধারিত হয়নি।",
+        "summaryEn": "No fares have been set as the Dhaka Monorail project is currently in the planning/pre-feasibility phase.",
+        "entries": []
+      },
+      "routes": {
+        "status": "gap",
+        "summaryBn": "DTCA ও BUET-এর ১৮ রুটের (১৭৫.৮ কিমি, ১৯৩ স্টেশন) প্রস্তাবনা থেকে ডিসেম্বর ২০২৬-এ ১ম ধাপের ৩টি অগ্রাধিকার রুট চিহ্নিত হয়েছে: MR-9 (কমলাপুর–বাসাবো–সবুজবাগ–মাদারটেক), MR-18 (ফার্মগেট–মোহাম্মদপুর–আটিবাজার) ও MR-6 (আগারগাঁও–ভাকুর্তা)।",
+        "summaryEn": "From DTCA & BUET's 18-route (175.8 km, 193-station) pre-feasibility blueprint, 3 Phase-1 priority routes were selected in Dec 2026: MR-9 (Kamalapur–Madartek), MR-18 (Farmgate–Atibazar), and MR-6 (Agargaon–Vakurta).",
+        "entries": []
+      },
+      "guidanceItems": [
+        {
+          "id": "dhaka-monorail-g1",
+          "textBn": "প্রথম ধাপের প্রস্তাবিত ৩টি মনোরেল করিডোর: (১) MR-9 কমলাপুর–বাসাবো–সবুজবাগ–মাদারটেক, (২) MR-18 ফার্মগেট–মোহাম্মদপুর–আটিবাজার, (৩) MR-6 আগারগাঁও–ভাকুর্তা। বিস্তারিত অগ্রগতি জানতে dtca.gov.bd দেখুন।",
+          "textEn": "Three Phase-1 priority monorail corridors selected under DTCA–BUET study: MR-9 (Kamalapur–Basabo–Madartek), MR-18 (Farmgate–Mohammadpur–Atibazar), and MR-6 (Agargaon–Vakurta). Follow dtca.gov.bd for updates.",
+          "verificationStatus": "source-linked",
+          "sourceOrganizationBn": "ঢাকা পরিবহন সমন্বয় কর্তৃপক্ষ (DTCA)",
+          "sourceOrganizationEn": "Dhaka Transport Coordination Authority (DTCA)",
+          "sourceTitleBn": "ডিটিসিএ অফিসিয়াল পোর্টাল — ঢাকা মনোরেল সমন্বয়",
+          "sourceTitleEn": "DTCA Official Portal — Dhaka Monorail Coordination",
+          "originalUrl": "https://dtca.gov.bd",
+          "publicationOrEffectiveDate": null,
+          "lastVerifiedDate": null,
+          "lastDataUpdatedDate": "2026-12-27",
+          "sourceNoteBn": "অফিসিয়াল DTCA পোর্টাল লিংক সংযুক্ত; মনোরেল এখনো নির্মাণ বা চালু হয়নি।"
+        }
+      ],
+      "keywords": [
+        "ঢাকা",
+        "dhaka",
+        "মনোরেল",
+        "monorail",
+        "dtca",
+        "buet",
+        "মাদারটেক",
+        "আটিবাজার",
+        "ভাকুর্তা",
+        "বাসাবো",
+        "মোহাম্মদপুর"
+      ],
+      "scheduleInfo": {
+        "status": "unavailable",
+        "summaryBn": "ঢাকা মনোরেল এখনো প্রস্তাবিত ও নকশা পর্যায়ে রয়েছে; কোনো সময়সূচি চালু হয়নি।",
+        "summaryEn": "Dhaka Monorail is in the planning/pre-feasibility phase with no active schedule.",
+        "officialPortalLabelBn": "DTCA অফিসিয়াল পোর্টাল",
+        "officialPortalUrl": "https://dtca.gov.bd",
+        "secondaryPortalUrl": null,
+        "publicationOrEffectiveDate": null,
+        "lastVerifiedDate": null,
+        "lastDataUpdatedDate": "2026-12-27",
         "staleNoteBn": null,
         "entries": []
       }

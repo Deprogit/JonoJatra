@@ -128,9 +128,10 @@ export function intercityOptions(a,b,names){
   const point=id=>districtPoint(id,names);
   const border=(id,mode,other)=>{
     if(id==='dhaka'&&mode===0){
-      if(['chattogram','coxs-bazar','sylhet'].includes(other))return 'সায়েদাবাদ / আরামবাগ';
-      if(['khulna','barishal','jashore'].includes(other))return 'যাত্রাবাড়ী';
-      if(['mymensingh','jamalpur','netrokona','sherpur','tangail','kishoreganj'].includes(other))return 'মহাখালী';
+      if(['chattogram','coxs-bazar','sylhet','cumilla','brahmanbaria','chandpur','feni','lakshmipur','noakhali','rangamati','khagrachhari','bandarban','moulvibazar','habiganj','sunamganj','narsingdi','narayanganj'].includes(other))return 'সায়েদাবাদ / আরামবাগ';
+      if(['khulna','barishal','jashore','faridpur','gopalganj','madaripur','shariatpur','munshiganj','satkhira','bagerhat','narail','patuakhali','bhola','pirojpur','barguna','jhalokati'].includes(other))return 'যাত্রাবাড়ী / সায়েদাবাদ (পদ্মা সেতু)';
+      if(['mymensingh','jamalpur','netrokona','sherpur','tangail','kishoreganj','gazipur'].includes(other))return 'মহাখালী';
+      return 'গাবতলী / কল্যাণপুর';
     }
     return hubs[id]?.[mode]||names.get(id)+' বাসস্ট্যান্ড';
   };

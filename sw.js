@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'jonojatra-v0.6.3';
+const CACHE_VERSION = 'jonojatra-v0.6.4';
 const PREFIX = 'jonojatra-' + self.registration.scope + ':';
 const CACHE_NAME = PREFIX + CACHE_VERSION + '-local-1';
 const MAPS = ['./data/district-map.json', './data/dhaka.json'];
@@ -30,6 +30,7 @@ const PRECACHE_URLS = [
   './assets/js/gps.js',
   './assets/js/metro.js',
   './data/metro-service.json',
+  './data/future-rail.js',
   './data/bus-network.json',
   './assets/css/transit.css',
   './assets/icons/transit.svg',

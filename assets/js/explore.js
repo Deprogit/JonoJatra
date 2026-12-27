@@ -551,7 +551,15 @@ export function setupExplorer({state,els,populateDistrictOptions,renderFilterChi
     refresh();
     window.scrollTo(0,0);
   }
-  services(dataset.records);
+  services(dataset.records, locations, (fromId, toId) => {
+    const startSel = $('start-district'), endSel = $('end-district');
+    if (startSel && endSel) {
+      startSel.value = fromId;
+      endSel.value = toId;
+      open('intercity');
+      startSel.dispatchEvent(new Event('change'));
+    }
+  });
   const citySelect=$('city-select');
   const setCity=(id,persist=true)=>{
     citySelect.value=id;
@@ -682,7 +690,7 @@ export function setupExplorer({state,els,populateDistrictOptions,renderFilterChi
       services:'টিকিট ও যাত্রীসেবা — জনযাত্রা',
       saved:'সংরক্ষিত যাত্রা ও তথ্য — জনযাত্রা'
     };
-    document.title=titles[view]||'জনযাত্রা (JonoJatra) — বাংলাদেশ গণপরিবহন তথ্য';
+    document.title=titles[view]||'JonoJatra - জনযাত্রা — বাংলাদেশ গণপরিবহন তথ্য';
     $('services').hidden=view!=='services';
     $('workspace').hidden=!planning;
     $('local').hidden=view!=='local'||!dhaka;

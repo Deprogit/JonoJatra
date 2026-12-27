@@ -88,8 +88,15 @@ test('filterRecords supports district, division, mode, status, saved, and source
   const trainMode = filterRecords(dataset.records, locations, { modeId: 'train' });
   assert.deepEqual(
     trainMode.map((r) => r.id),
-    ['bangladesh-railway-nationwide']
+    ['bangladesh-railway-nationwide', 'dhaka-railway-hubs-br']
   );
+
+  const dhakaLocalOnly = filterRecords(dataset.records, locations, {
+    districtId: 'dhaka',
+    includeNational: false
+  });
+  assert.ok(dhakaLocalOnly.some((r) => r.id === 'dhaka-rapid-pass-dtca'));
+  assert.ok(dhakaLocalOnly.some((r) => r.id === 'dhaka-district-upazilas-portal'));
 
   const savedOnly = filterRecords(dataset.records, locations, {
     onlySaved: true,
@@ -110,7 +117,7 @@ test('computeCoverageSummary reports honest counts including guidance items and 
   assert.equal(summary.verifiedScheduleEntriesCount, 0);
   assert.equal(summary.districtsWithVerifiedRecord, 0);
   assert.equal(summary.countsByStatus.verified, 0);
-  assert.equal(summary.recordsWithVerifiedDateCount, 1);
+  assert.equal(summary.recordsWithVerifiedDateCount, 3);
   assert.ok(summary.guidanceItemsCount >= dataset.records.length);
   assert.equal(summary.divisionBreakdown.length, 8);
 });

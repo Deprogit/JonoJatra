@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#1e293b">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="জনযাত্রা">
-  <title>জনযাত্রা (JonoJatra) — বাংলাদেশ গণপরিবহন তথ্য</title>
+  <meta name="apple-mobile-web-app-title" content="JonoJatra - জনযাত্রা">
+  <title>JonoJatra - জনযাত্রা — বাংলাদেশ গণপরিবহন তথ্য</title>
 
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
@@ -28,7 +28,7 @@
         <div class="brand-text">
           <p class="brand-title">জনযাত্রা <span class="en-sub">(JonoJatra)</span></p>
           <p class="brand-subtitle">
-            <span>অ্যাপ <span id="header-app-version">0.6.3</span></span>
+            <span>অ্যাপ <span id="header-app-version">0.6.4</span></span>
             <span aria-hidden="true">•</span>
             <span>ডেটা হালনাগাদ: <span id="header-data-updated">—</span></span>
           </p>
@@ -66,8 +66,8 @@
         <button id="btn-open-install-guide" class="btn btn-sm" type="button">
           অ্যাপ ইনস্টল / iOS
         </button>
-        <button id="btn-check-update" class="btn btn-sm" type="button">
-          আপডেট যাচাই করুন
+        <button id="btn-check-update" class="btn btn-sm" type="button" data-check-update>
+          ↻ আপডেট যাচাই করুন
         </button>
         <button id="btn-toggle-lang" class="btn btn-sm" type="button" aria-pressed="false" title="ইংরেজি সহায়ক লেবেল চালু বা বন্ধ করুন">
           EN
@@ -106,9 +106,25 @@
     </nav>
     <section id="services" hidden>
       <h1>টিকিট ও যাত্রীসেবা</h1>
-      <p>ভাড়া, সময়সূচি ও টিকিটের জন্য সরকারি সাইটে যান (ইন্টারনেট প্রয়োজন)। জরুরি হেল্পলাইন ও টিপস অফলাইনেও দেখতে পারবেন।</p>
+      <p>ভাড়া, সময়সূচি ও টিকিটের জন্য সরকারি সাইটে যান (ইন্টারনেট প্রয়োজন)। বাংলাদেশ রেলওয়ের রুট ও ভাড়া, জরুরি হেল্পলাইন ও টিপস অফলাইনেও দেখতে পারবেন।</p>
       <div id="operators"></div>
+      <section id="bus-directory" class="rail-directory" aria-labelledby="bus-dir-title"></section>
+      <section id="railway-directory" class="rail-directory" aria-labelledby="rail-dir-title"></section>
       <div id="emergency-help" class="emergency-section" aria-label="জরুরি হেল্পলাইন ও যাত্রী টিপস"></div>
+      <section id="app-update-card" class="app-update-card" aria-labelledby="app-update-card-title">
+        <div class="app-update-card-info">
+          <h2 id="app-update-card-title">অ্যাপ আপডেট ও সংস্করণ</h2>
+          <p class="app-update-meta">
+            অ্যাপ: <strong id="services-app-version">0.6.4</strong>
+            · ডেটাসেট: <strong id="services-dataset-version">—</strong>
+            · হালনাগাদ: <strong id="services-data-updated">—</strong>
+          </p>
+          <p id="services-update-status" class="app-update-status" data-update-status role="status" aria-live="polite">নতুন রুট, ভাড়া বা ফিচার এসেছে কিনা যাচাই করুন।</p>
+        </div>
+        <button id="btn-services-check-update" class="btn btn-primary" type="button" data-check-update>
+          ↻ আপডেট যাচাই করুন
+        </button>
+      </section>
     </section>
     <header id="travel-head" hidden>
       <div id="mode-switch" role="group" aria-label="যাত্রার ধরন">
@@ -395,6 +411,7 @@
         </section>
       </section>
       <section id="metro-safety" aria-label="মেট্রোরেল নিরাপত্তা সতর্কতা"></section>
+      <section id="future-transit" class="future-transit" aria-labelledby="future-transit-title"></section>
       <div class="operator-box">
         <div class="operator">
           <a href="https://dmtcl.gov.bd/pages/static-pages/6922df5a933eb65569e2169f" target="_blank" rel="noopener">ভাড়া ↗</a>
@@ -703,7 +720,7 @@
             <span id="bundled-notice-en" class="en-sub-block"></span>
           </p>
           <div class="version-pills">
-            <span class="version-pill">অ্যাপ সংস্করণ: <strong id="hero-app-version">0.6.3</strong></span>
+            <span class="version-pill">অ্যাপ সংস্করণ: <strong id="hero-app-version">0.6.4</strong></span>
             <span class="version-pill">ডেটাসেট সংস্করণ: <strong id="hero-dataset-version">—</strong></span>
             <span class="version-pill">ডেটা হালনাগাদ: <strong id="hero-data-updated">—</strong></span>
             <span class="version-pill">সর্বশেষ পর্যালোচনা: <strong id="hero-dataset-review">—</strong></span>
@@ -721,7 +738,7 @@
         <strong>জনযাত্রা (JonoJatra)</strong> — অফলাইন-সক্ষম, ব্যাকএন্ড-বিহীন গণপরিবহন তথ্য (বান্ডেল্ড ডেটা, লাইভ নয়)।
         <br>
         <span>
-          অ্যাপ সংস্করণ: <strong id="footer-app-version">0.6.3</strong>
+          অ্যাপ সংস্করণ: <strong id="footer-app-version">0.6.4</strong>
           • ডেটাসেট: <strong id="footer-dataset-version">—</strong>
           • ডেটা হালনাগাদ: <strong id="footer-data-updated">—</strong>
         </span>
@@ -729,6 +746,7 @@
       <div>
         <a href="./PRIVACY.md" lang="en">Privacy</a>
         <a href="./THIRD_PARTY_NOTICES.md" lang="en">Credits</a>
+        <button id="btn-footer-check-update" class="btn btn-sm" type="button" data-check-update>↻ আপডেট যাচাই</button>
         <button id="btn-footer-install"  class="btn btn-sm" type="button">অ্যাপ ইনস্টল / iOS গাইড</button>
       </div>
     </div>
@@ -789,6 +807,10 @@
           <li>একবার অনলাইনে লোড হলে ড্যাশবোর্ড, ৬৪ জেলার তালিকা, উৎস তথ্য ও সংরক্ষিত রেকর্ড অফলাইনেও দেখা যাবে।</li>
           <li>বান্ডেল্ড ডেটা লাইভ নয়; নতুন রিলিজে হালনাগাদ হয়। বহিঃস্থ সরকারি লিংক খুলতে ইন্টারনেট প্রয়োজন।</li>
         </ul>
+        <div class="dialog-update-row">
+          <button id="btn-dialog-check-update" class="btn btn-sm" type="button" data-check-update>↻ আপডেট যাচাই করুন</button>
+          <span id="dialog-update-status" class="app-update-status" data-update-status role="status" aria-live="polite"></span>
+        </div>
       </section>
     </div>
     <div class="dialog-footer">
