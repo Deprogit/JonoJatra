@@ -4,6 +4,25 @@
  * using bundled vector tiles and pre-fetched OSM road geometries.
  */
 
+import networks from '../../data/cities/streets.js';
+
+export function streetEdge(city,a,b,mode='bus'){
+  const key=s=>s?.key??(Number.isInteger(s?.id)?'m'+s.id:null);
+  const net=networks[mode==='metro'?'metro':mode==='walk'?city+'Walk':city];
+  const ids=net?.[1][key(a)+'|'+key(b)];
+  if(!ids)return null;
+  const points=[];
+  for(const i of ids)points.push(...net[0][i].slice(points.length?1:0));
+  return points;
+}
+
+export function focalZoom(rect,initial,zoom,x,y){
+  const unit=initial.u, next=unit*initial.zoom/zoom;
+  const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+  return [zoom,initial.dx+(initial.midX-cx)*unit-(x-cx)*next,
+    initial.dy+(initial.midY-cy)*unit-(y-cy)*next];
+}
+
 const TILE_URL = (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
 const MAX_CACHE = 180;
 const imageCache = new Map();
@@ -60,11 +79,11 @@ function getCachedImage(z, x, y, onReady) {
  * Draws crisp OSM street tiles onto Dhaka's Web Mercator canvas (#streets).
  * World units are zoom-12 pixels (1024 units/tile) anchored at tx0=3074, ty0=1767.
  */
-export function drawCanvasRoadTiles(ctx, { w, h, cx, cy, scale, onLoad }) {
+export function drawCanvasRoadTiles(ctx, { w, h, cx, cy, scale, onLoad, limit=18 }) {
   if (!w || !h || !scale || navigator.onLine === false) return;
   // At scale=1, 1 zoom-12 tile (1024 world units) is 1024 CSS px = 4x a 256px tile => z14.
   const exactZ = 12 + Math.log2(scale * 4 * Math.min(1.5, devicePixelRatio || 1));
-  const z = Math.max(12, Math.min(18, Math.round(exactZ)));
+  const z = Math.max(12, Math.min(limit, Math.round(exactZ)));
   const factor = 2 ** (z - 12);
   const tileWorld = 1024 / factor;
   const leftWorld = cx - w / (2 * scale);
@@ -78,6 +97,7 @@ export function drawCanvasRoadTiles(ctx, { w, h, cx, cy, scale, onLoad }) {
   const maxTy = Math.floor((1767 + bottomWorld / 1024) * factor);
 
   const count = (maxTx - minTx + 1) * (maxTy - minTy + 1);
+  if(count>42&&z>12)return drawCanvasRoadTiles(ctx,{w,h,cx,cy,scale,onLoad,limit:z-1});
   if (count > 42 || count <= 0) return;
 
   const sizePx = tileWorld * scale;
@@ -144,6 +164,7 @@ export function syncSvgRoadTiles(svg, { viewBox, project, minZoom = 9, maxZoom =
   const maxTy = Math.max(0, Math.min(maxIdx, latToTileY(south, z)));
 
   const count = (maxTx - minTx + 1) * (maxTy - minTy + 1);
+  if(count>36&&z>minZoom)return syncSvgRoadTiles(svg,{viewBox,project,minZoom,maxZoom:z-1,active});
   if (count > 36 || count <= 0) {
     layer.replaceChildren();
     return { z, visible: false };
@@ -165,11 +186,12 @@ export function syncSvgRoadTiles(svg, { viewBox, project, minZoom = 9, maxZoom =
       const [x1, y1] = project({ lat: b.south, lon: b.east });
       const img = document.createElementNS(ns, 'image');
       img.dataset.tile = key;
-      img.setAttribute('x', x0.toFixed(2));
-      img.setAttribute('y', y0.toFixed(2));
-      img.setAttribute('width', Math.max(0.1, x1 - x0 + 0.15).toFixed(2));
-      img.setAttribute('height', Math.max(0.1, y1 - y0 + 0.15).toFixed(2));
+      img.setAttribute('x', x0);
+      img.setAttribute('y', y0);
+      img.setAttribute('width', (x1-x0)*1.001);
+      img.setAttribute('height', (y1-y0)*1.001);
       img.setAttribute('preserveAspectRatio', 'none');
+      img.onerror=()=>{img.style.display='none';};
       img.setAttribute('href', TILE_URL(z, tx, ty));
       layer.append(img);
     }
@@ -193,7 +215,8 @@ export function expandRoadPoints(stops, getEdge) {
     const b = stops[i + 1];
     const pts = getEdge(a, b);
     if (pts && pts.length >= 2) {
-      const start = out.length ? 1 : 0;
+      const last=out.at(-1);
+      const start = last&&last.lat===pts[0][0]&&last.lon===pts[0][1]?1:0;
       for (let j = start; j < pts.length; j++) {
         out.push({ lat: pts[j][0], lon: pts[j][1] });
       }
@@ -214,15 +237,13 @@ export async function fetchLiveRoadRoute(a, b, profile = 'driving') {
   const key = `${profile}:${a.lat.toFixed(4)},${a.lon.toFixed(4)}->${b.lat.toFixed(4)},${b.lon.toFixed(4)}`;
   if (liveRouteCache.has(key)) return liveRouteCache.get(key);
   try {
-    const url = `https://router.project-osrm.org/route/v1/${profile}/${a.lon},${a.lat};${b.lon},${b.lat}?overview=simplified&geometries=geojson`;
+    const url = `https://router.project-osrm.org/route/v1/${profile}/${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson`;
     const res = await fetch(url, { signal: AbortSignal.timeout(5000), referrerPolicy: 'no-referrer' });
     if (!res.ok) return null;
     const data = await res.json();
     const coords = data?.routes?.[0]?.geometry?.coordinates;
     if (Array.isArray(coords) && coords.length >= 2) {
       const pts = coords.map(([lon, lat]) => ({ lat, lon }));
-      pts[0] = { lat: a.lat, lon: a.lon };
-      pts[pts.length - 1] = { lat: b.lat, lon: b.lon };
       liveRouteCache.set(key, pts);
       return pts;
     }

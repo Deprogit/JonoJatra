@@ -8,7 +8,7 @@ Use Bangla or English. You can report a stop without writing code. Choose **New 
 
 1. Give the district, service, direction, ordered stops and observation date. Identify uncertain stops and differences on the return journey.
 2. Link the source and state its reuse terms. Submit a link alone if copying rights are unclear. Keep personal observations separate from official records.
-3. Use the [directory update guide](docs/UPDATE_WORKFLOW.md) for official entries. For planner changes, check [source assumptions](docs/MAP_SOURCES.md) and edit [the network](data/bus-network.json). The current router reverses every segment. Report one-way differences for review before adding them.
+3. Use the [directory update guide](docs/UPDATE_WORKFLOW.md) for official entries. For planner changes, check [source assumptions](docs/MAP_SOURCES.md) and edit [the network](data/bus-network.json). For Dhaka services with directional evidence, follow the [direction review procedure](docs/MAP_SOURCES.md#direction-review).
 4. Maintainers check evidence and permissions, test representative journeys, then record the review before merging. Update coverage assertions only when the intended network changes.
 
 জেলা, বাসের নাম, যাত্রার দিক, স্টপের ক্রম, তারিখ ও উৎস দিন। ফেরার পথ ভিন্ন হলে লিখুন। অনুমতি অস্পষ্ট হলে শুধু লিংক দিন। প্রত্যক্ষ অভিজ্ঞতা ও সরকারি তথ্য আলাদা রাখুন।

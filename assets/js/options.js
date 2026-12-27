@@ -155,7 +155,7 @@ export function intercityOptions(a,b,names){
     if(parts.length!==1||parts[0].water)return;
     return {...leg('bus',ac?'এসি বাস':'নন-এসি বাস',x,y,km,min,ac?high:low,via,
       'খোঁজ নিন: '+operators+(ac?'। বিজনেস বা স্লিপার আছে কি না জেনে নিন।':'।'),0),
-      stops:parts[0].stops,geometry:parts[0].geometry,highways};
+      stops:parts[0].stops,geometry:parts[0].geometry,sectionIds:parts[0].sectionIds,highways};
   }
   function train(x,y,index){
     const row=corridor(trains,x,y);
@@ -198,14 +198,14 @@ export function intercityOptions(a,b,names){
     const {parts,highways}=roadRoute(a,b,point);
     for(const ac of [false,true]){
       const legs=[];
-      for(const {water,km,geometry,stops} of parts){
+      for(const {water,km,geometry,sectionIds,stops} of parts){
         const fare=Math.max(60,Math.round(km*(water?3:ac?4:2.5)));
         const name=water?'নৌপথ / ফেরি':ac?'এসি বাসের বাজেট':'বাসের বাজেট';
         const start=stops[0],end=stops.at(-1);
         if(legs.length)legs.push({mode:'transfer',name:start.bn+' · যানবাহন বদল',
           board:start.bn,drop:start.bn,stops:[start],km:0,minutes:45,
           fare:0,high:150,note:'স্থানীয় যানবাহন ও অপেক্ষার জন্য সময় রাখুন।'});
-        legs.push({mode:water?'water':'bus',name,km,geometry,stops,fare,high:Math.ceil(fare*1.45),
+        legs.push({mode:water?'water':'bus',name,km,geometry,sectionIds,stops,fare,high:Math.ceil(fare*1.45),
           minutes:Math.ceil(km/(water?14:32)*60)+30,board:start.bn,drop:end.bn,
           highways:legs.length?[]:highways,
           note:water?'ঘাট, আবহাওয়া ও চলাচল নিশ্চিত করুন।':'পথ ও ভাড়া নমুনা। বাস বদলাতে হতে পারে। কাউন্টারে জেনে নিন।'});

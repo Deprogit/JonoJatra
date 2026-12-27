@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.5 · Detailed routes, train connections and commuter tools
+
+- Search for districts and terminals in Bangla or English, pick a frequent route and jump between the map, fare comparison and directions.
+- Zoom into detailed offline road routes, local walking paths and MRT Line 6. Explore estimated rail alignments for 59 intercity corridors.
+- Check 80 directional train services, weekly closures and overnight connections. Open an SMS draft for train tracking.
+- Plan a group budget, calculate departure or arrival time, compare lower-walking and direct journeys, and add supported local connections to terminals.
+- Use optional GPS reminders before getting off and open Bangla safety guidance from the map.
+
+The train finder uses [Bangladesh Railway timetable 54](docs/TRAVEL.md), effective 10 March 2025. Check current service, prices and seats before travel. Map paths are estimates. Safety tips are general guidance, and GPS reminders can be missed.
+
 ## 0.6.4 · Dhaka–all districts bus & Bangladesh Railway fares, Dhaka future MRT/Monorail, Dhaka govt records & update controls
 
 - Added **all 61 direct highway-connected Dhaka ↔ District bus routes** (`data/intercity/routes.js`) with BRTA-calibrated 2025–26 Non-AC & AC fares, accurate Dhaka departure terminals (`গাবতলী`, `সায়েদাবাদ`, `যাত্রাবাড়ী`, `মহাখালী` in `assets/js/options.js`), major bus operators, and an offline searchable **ঢাকা থেকে সব জেলার বাস রুট ও সর্বশেষ ভাড়া** directory (`#bus-directory`) in the Services tab with division filters and 1-tap map view.

@@ -1,17 +1,21 @@
-const CACHE_VERSION = 'jonojatra-v0.6.4';
+const CACHE_VERSION = 'jonojatra-v0.6.5';
 const PREFIX = 'jonojatra-' + self.registration.scope + ':';
-const CACHE_NAME = PREFIX + CACHE_VERSION + '-local-1';
+const CACHE_NAME = PREFIX + CACHE_VERSION + '-local-5';
 const MAPS = ['./data/district-map.json', './data/dhaka.json'];
 const PRECACHE_URLS = [
   './',
   './index.html',
   './offline.html',
   './THIRD_PARTY_NOTICES.md',
+  './docs/BUS-LICENSE.txt',
   './PRIVACY.md',
   './manifest.webmanifest',
   './assets/css/styles.css',
   './assets/css/travel.css',
   './assets/js/compare.js',
+  './assets/js/planning.js',
+  './assets/js/planner-ux.js',
+  './data/intercity/timetable.js',
   './assets/js/options.js',
   './assets/js/map-tiles.js',
   './assets/js/safety.js',
@@ -23,9 +27,14 @@ const PRECACHE_URLS = [
   './data/intercity/routes.js',
   './assets/js/road-map.js',
   './data/intercity/roads.js',
+  './data/intercity/road-detail.js',
+  './data/intercity/rail.js',
+  './data/cities/streets.js',
   './assets/js/app.js',
   './assets/js/navigation.js',
   './assets/js/trips.js',
+  './assets/js/commute.js',
+  './assets/js/connections.js',
   './assets/js/router.js',
   './assets/js/gps.js',
   './assets/js/metro.js',

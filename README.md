@@ -4,11 +4,19 @@
 
 JonoJatra is a Bangla-first public transport planner for Bangladesh. Compare bus and metro journeys in Dhaka, explore all 64 districts and find links to operator services. The app runs in your browser and can work offline after the first successful load.
 
-Use **লোকাল** for Dhaka or the sample networks in Rajshahi, Chattogram, Sylhet and Khulna. The city selection persists on this device. Switch to **আন্তঃজেলা** for district and terminal search, fare ranges, connections and map comparisons. Try Rajshahi to Chattogram, Rajshahi to Dhaka or Dhaka to Cox’s Bazar. [Travel data and assumptions](docs/TRAVEL.md) explains the sample corridors and distance-based fallback for other pairs.
+Use **লোকাল** for Dhaka or the sample networks in Rajshahi, Chattogram, Sylhet, Khulna, Barishal, Rangpur and Mymensingh. The city selection persists on this device. Switch to **আন্তঃজেলা** for district and terminal search, fare ranges, connections and map comparisons. Try Rajshahi to Chattogram, Rajshahi to Dhaka or Dhaka to Cox’s Bazar. [Travel data and assumptions](docs/TRAVEL.md) explains the sample corridors and distance-based fallback for other pairs.
 
-**Public beta candidate v0.6.1** covers 26 selected bus services and 16 MRT Line 6 stations across 107 planning points. Try Mirpur 1 → Motijheel and switch between the fastest route and the cheaper direct bus.
+**Public beta v0.6.5** covers 26 selected bus services and 16 MRT Line 6 stations across 107 planning points. Try Mirpur 1 → Motijheel and switch between the fastest route and the cheaper direct bus.
 
-Times, fares and walking distances are estimates. The network assumes reversible routes and may omit stops. Confirm current operations with the operator. District boundaries and links do not establish nationwide routing or verified timetables. External services need internet access. See [privacy](PRIVACY.md) before sharing a trip.
+Times, fares and walking distances are estimates. Bus directions without explicit evidence are assumed reversible and can omit stops. Confirm current operations with the operator. District boundaries and links do not establish nationwide routing or verified timetables. External services need internet access. See [privacy](PRIVACY.md) before sharing a trip.
+
+## Plan a daily trip
+
+In Dhaka, use **কম হাঁটা** to prioritize estimated walking distance or **সরাসরি যান** for a single ride. Access walks are still possible. **ফেরার পথ দেখুন** searches in the other direction. **আমার যাতায়াত** combines pinned places, saved routes and a commuting budget. Set a target arrival time to include preparation and extra transfer minutes.
+
+During guidance, enable GPS and **নামার আগে সংকেত** to get a proximity warning for the current ride. Keep the app visible, advance through the steps and confirm the stop yourself. Select a suggested nearby stop to replan from there. Alerts depend on the device and can be missed.
+
+Under passenger services, open **যাত্রার তথ্য ও অফলাইন প্যাকেজ** for coverage, approximate terminal searches and downloadable city JSON references. The app still updates its own cache automatically. In intercity planning, expand **টার্মিনাল পর্যন্ত ও পরের পথ** to add local legs where names match. The combined budget only includes selected segments and excludes additional terminal buffers.
 
 ## Run locally
 
@@ -18,7 +26,7 @@ From a checkout with Node.js 22.13 or newer, run `npm run dev` and open [localho
 
 Open the app online and wait for the check mark confirming both maps are stored. Use **আবার চেষ্টা করুন** to retry an interrupted download. Reconnecting also retries missing layers. Clearing browser data or losing cached files requires another online visit.
 
-Under **এলাকা**, select a district to see its boundary and directory coverage. Choose Dhaka and **ঢাকার বাস ও মেট্রো দেখুন** to open all 107 planning points. Use the map menu to isolate a bus service or MRT Line 6, zoom in and tap a stop to see connecting services. Select **যাত্রাপথ** to return to your itinerary. Lines connect listed stops and do not trace exact streets or tracks.
+Under **এলাকা**, select a district to see its boundary and directory coverage. Choose Dhaka and **ঢাকার বাস ও মেট্রো দেখুন** to open all 107 planning points. Use the map menu to isolate a bus service or MRT Line 6, zoom in and tap a stop to see connecting services. Select **যাত্রাপথ** to return to your itinerary. Detailed paths use mapped streets and tracks where available. Actual operator routes and boarding points can differ.
 
 ## Plan a metro trip
 

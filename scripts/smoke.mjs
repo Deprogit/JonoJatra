@@ -33,12 +33,30 @@ try {
   browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || undefined });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
+  async function checkSafety(map){
+    await page.locator('#'+map+' .map-safety').click();
+    const dialog=page.locator('#map-safety-dialog');
+    await dialog.waitFor();
+    assert.equal(await dialog.locator('a[href="tel:999"]').count(),1);
+    assert.match(await dialog.innerText(),/ডাকাতি/);
+    if(map==='area-plan')assert.match(await dialog.locator('#safety-context').innerText(),/রাজশাহী.*চট্টগ্রাম/);
+    await dialog.locator('button').click();
+  }
   async function preview(name){
     if(!process.env.TRAVEL_PREVIEW)return;
     for(const [width,height] of [[1360,890],[390,844]]){
       await page.setViewportSize({width,height});
       await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' overflows viewport');
+      if(name==='inter'){
+        for(const pin of ['start','finish']){
+          const visible=await page.locator('#area-plan .'+pin+' circle:not(.hit-ring)').evaluate(circle=>{
+            const r=circle.getBoundingClientRect();
+            return circle.parentElement.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+          });
+          assert.ok(visible,pin+' covered at '+width);
+        }
+      }
       await page.screenshot({path:'test-results/'+name+width+'.png'});
     }
   }
@@ -65,8 +83,31 @@ try {
   await page.locator('#map-restore-panel').click();
   assert.equal(await page.locator('#workspace').getAttribute('data-map-expanded'), 'false');
   await preview('dhaka');
+  await checkSafety('city');
   await page.locator('#vehicle').selectOption('transit');
   await page.locator('#choices').getByText('৫৭ মিনিট').waitFor();
+  await page.locator('#direct-only').check();
+  assert.equal(await page.locator('#legs details.bus').count(),1);
+  assert.equal(await page.locator('#legs details.metro').count(),0);
+  await page.locator('#preference').selectOption('walk');
+  assert.match(await page.locator('#choices').innerText(),/হাঁটা/);
+  await page.locator('#daily summary').click();
+  await page.locator('#month-days').fill('20');
+  assert.match(await page.locator('#daily-cost').innerText(),/মাসে/);
+  await page.locator('#daily summary').click();
+  await page.locator('#correction summary').click();
+  await page.locator('#issue-text').fill('test draft');
+  await page.locator('#return-trip').click();
+  assert.match(await page.locator('#from-place').inputValue(),/মতিঝিল/);
+  await page.locator('#return-trip').click();
+  assert.equal(await page.locator('#issue-text').inputValue(),'test draft');
+  await page.locator('#clear-report').click();
+  await page.locator('#correction summary').click();
+  await page.locator('#easy-mode').check();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await page.locator('#easy-mode').uncheck();
+  await page.locator('#direct-only').uncheck();
+  await page.locator('#preference').selectOption('minutes');
   await page.locator('#traffic').selectOption('heavy');
   await page.locator('#totals').getByText(/৬৫ মিনিট/).waitFor();
   await page.locator('#traffic').selectOption('normal');
@@ -103,6 +144,18 @@ try {
   assert.equal(await page.locator('#to-place').inputValue(), 'মতিঝিল');
   await page.locator('#vehicle').selectOption('transit');
   await page.locator('#choices').getByText('৫৭ মিনিট').waitFor();
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({latitude:23.8084,longitude:90.3682,accuracy:10});
+  await page.locator('#go-route').click();
+  await page.locator('#arrival-alert').check();
+  await page.locator('#follow').click();
+  await page.locator('#arrival-status').getByText(/কাছাকাছি/).waitFor();
+  await page.locator('#recover-stop button').click();
+  assert.match(await page.locator('#from-place').inputValue(),/মিরপুর ১০/);
+  assert.equal(await page.locator('#to-place').inputValue(),'মতিঝিল');
+  assert.equal(await page.locator('#live-step').isVisible(),false);
+  await page.locator('#from-place').fill('Mirpur 1');
+  await page.locator('#from-place').press('Enter');
   await page.locator('#rail-type').click();
   assert.equal(await page.locator('#origin').inputValue(),'12');
   assert.equal(await page.locator('#destination').inputValue(),'5');
@@ -169,6 +222,7 @@ try {
   await page.locator('#sample-point-info .place-actions button').first().waitFor();
   await page.locator('#sample-point-info .place-close').click();
   await preview('raj');
+  await checkSafety('sample-map');
   await page.reload();
   assert.equal(await page.locator('#sample-from').inputValue(),'14');
   assert.equal(await page.locator('#sample-to').inputValue(),'9');
@@ -207,29 +261,91 @@ try {
   assert.equal(await page.locator('#start-district').inputValue(),'');
   assert.equal(await page.locator('#end-district').inputValue(),'');
   assert.equal(await page.locator('#inter-options .primary-offer').count(),0);
-  await page.locator('#start-district').selectOption('rajshahi');
+  await preview('empty');
+  await page.locator('#district-quick .pair-shortcut').first().click();
+  assert.equal(await page.locator('#find-from').inputValue(),'রাজশাহী');
+  assert.equal(await page.locator('#find-to').inputValue(),'চট্টগ্রাম');
+  await page.locator('#district-quick button').first().click();
+  assert.equal(await page.locator('#start-district').inputValue(),'');
+  await page.locator('#find-from').fill('unknown-district');
+  assert.match(await page.locator('#from-results').innerText(),/পাওয়া যায়নি/);
+  await page.locator('#find-from').press('Escape');
+  assert.equal(await page.locator('#find-from').getAttribute('aria-expanded'),'false');
+  await page.locator('#find-from').fill('rajshahi');
+  await page.locator('#find-from').press('ArrowDown');
+  await page.locator('#find-from').press('Enter');
+  assert.equal(await page.locator('#start-district').inputValue(),'rajshahi');
   await page.locator('#end-district').selectOption('chattogram');
   const road=page.locator('#area-plan .route-stroke.bus');
   assert.ok(await road.evaluate(el=>el.points.numberOfItems)>200);
+  await page.evaluate(()=>window.scrollTo(0,0));
   await preview('inter');
+  await page.locator('#trip-jumps [data-jump=options]').click();
+  await page.waitForFunction(()=>document.activeElement.id==='inter-options');
+  if(process.env.TRAVEL_PREVIEW){
+    await page.locator('#inter-options').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    await page.screenshot({path:'test-results/choices.png'});
+  }
+  await page.locator('#trip-jumps [data-jump=map]').click();
+  await checkSafety('area-plan');
   const routeWidth=()=>page.locator('#area-plan svg').evaluate(el=>el.viewBox.baseVal.width);
   const initialWidth=await routeWidth();
   await page.locator('#area-plan [data-zoom]').first().click();
   assert.ok(await routeWidth()<initialWidth);
+  const streetScale=await page.locator('#area-plan').evaluate(map=>{
+    const plus=map.querySelector('[data-zoom]');
+    for(let i=0;i<34;i++)plus.click();
+    const svg=map.querySelector('svg');
+    return svg.viewBox.baseVal.width/svg.clientWidth;
+  });
+  assert.ok(streetScale<.006&&streetScale>.004,'street-level zoom');
   await page.locator('#area-plan [data-fit]').click();
   assert.equal(await routeWidth(),initialWidth);
+  const clock=page.locator('#inter-clock');
+  await clock.locator('summary').click();
+  await clock.locator('[name=people]').selectOption('3');
+  await clock.locator('[name=return]').selectOption('both');
+  await clock.locator('[name=direction]').selectOption('finish');
+  await clock.locator('[name=clock]').fill('01:00');
+  assert.match(await clock.locator('output').innerText(),/আগের দিন/);
+  const previousCost=await clock.locator('summary').innerText();
+  const board=page.locator('#train-board');
+  await board.locator(':scope > summary').click();
+  await board.locator('[name=date]').fill('2026-12-29');
+  await board.locator('[name=after]').fill('23:00');
+  assert.equal(await board.locator('.train-row').count(),1);
+  await board.locator('.train-row details summary').click();
+  assert.match(await board.locator('.train-row details').innerText(),/ফেনী.*১২:০০/);
+  await board.locator('.train-row details summary').click();
+  assert.match(await board.locator('.train-row').innerText(),/ধূমকেতু.*৭৭০/s);
+  assert.equal(await board.locator('a[href^="sms:"]').last().getAttribute('href'),'sms:16318?body=TR%20704');
+  if(process.env.TRAVEL_PREVIEW){
+    await board.scrollIntoViewIfNeeded();
+    await page.screenshot({path:'test-results/timetable.png'});
+  }
+  await board.locator(':scope > summary').click();
   await page.locator('#inter-options .tier-0.primary-offer').click();
+  await page.locator('#connections summary').click();
+  await page.locator('#connections select').nth(1).selectOption('s0');
+  assert.match(await page.locator('#connections [aria-live]').innerText(),/কাশিয়াডাঙ্গা/);
+  await page.locator('#connections summary').click();
+  assert.equal(await clock.locator('[name=people]').inputValue(),'3');
+  assert.notEqual(await clock.locator('summary').innerText(),previousCost);
   assert.equal(await page.locator('#area-plan .route-stroke.train').count(),2);
+  assert.ok(await page.locator('#area-plan .route-stroke.train').first().evaluate(el=>el.points.numberOfItems>200));
   assert.equal(await page.locator('#area-plan .via').count(),1);
   await page.locator('#inter-options .tier-1.primary-offer').click();
   assert.match(await page.locator('#inter-panel').innerText(),/বিমান/);
   assert.equal(await page.locator('#area-plan .via').count(),1);
+  await page.locator('#save-pair').click();
+  assert.match(await page.locator('#inter-panel').innerText(),/বিমান/);
+  await page.locator('#save-pair').click();
   await page.locator('#find-to').fill('Kamalapur');
   await page.locator('#find-to').press('Enter');
   assert.equal(await page.locator('#end-district').inputValue(),'dhaka');
   await page.locator('#swap-district').click();
   await page.locator('#find-to').fill('কক্সবাজার');
-  await page.locator('#find-to').press('Enter');
+  await page.locator('#to-results-coxs-bazar').click();
   assert.equal(await page.locator('#end-district').inputValue(),'coxs-bazar');
   assert.equal(await page.locator('#start-district').inputValue(),'dhaka');
   await page.reload();
@@ -294,6 +410,12 @@ try {
   await recovery.locator('#rail-search').fill('পঞ্চগড়');
   await recovery.locator('#railway-directory .rail-route-card').first().getByText(/পঞ্চগড়/).waitFor();
   await recovery.locator('#app-update-card').waitFor({ state: 'visible' });
+  await recovery.locator('#coverage > summary').click();
+  await recovery.locator('#coverage a').first().waitFor();
+  assert.equal(await recovery.locator('#coverage a').count(),8);
+  await recovery.locator('#coverage input').fill('Kamalapur');
+  assert.match(await recovery.locator('.terminal-list').innerText(),/কমলাপুর/);
+  await recovery.locator('#coverage > summary').click();
   await recovery.locator('#btn-services-check-update').click();
   await recovery.locator('#services-update-status').getByText(/সর্বশেষ সংস্করণ/).waitFor();
   simulateSwUpdate = true;

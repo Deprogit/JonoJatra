@@ -41,6 +41,25 @@ export function busEstimate(km, traffic = 'normal') {
   return { km, fare, ride, wait: 10, minutes: ride + 10 };
 }
 
+// Legacy entries are estimates in both directions. Explicit entries are exhaustive.
+export function directions([name,keys,services]) {
+  const rows=services ?? [{stops:keys},{stops:[...keys].reverse()}];
+  if(!Array.isArray(rows)||!rows.length)throw new Error('Missing directions for '+name);
+  for(const row of rows){
+    if(!Array.isArray(row.stops)||row.stops.length<2||new Set(row.stops).size!==row.stops.length)
+      throw new Error('Invalid stop sequence for '+name);
+    if(row.source!=null||row.reviewed!=null){
+      if(typeof row.source!=='string'||!row.source.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(row.reviewed)||
+        !Number.isFinite(Date.parse(row.reviewed))||new Date(row.reviewed).toISOString().slice(0,10)!==row.reviewed)
+        throw new Error('Invalid review for '+name);
+    }
+  }
+  return rows.map(row=>({
+    name, keys:row.stops,
+    review:row.source && row.reviewed ? {source:row.source,date:row.reviewed} : null
+  }));
+}
+
 export function network(data) {
   const stops = new Map(stations.map(s => ['m' + s.id, { ...s, key: 'm' + s.id }]));
   for (const [key, [bn, en, lat, lon]] of Object.entries(data.stops)) {
@@ -48,9 +67,9 @@ export function network(data) {
   }
   const edges = new Map([...stops.keys()].map(key => [key, []]));
   const metro = stations.map(s => 'm' + s.id);
-  for (const [name, keys] of [['MRT Line 6', metro], ...data.lines]) {
-    const rail = keys === metro;
-    for (const sequence of [keys, [...keys].reverse()]) {
+  for (const entry of [['MRT Line 6', metro], ...data.lines]) {
+    const rail = entry[1] === metro;
+    for (const {name,keys:sequence,review} of directions(entry)) {
       const line = sequence.map(key => stops.get(key));
       for (let i = 0; i < line.length - 1; i++) {
         let km = 0;
@@ -59,7 +78,7 @@ export function network(data) {
           const estimate = rail ? metroEstimate(line[i].id, line[j].id) : busEstimate(km);
           edges.get(line[i].key).push({
             name, mode: rail ? 'metro' : 'bus', stops: line.slice(i, j + 1),
-            direction: line.at(-1), ...estimate
+            direction: line.at(-1), review, ...estimate
           });
         }
       }
@@ -87,13 +106,14 @@ function access(net, place) {
 
 function extend(prev, leg, change = 0) {
   return {
+    walkKm: prev.walkKm + (leg.mode === 'walk' ? leg.km : 0),
     legs: [...prev.legs, leg], fare: prev.fare + leg.fare,
     minutes: prev.minutes + leg.minutes + change, changes: prev.changes + (change ? 1 : 0)
   };
 }
 
 function dominates(a, b) {
-  return a.minutes <= b.minutes && a.fare <= b.fare && a.changes <= b.changes;
+  return a.walkKm <= b.walkKm && a.minutes <= b.minutes && a.fare <= b.fare && a.changes <= b.changes;
 }
 
 // Preserve intermediate time/fare tradeoffs. Equivalent costs use the first path.
@@ -105,15 +125,15 @@ function insert(list, trip) {
   list.push(trip);
 }
 
-export function findTrips(net, from, to, mode = 'all', traffic = 'normal') {
+export function findTrips(net, from, to, mode = 'all', traffic = 'normal', {directOnly=false,lessWalking=false}={}) {
   if (!from || !to || distance(from, to) < 0.015) return [];
   const ends = new Set(access(net, to).map(s => s.key));
-  const blank = { legs: [], minutes: 0, fare: 0, changes: 0 };
+  const blank = { walkKm: 0, legs: [], minutes: 0, fare: 0, changes: 0 };
   const results = [];
   let frontier = access(net, from).map(s =>
     s.key === from.key ? blank : extend(blank, walk(from, s)));
 
-  for (let round = 0; round < 3 && frontier.length; round++) {
+  for (let round = 0; round < (directOnly ? 1 : 3) && frontier.length; round++) {
     const next = new Map();
     for (const prev of frontier) {
       const last = prev.legs.at(-1);
@@ -134,7 +154,7 @@ export function findTrips(net, from, to, mode = 'all', traffic = 'normal') {
           if (ends.has(end.key)) {
             insert(results, end.key === to.key ? trip : extend(trip, walk(end, to)));
           }
-          if (round === 2 || end.key === to.key) continue;
+          if (directOnly || round === 2 || end.key === to.key) continue;
           // Incoming service determines the next legal boarding.
           const key = end.key + ':' + leg.name;
           if (!next.has(key)) next.set(key, []);
@@ -144,5 +164,5 @@ export function findTrips(net, from, to, mode = 'all', traffic = 'normal') {
     }
     frontier = [...next.values()].flat();
   }
-  return results.sort((a, b) => a.minutes - b.minutes || a.fare - b.fare || a.changes - b.changes);
+  return results.sort((a, b) => (lessWalking ? a.walkKm-b.walkKm : 0) || a.minutes - b.minutes || a.fare - b.fare || a.changes - b.changes);
 }
