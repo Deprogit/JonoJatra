@@ -1,10 +1,68 @@
 import { setupTrips } from './trips.js';
+import {setupMetroBoard} from './metro.js';
+import {setupTravel} from './compare.js';
+import {renderMetroSafety} from './safety.js';
+import {cities} from '../../data/cities/local.js';
+import {distance} from './router.js';
 import {navigation,services} from './navigation.js';
 import {toBengaliDigits as bn} from './data-engine.js';
-import {readRaw,writeRaw} from './storage.js';
-import {stations,route,nearest,coverage} from './journey.js';
+import {
+  readRaw,
+  writeRaw,
+  getLastMetroTrip,
+  setLastMetroTrip,
+  getLastIntercityTrip,
+  setLastIntercityTrip
+} from './storage.js';
+import {track,tracking,stopGPS,nearby,nearbyText,formatDistance} from './gps.js';
+import {stations,route,coverage} from './journey.js';
 
 const $ = id => document.getElementById(id);
+
+function monitorMaps() {
+  const status=$('map-status'), retry=$('map-retry');
+  let pending, port;
+  function unavailable(){
+    status.textContent='অফলাইন মানচিত্র নিশ্চিত করা যায়নি।';
+    retry.hidden=false;
+    retry.disabled=false;
+  }
+  function check(repair=false){
+    clearTimeout(pending);
+    port?.close();
+    const worker=navigator.serviceWorker?.controller;
+    if(!worker){
+      if(repair)navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(r=>r.update()).catch(unavailable);
+      pending=setTimeout(unavailable,12000);
+      return;
+    }
+    retry.disabled=true;
+    if(repair)status.textContent='মানচিত্র সংরক্ষণ হচ্ছে…';
+    const channel=new MessageChannel();
+    port=channel.port1;
+    pending=setTimeout(()=>{channel.port1.close();unavailable();},15000);
+    channel.port1.onmessage=({data:[districts,streets]})=>{
+      clearTimeout(pending);
+      channel.port1.close();
+      retry.hidden=districts&&streets;
+      retry.disabled=false;
+      status.textContent=retry.hidden?'✓ অফলাইনে প্রস্তুত · ঢাকা ও ৬৪ জেলার মানচিত্র':
+        'অফলাইনে নেই · '+[!districts&&'জেলা',!streets&&'ঢাকার রাস্তা'].filter(Boolean).join(', ');
+      if(districts||streets)window.dispatchEvent(new Event('maps-ready'));
+    };
+    worker.postMessage({type:'map-status',retry:repair},[channel.port2]);
+  }
+  if(!navigator.serviceWorker){
+    status.textContent='এই ব্রাউজারে অফলাইন মানচিত্র সংরক্ষণ সম্ভব নয়।';
+    return;
+  }
+  retry.onclick=()=>check(true);
+  navigator.serviceWorker.addEventListener('controllerchange',()=>check());
+  window.addEventListener('online',()=>check(true));
+  window.addEventListener('offline',()=>check());
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+  check();
+}
 function button(text,action) {
   const el=document.createElement('button');
   el.className='btn';
@@ -21,8 +79,12 @@ function planner(open) {
       pair.length===2 && route(...pair).length);
   } catch { saved=[]; }
   const nav=navigation(select);
-  const pair=()=>[Number(from.value),Number(to.value)];
+  const parseId=v=>v===''?null:Number(v);
+  const pair=()=>[parseId(from.value),parseId(to.value)];
+  const board=setupMetroBoard(pair,select);
+  let previousPair=[null,null];
   const index=()=>saved.findIndex(item=>item.join()===pair().join());
+  for(const field of [from,to]) field.add(new Option('— স্টেশন বাছুন —',''));
   for(const s of stations) {
     for(const field of [from,to]) field.add(new Option(s.bn,s.id));
     const link=document.createElement('a');
@@ -34,25 +96,42 @@ function planner(open) {
     $('references').append(link);
   }
   function stationNames() {
-    for(const field of [from,to])for(const s of stations) field.options[s.id].textContent=s.bn+(document.body.classList.contains('show-en')?' · '+s.en:'');
+    for(const field of [from,to])for(const s of stations) field.options[s.id+1].textContent=s.bn+(document.body.classList.contains('show-en')?' · '+s.en:'');
   }
   stationNames();
   $('btn-toggle-lang').addEventListener('click',stationNames);
   $('references').prepend('স্থানাঙ্ক আনুমানিক · Wikipedia / © OpenStreetMap contributors (ODbL) ');
-  function select(a,b) {
-    from.value=a;
-    to.value=b;
+  function select(a,b,persist=true) {
+    const norm=v=>Number.isInteger(v)&&stations[v]?v:null;
+    a=norm(a);
+    b=norm(b);
+    if(a!==null&&b!==null&&a===b) {
+      if(previousPair[0]!==previousPair[1]) [a,b]=[previousPair[1],previousPair[0]];
+      else b=null;
+    }
+    from.value=a===null?'':String(a);
+    to.value=b===null?'':String(b);
+    if(persist)setLastMetroTrip(a,b);
     draw();
   }
   function draw() {
-    const path=route(...pair());
+    const [a,b]=pair();
+    previousPair=[a,b];
+    const path=route(a,b);
     nav.update(path);
+    board.render();
+    if(!$('metro').hidden && location.hash.startsWith('#view=metro')){
+      const hp=new URLSearchParams({view:'metro'});
+      if(a!==null)hp.set('from',a);
+      if(b!==null)hp.set('to',b);
+      history.replaceState(null,'','#'+hp.toString());
+    }
     $('save-trip').disabled=!path.length;
     $('save-trip').setAttribute('aria-pressed',String(index()>=0));
     $('save-trip').querySelector('span').textContent=index()<0?'সংরক্ষণ':'সংরক্ষিত';
     $('trip-summary').textContent=path.length ?
       bn(path.length-1)+' স্টপ · '+(path[0].id<path.at(-1).id?'মতিঝিল':'উত্তরা উত্তর')+' অভিমুখে' :
-      'আলাদা দুটি স্টেশন বেছে নিন।';
+      (a===null||b===null?'শুরু ও গন্তব্য স্টেশন বেছে নিন।':'আলাদা দুটি স্টেশন বেছে নিন।');
     const box=$('journeys');
     if(!saved.length){
       const empty=document.createElement('div');
@@ -89,8 +168,8 @@ function planner(open) {
       }));
     }
   }
-  from.onchange=to.onchange=draw;
-  $('swap').onclick=()=>select(+to.value,+from.value);
+  from.onchange=to.onchange=()=>select(...pair());
+  $('swap').onclick=()=>select(...pair().reverse());
   $('save-trip').onclick=()=>{
     if(index()>=0) saved.splice(index(),1);
     else saved.push(pair());
@@ -98,37 +177,52 @@ function planner(open) {
     draw();
     window.dispatchEvent(new Event('jonojatra-saved-changed'));
   };
-  $('nearby').onclick=()=>{
-    const result=$('near-result');
-    const fail=()=>{
-      result.textContent='অবস্থান পাওয়া যায়নি। তালিকা থেকে স্টেশন বেছে নিন।';
-      $('nearby').disabled=false;
-    };
-    if(!navigator.geolocation) return fail();
-    $('nearby').disabled=true;
-    result.textContent='অবস্থান খোঁজা হচ্ছে…';
-    navigator.geolocation.getCurrentPosition(({coords})=>{
-      $('nearby').disabled=false;
-      nav.locate({lat:coords.latitude,lon:coords.longitude});
-      const options=nearest(coords.latitude,coords.longitude).slice(0,3);
-      result.textContent='সরাসরি আনুমানিক দূরত্ব · অবস্থানের নির্ভুলতা ±'+bn(Math.round(coords.accuracy))+' মিটার';
-      for(const s of options) result.append(button(s.bn+' · '+bn(s.km.toFixed(2))+' কিমি',()=>{
-        select(s.id,+to.value);
-        result.replaceChildren();
-      }));
-    },fail,{timeout:10000});
+  const nearbyButton=$('nearby'),result=$('near-result');
+  nearbyButton.onclick=()=>{
+    if(tracking(nearbyButton))return stopGPS();
+    const note=document.createElement('span');
+    const buttons=new Map();
+    nearbyButton.textContent='GPS বন্ধ করুন';
+    track(nearbyButton,point=>{
+      const matches=nearby(point,stations,3);
+      nav.locate(point,matches.map(m=>m.stop));
+      note.textContent=nearbyText(point,matches);
+      const rows=matches.map(({stop,km})=>{
+        if(!buttons.has(stop.id))buttons.set(stop.id,button('',()=>{
+          stopGPS();
+          select(stop.id,pair()[1]);
+        }));
+        const b=buttons.get(stop.id);
+        b.textContent=stop.bn+' · '+formatDistance(km);
+        return b;
+      });
+      if(result.children.length!==rows.length+1||rows.some((b,i)=>result.children[i+1]!==b)){
+        result.replaceChildren(note,...rows);
+      }
+    },text=>{
+      nav.locate(null);
+      note.textContent=text;
+      result.replaceChildren(note);
+    },()=>{
+      nav.locate(null);
+      nearbyButton.textContent='কাছের স্টেশন · GPS';
+      result.replaceChildren();
+    });
   };
-  select(0,15);
-  return {select,city:nav.city};
+  const [savedFrom,savedTo]=getLastMetroTrip();
+  select(savedFrom,savedTo,false);
+  renderMetroSafety($('metro-safety'));
+  return {select,city:nav.city,board};
 }
 
-function intercity(locations,records,open,choose) {
+function intercity(locations,records,open,choose,travel) {
   const start=$('start-district'), end=$('end-district');
   const key='jonojatra.district-trips.1';
   const districts=new Map(locations.districts.map(d=>[d.id,d]));
   const name=id=>districts.get(id).nameBn;
+  for(const field of [start,end]) field.add(new Option('— জেলা বাছুন —',''));
   for(const d of locations.districts) {
-    for(const field of [start,end]) field.add(new Option(d.nameBn+' · '+d.nameEn,d.id));
+    for(const field of [start,end]) field.add(new Option(d.nameBn,d.id));
   }
   let saved=[];
   try {
@@ -146,20 +240,22 @@ function intercity(locations,records,open,choose) {
     $('pair-links').append(a);
   }
   const index=()=>saved.findIndex(([a,b])=>a===start.value && b===end.value);
-  function select(a,b) {
-    start.value=a;
-    end.value=b;
+  function select(a,b,persist=true) {
+    start.value=districts.has(a)?a:'';
+    end.value=districts.has(b)?b:'';
+    if(persist)setLastIntercityTrip(start.value,end.value);
     draw();
   }
   function draw() {
     const a=start.value,b=end.value;
-    $('district-directions').hidden=a===b;
-    $('district-directions').href='https://www.google.com/maps/dir/?api=1&travelmode=transit&origin='+encodeURIComponent(districts.get(a).nameEn+', Bangladesh')+'&destination='+encodeURIComponent(districts.get(b).nameEn+', Bangladesh');
-    $('pair-info').hidden=$('save-pair').disabled=$('share-pair').disabled=a===b;
+    const valid=Boolean(a&&b&&a!==b);
+    $('district-directions').hidden=!valid;
+    $('pair-info').hidden=$('save-pair').disabled=$('share-pair').disabled=!valid;
     highlightDistricts();
-    $('pair-title').textContent=a===b?'আলাদা দুটি জেলা বেছে নিন':name(a)+' → '+name(b);
+    travel.renderPair();
+    $('pair-title').textContent=!a||!b?'শুরু ও গন্তব্য জেলা বেছে নিন':a===b?'আলাদা দুটি জেলা বেছে নিন':name(a)+' → '+name(b);
     $('save-pair').textContent=index()<0?'☆ যাত্রা সংরক্ষণ':'★ সংরক্ষিত (সরান)';
-    $('pair-areas').replaceChildren(...[a,b].map(id=>button(name(id)+' →',()=>{
+    $('pair-areas').replaceChildren(...[a,b].filter(Boolean).map(id=>button(name(id)+' →',()=>{
       open('explore');
       choose(id);
     })));
@@ -202,25 +298,39 @@ function intercity(locations,records,open,choose) {
   function highlightDistricts() {
     const plan=$('area-plan');
     const local=!$('local').hidden;
-    plan.querySelector('h2').textContent=local?'বাংলাদেশ':name(start.value)+' → '+name(end.value);
-    plan.querySelectorAll('path').forEach(p=>{
-      p.classList.toggle('depart',!local && p.dataset.id===start.value);
-      p.classList.toggle('arrive',!local && p.dataset.id===end.value);
+    const a=start.value,b=end.value;
+    plan.querySelector('h2').textContent=local||!a||!b?'বাংলাদেশ':name(a)+' → '+name(b);
+    plan.querySelectorAll('path[data-id]').forEach(p=>{
+      p.classList.toggle('depart',!local && Boolean(a) && p.dataset.id===a);
+      p.classList.toggle('arrive',!local && Boolean(b) && p.dataset.id===b);
     });
   }
   const copyMap=()=>{
     const svg=$('area-plan').querySelector('svg');
+    const route=svg.querySelector('.route-drawing');
+    svg.replaceChildren();
     for(const path of $('map').querySelectorAll('path')) {
       const item=path.cloneNode(true);
       item.removeAttribute('class');
-      item.onclick=()=>{if($('local').hidden) select(start.value,item.dataset.id);else {open('explore');choose(item.dataset.id);}};
+      item.removeAttribute('tabindex');
+      item.removeAttribute('role');
+      item.onclick=()=>{
+        if($('local').hidden) {
+          if(!start.value) select(item.dataset.id,end.value);
+          else select(start.value,item.dataset.id);
+        } else {
+          open('explore');
+          choose(item.dataset.id);
+        }
+      };
       svg.append(item);
     }
+    if(route)svg.append(route);
     highlightDistricts();
   };
   $('area-plan').addEventListener('map-ready',copyMap);
   $('area-plan').addEventListener('refresh-map',highlightDistricts);
-  start.onchange=end.onchange=draw;
+  start.onchange=end.onchange=()=>{setLastIntercityTrip(start.value,end.value);draw();};
   $('swap-district').onclick=()=>select(end.value,start.value);
   $('save-pair').onclick=()=>{
     if(index()>=0) saved.splice(index(),1);
@@ -232,13 +342,13 @@ function intercity(locations,records,open,choose) {
   window.addEventListener('jonojatra-plan-district',e=>{
     const targetId=e.detail;
     if(!targetId||!districts.has(targetId))return;
-    const fromId=targetId==='dhaka'?'chattogram':'dhaka';
+    const fromId=start.value&&start.value!==targetId?start.value:'';
     select(fromId,targetId);
     open('intercity');
   });
   $('share-pair').onclick=async()=>{
     const a=start.value,b=end.value;
-    if(a===b)return;
+    if(!a||!b||a===b)return;
     const mapsLink=$('district-directions').href;
     const text='আন্তঃজেলা যাত্রা: '+name(a)+' → '+name(b)+'\nGoogle Maps: '+mapsLink;
     const toast=$('toast');
@@ -251,12 +361,15 @@ function intercity(locations,records,open,choose) {
       }
     }catch(err){if(err.name!=='AbortError')flash('শেয়ার করা যায়নি');}
   };
-  select('dhaka','chattogram');
+  const [savedFrom,savedTo]=getLastIntercityTrip();
+  select(savedFrom,savedTo,false);
 }
 
 async function makeMap(locations,records,choose) {
   const svg=$('map');
   const paths=await (await fetch('./data/district-map.json')).json();
+  if(!locations.districts.every(d=>typeof paths[d.id]==='string'&&paths[d.id].startsWith('M')))throw Error('Missing district');
+  svg.replaceChildren();
   const ns=svg.namespaceURI;
   const borders=new Map();
   function node(type,attrs,parent=svg) {
@@ -270,7 +383,11 @@ async function makeMap(locations,records,choose) {
   for(const d of locations.districts) {
     if(!paths[d.id]) throw Error('Missing district');
     const status=coverage(records,d.id);
-    const path=node('path',{d:paths[d.id],class:status,'data-id':d.id,'fill-rule':'evenodd'},shapes);
+    const path=node('path',{d:paths[d.id],class:status,'data-id':d.id,'fill-rule':'evenodd',
+      role:'button',tabindex:0,'aria-label':d.nameBn+' · '+d.nameEn},shapes);
+    path.onkeydown=e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(d.id);}
+    };
     node('title',{},path).textContent=d.nameBn+' · '+d.nameEn;
     borders.set(d.id,path);
     const points=[...paths[d.id].matchAll(/(-?\d+),(-?\d+)/g)];
@@ -354,7 +471,16 @@ async function makeMap(locations,records,choose) {
     if(last===current) return;
     last=current;
     const selected=locations.districts.filter(d=>district==='all'?d.divisionId===division:d.id===district);
-    for(const [id,path] of borders) path.classList.toggle('selected',selected.some(d=>d.id===id));
+    for(const [id,path] of borders) {
+      path.classList.toggle('selected',selected.some(d=>d.id===id));
+      path.setAttribute('aria-pressed',String(id===district));
+    }
+    const dhaka=selected.some(d=>d.id==='dhaka');
+    $('show-network').hidden=selected.length>0&&!dhaka;
+    $('map-coverage').textContent=district==='dhaka'
+      ?'ঢাকা জেলা · ২৬টি বাস সার্ভিস ও এমআরটি লাইন ৬ · ১০৭টি পয়েন্ট'
+      :selected.length&&!dhaka?'এই এলাকায় স্থানীয় রুটের মানচিত্র এখনও নেই।'
+      :'৬৪ জেলার সীমানা · বাস ও মেট্রোর রুট শুধু ঢাকা জেলায়।';
     focus=full;
     if(selected.length) {
       const boxes=selected.map(d=>bounds.get(d.id));
@@ -398,16 +524,59 @@ export function setupExplorer({state,els,populateDistrictOptions,renderFilterChi
   }
   function open(next) {
     if(view==='explore') filters={...state.filters};
+    $('sidebar').scrollTop=0;
     view=next;
     state.filters=next==='explore'?{...defaults,...filters}:{...defaults,onlySaved:next==='saved'};
     refresh();
     window.scrollTo(0,0);
   }
   services(dataset.records);
-  const {select:trip,city}=planner(open);
-  const trips=setupTrips(city,open);
+  const citySelect=$('city-select');
+  const setCity=(id,persist=true)=>{
+    citySelect.value=id;
+    if(!citySelect.value)citySelect.value='dhaka';
+    if(persist)writeRaw('jonojatra.city',citySelect.value);
+  };
+  const travel=setupTravel(locations,(cityId)=>{
+    setCity(cityId,true);
+    open('local');
+    travel.syncCity(true);
+  });
+  setCity(readRaw('jonojatra.city','dhaka'),false);
+  citySelect.onchange=()=>{setCity(citySelect.value,true);open('local');};
+  const detectCityBtn=$('detect-city');
+  if(detectCityBtn){
+    detectCityBtn.onclick=()=>{
+      if(tracking(detectCityBtn))return stopGPS();
+      const flash=msg=>{const t=$('toast');if(!t)return;t.hidden=false;t.textContent=msg;setTimeout(()=>t.hidden=true,4000);};
+      track(detectCityBtn,point=>{
+        let best=null;
+        for(const [id,c] of Object.entries(cities)){
+          if(!c.center)continue;
+          const km=distance(point,c.center);
+          if(!best||km<best.km)best={id,name:c.name,km};
+        }
+        if(!best)return;
+        if(best.km<=45){
+          setCity(best.id,true);
+          open('local');
+          flash('নিকটতম বিভাগীয় শহর: '+best.name+' (প্রায় '+formatDistance(best.km)+')');
+        } else {
+          flash('সবচেয়ে কাছের বিভাগীয় শহর '+best.name+' ('+formatDistance(best.km)+' দূরে) — তালিকা থেকে বাছুন।');
+        }
+      },text=>flash(text),()=>{},true);
+    };
+  }
+  function openDhaka(next){
+    setCity('dhaka');
+    open(next);
+  }
+  const {select:trip,city,board}=planner(open);
+  const trips=setupTrips(city,openDhaka);
+  $('show-network').disabled=true;
+  $('show-network').onclick=()=>{openDhaka('local');city.showNetwork('all');};
   $('local-type').onclick=()=>open('local');
-  intercity(locations,dataset.records,open,choose);
+  intercity(locations,dataset.records,open,choose,travel);
   $('rail-type').onclick=()=>open('metro');
   $('district-type').onclick=()=>open('intercity');
   for(const b of nav) b.onclick=()=>open(b.dataset.view);
@@ -432,7 +601,8 @@ export function setupExplorer({state,els,populateDistrictOptions,renderFilterChi
           ()=>d.divisionId?choose(d.id):choose('all',d.id)));
       }
       for(const s of stations) if(matches(s.bn,s.en)) suggestions.append(button('মেট্রো · '+s.bn+' · '+s.en,()=>{
-        trip(s.id,s.id===15?0:15);
+        const curTo=$('destination').value===''?null:+$('destination').value;
+        trip(s.id,curTo!==s.id?curTo:null);
         suggestions.hidden=true;
         open('metro');
       }));
@@ -457,12 +627,31 @@ export function setupExplorer({state,els,populateDistrictOptions,renderFilterChi
   });
   function sync() {
     const f=state.filters, explore=view==='explore', showMap=explore && visible && !!map;
+    if(view==='metro'&&citySelect.value!=='dhaka')setCity('dhaka');
+    const dhaka=citySelect.value==='dhaka',sample=view==='local'&&!dhaka;
+    $('sample-local').hidden=$('sample-map').hidden=!sample;
+    if(sample)travel.syncCity();
+    $('city-label').hidden=view==='intercity';
+    if($('detect-city'))$('detect-city').hidden=view==='intercity';
+    $('rail-type').hidden=!dhaka||view==='intercity';
+    $('sidebar').querySelector('h1').textContent=view==='intercity'?'আন্তঃজেলা যাত্রা':view==='metro'?'ঢাকা মেট্রো':'শহরের ভেতর';
+    $('map-state').hidden=sample||view==='intercity';
+    if(explore)$('area-map-state').append($('map-state'));
+    else $('sample-local').before($('map-state'));
     $('explore').hidden=!explore;
+    if(!$('metro').hidden&&view!=='metro'){
+      stopGPS();
+      if(!$('guidance').hidden)$('end').click();
+      $('near-result').replaceChildren();
+    }
+    const metroChanged=$('metro').hidden===(view==='metro');
     $('metro').hidden=view!=='metro';
-    $('city').hidden=!['local','metro'].includes(view);
+    if(metroChanged)board.visible();
+    $('city').hidden=sample||!['local','metro'].includes(view);
     $('area-plan').hidden=view!=='intercity';
     $('bookmarks').hidden=view!=='saved';
     const planning=['metro','intercity','local'].includes(view);
+    $('travel-head').hidden=!planning;
     document.body.dataset.page=view;
     const titles={
       local:'যাত্রা পরিকল্পনা (বাস + মেট্রো) — জনযাত্রা',
@@ -475,12 +664,11 @@ export function setupExplorer({state,els,populateDistrictOptions,renderFilterChi
     document.title=titles[view]||'জনযাত্রা (JonoJatra) — বাংলাদেশ গণপরিবহন তথ্য';
     $('services').hidden=view!=='services';
     $('workspace').hidden=!planning;
-    $('local').hidden=view!=='local';
-    trips.visible(view==='local');
+    $('local').hidden=view!=='local'||!dhaka;
+    trips.visible(view==='local'&&dhaka);
     if(!$('area-plan').hidden) $('area-plan').dispatchEvent(new Event('refresh-map'));
-    $('local-type').setAttribute('aria-pressed',String(view==='local'));
+    $('local-type').setAttribute('aria-pressed',String(view==='local'||view==='metro'));
     $('intercity').hidden=view!=='intercity';
-    $('trip-types').hidden=!planning;
     $('rail-type').setAttribute('aria-pressed',String(view==='metro'));
     $('district-type').setAttribute('aria-pressed',String(view==='intercity'));
     $('layout').hidden=planning||view==='services';
@@ -488,7 +676,7 @@ export function setupExplorer({state,els,populateDistrictOptions,renderFilterChi
     nav.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===(planning?'local':view))));
     $('atlas').hidden=$('sheet').hidden=!showMap;
     $('layout').classList.toggle('split',showMap);
-    $('map-toggle').textContent=showMap?'তালিকা দেখুন':'মানচিত্র দেখুন';
+    $('map-toggle').textContent=!map?'মানচিত্র অনুপলব্ধ':showMap?'তালিকা দেখুন':'মানচিত্র দেখুন';
     $('map-toggle').setAttribute('aria-pressed',String(showMap));
     const district=locations.districts.find(d=>d.id===f.districtId);
     const division=locations.divisions.find(d=>d.id===f.divisionId);
@@ -510,9 +698,9 @@ export function setupExplorer({state,els,populateDistrictOptions,renderFilterChi
     else for(const k of Object.keys(defaults)) {
       if(f[k]!==defaults[k]) params.set(k.replace('Id',''),f[k]);
     }
-    if(view==='metro' && location.hash.includes('from=')){
-      params.set('from',$('origin').value);
-      params.set('to',$('destination').value);
+    if(view==='metro'){
+      if($('origin').value!=='') params.set('from',$('origin').value);
+      if($('destination').value!=='') params.set('to',$('destination').value);
     }
     const hash=params.toString();
     const locationKey=[view,f.districtId,f.divisionId].join('/');
@@ -525,7 +713,7 @@ export function setupExplorer({state,els,populateDistrictOptions,renderFilterChi
     restoring=true;
     const p=new URLSearchParams(location.hash.slice(1));
     view=['metro','saved','intercity','local','services'].includes(p.get('view'))?p.get('view'):p.size?'explore':'local';
-    if(view==='metro' && p.has('from') && p.has('to') && route(+p.get('from'),+p.get('to')).length)trip(+p.get('from'),+p.get('to'));
+    if(view==='metro' && p.get('from') && p.get('to') && route(+p.get('from'),+p.get('to')).length)trip(+p.get('from'),+p.get('to'));
     const f=state.filters={...defaults};
     if(view==='explore') {
       const d=locations.districts.find(d=>d.id===p.get('district'));
@@ -542,14 +730,22 @@ export function setupExplorer({state,els,populateDistrictOptions,renderFilterChi
   }
   window.addEventListener('popstate',restore);
   $('map-toggle').disabled=true;
-  makeMap(locations,dataset.records,choose).then(fn=>{
-    map=fn;
-    $('area-plan').dispatchEvent(new Event('map-ready'));
-    $('map-toggle').disabled=false;
-    sync();
-  }).catch(()=>{
-    $('map-toggle').textContent='মানচিত্র পাওয়া যায়নি';
-    $('atlas').hidden=true;
-  });
+  let loading=false;
+  async function loadDistricts(){
+    if(map||loading)return;
+    loading=true;
+    try {
+      map=await makeMap(locations,dataset.records,choose);
+      $('area-plan').dispatchEvent(new Event('map-ready'));
+      $('map-toggle').disabled=false;
+      sync();
+    }catch{
+      $('map-toggle').textContent='মানচিত্র পাওয়া যায়নি';
+      $('atlas').hidden=true;
+    }finally{loading=false;}
+  }
+  window.addEventListener('maps-ready',loadDistricts);
+  loadDistricts();
+  monitorMaps();
   return {sync,restore,clearFilters};
 }

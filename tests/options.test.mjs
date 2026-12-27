@@ -1,0 +1,128 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {cities} from '../data/cities/local.js';
+import {localOptions,intercityOptions} from '../assets/js/options.js';
+import {EMERGENCY_CONTACTS,CORE_SAFETY_ALERTS,CITY_SAFETY,METRO_SAFETY,getIntercitySafety} from '../data/safety.js';
+import {lonToTileX,latToTileY,tileBounds,expandRoadPoints} from '../assets/js/map-tiles.js';
+const names=new Map(JSON.parse(readFileSync(new URL('../data/locations.json',import.meta.url))).districts.map(d=>[d.id,d.nameBn]));
+
+test('all district pairs have reversible estimates, exact sums and named hubs',()=>{
+  let count=0;
+  for(const a of names.keys())for(const b of names.keys()){
+    const options=intercityOptions(a,b,names);
+    if(a===b){assert.equal(options.length,0);continue;}
+    count++;
+    assert.ok(options.length>=1,a+' '+b);
+    const surface=options.find(t=>t.legs.every(l=>l.geometry||l.mode==='transfer'));
+    assert.ok(surface,a+' → '+b);
+    const sections=surface.legs.filter(l=>l.geometry);
+    for(const [i,l] of sections.entries()){
+      assert.ok(l.geometry.length>=2&&l.km>0);
+      if(i)assert.deepEqual(l.geometry[0],sections[i-1].geometry.at(-1));
+      for(const [x,y] of l.geometry)assert.ok(Number.isFinite(x+y));
+    }
+    for(const t of options){
+      const pts=t.legs.flatMap(l=>l.stops);
+      assert.equal(pts[0].key,a);
+      assert.equal(pts.at(-1).key,b);
+      assert.ok(pts.every(p=>p.bn&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)));
+      for(const k of ['minutes','fare','high','km']){
+        assert.equal(t[k],t.legs.reduce((s,l)=>s+l[k],0));
+        assert.ok(t[k]>0);
+      }
+      assert.ok(t.high>=t.fare);
+    }
+  }
+  assert.equal(count,4032);
+});
+
+test('road distances follow highways through the Jamuna bridge and southeast corridor',()=>{
+  for(const [a,b,min,max] of [['rajshahi','dhaka',225,300],['dhaka','coxs-bazar',350,460],['rajshahi','chattogram',440,565]]){
+    const road=intercityOptions(a,b,names)[0].legs[0];
+    assert.ok(road.geometry.length>150);
+    assert.ok(road.km>min&&road.km<max,a+' / '+b+' '+road.km);
+    if(a==='rajshahi')assert.ok(road.stops.some(s=>s.key==='jamuna'));
+    if(b!=='dhaka')assert.ok(road.stops.some(s=>s.key==='feni'));
+  }
+});
+
+test('Rajshahi–Chattogram includes through and connecting journeys with check-in and transfers',()=>{
+  const options=intercityOptions('rajshahi','chattogram',names);
+  assert.ok(options.some(t=>!t.changes&&t.legs[0].mode==='bus'));
+  for(const mode of ['train','air']){
+    const t=options.find(t=>t.legs[0].mode===mode);
+    assert.equal(t.legs[1].mode,'transfer');
+    assert.equal(t.legs[1].stops[0].key,'dhaka');
+    assert.equal(t.legs[2].mode,mode);
+  }
+  assert.ok(options.some(t=>t.legs.map(l=>l.mode).join('/')==='train/transfer/bus'));
+  for(const pair of [['dhaka','coxs-bazar'],['rajshahi','dhaka']]){
+    const result=intercityOptions(...pair,names);
+    assert.equal(result.filter(t=>t.legs[0].mode==='train').length,3);
+    assert.ok(result.some(t=>t.legs[0].mode==='air'));
+  }
+});
+
+test('every sample city pair stays inside its own network and supports all priorities',()=>{
+  const divisional=['dhaka','chattogram','rajshahi','khulna','sylhet','barishal','rangpur','mymensingh'];
+  for(const id of divisional){
+    const c=cities[id];
+    assert.ok(c,'Missing divisional city: '+id);
+    assert.ok(c.info?.summary && c.info.modes?.length>=4 && c.info.hubs?.length>=2 && c.info.hours && c.info.tips?.length>=2,
+      'Incomplete local transport info for '+id);
+  }
+  for(const [id,c] of Object.entries(cities)){
+    if(id==='dhaka')continue;
+    assert.ok(c.stops.length>=14,'Expected comprehensive stoppages for '+id);
+    for(const a of c.stops)for(const b of c.stops){
+      if(a===b)continue;
+      const options=localOptions(id,a,b);
+      assert.equal(new Set(options.map(t=>t.group)).size,3);
+      for(const t of options){
+        assert.ok(t.legs.every(l=>l.stops.every(s=>c.stops.includes(s))));
+        assert.equal(t.legs[0].stops[0],a);
+        assert.equal(t.legs.at(-1).stops.at(-1),b);
+        assert.equal(t.minutes,t.legs.reduce((s,l)=>s+l.minutes,4*t.changes));
+      }
+    }
+  }
+});
+
+test('bundled OSM road geometries cover all 8 divisional cities and expand stops accurately',()=>{
+  const cityRoads=JSON.parse(readFileSync(new URL('../data/cities/roads.json',import.meta.url)));
+  const dhakaRoads=JSON.parse(readFileSync(new URL('../data/dhaka-routes.json',import.meta.url)));
+  for(const [id,c] of Object.entries(cities)){
+    if(id==='dhaka')continue;
+    assert.ok(cityRoads[id],'Missing road geometry for '+id);
+    for(const line of c.lines){
+      for(let i=0;i<line.length-1;i++){
+        const lo=Math.min(line[i],line[i+1]),hi=Math.max(line[i],line[i+1]);
+        const pts=cityRoads[id][lo+'-'+hi];
+        assert.ok(Array.isArray(pts)&&pts.length>=2,id+' missing edge '+lo+'-'+hi);
+        for(const [lat,lon] of pts)assert.ok(Number.isFinite(lat)&&Number.isFinite(lon));
+      }
+    }
+  }
+  assert.ok(Object.keys(dhakaRoads).length>=150,'Expected Dhaka road edges');
+  const b=tileBounds(14,lonToTileX(90.39,14),latToTileY(23.75,14));
+  assert.ok(b.north>23.75&&b.south<23.75&&b.west<90.39&&b.east>90.39);
+  const expanded=expandRoadPoints([{key:'s0',lat:24.379,lon:88.545},{key:'s1',lat:24.374,lon:88.564}],
+    (a,b)=>cityRoads.rajshahi['0-1']);
+  assert.ok(expanded.length>2);
+});
+
+test('safety and robbery awareness covers all 8 cities, metro, intercity modes, and emergency contacts',()=>{
+  assert.ok(EMERGENCY_CONTACTS.some(c=>c.number==='999'));
+  assert.ok(EMERGENCY_CONTACTS.some(c=>c.number==='109'));
+  assert.ok(CORE_SAFETY_ALERTS.length>=5);
+  for(const id of ['dhaka','chattogram','rajshahi','khulna','sylhet','barishal','rangpur','mymensingh']){
+    assert.ok(CITY_SAFETY[id]?.headline&&CITY_SAFETY[id].points.length>=3,'Missing city safety for '+id);
+  }
+  assert.ok(METRO_SAFETY.points.length>=3);
+  const riverTrip=getIntercitySafety('dhaka','barishal',{legs:[{mode:'bus'}]});
+  assert.ok(riverTrip.points.some(p=>/ডাকাতি/.test(p)));
+  assert.ok(riverTrip.points.some(p=>/লঞ্চ|নৌপথ/.test(p)));
+  const trainTrip=getIntercitySafety('dhaka','rajshahi',{legs:[{mode:'train'}]});
+  assert.ok(trainTrip.points.some(p=>/ট্রেনে/.test(p)));
+});

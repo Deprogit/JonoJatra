@@ -216,7 +216,8 @@ export async function renderRouteCardBlob(trip, fromLabel, toLabel) {
   const fares = estimateFareDetails(trip);
   ctx.fillStyle = '#0f172a';
   ctx.font = '700 28px Transit, "Nirmala UI", sans-serif';
-  ctx.fillText(`আনুমানিক ৳${bn(trip.fare)}  ·  ${bn(trip.minutes)} মিনিট`, 56, 184);
+  const price=t=>'৳'+bn(t.fare)+(t.high>t.fare?'–'+bn(t.high):'');
+  ctx.fillText(`আনুমানিক ${price(trip)}  ·  ${bn(trip.minutes)} মিনিট`, 56, 184);
 
   ctx.fillStyle = '#475569';
   ctx.font = '500 18px Transit, "Nirmala UI", sans-serif';
@@ -230,10 +231,10 @@ export async function renderRouteCardBlob(trip, fromLabel, toLabel) {
     const a = leg.stops[0]?.bn || '';
     const b = leg.stops.at(-1)?.bn || '';
     const color = leg.mode === 'metro' ? '#007e74' : leg.mode === 'bus' ? '#2563eb' : '#64748b';
-    const modeTitle = leg.mode === 'walk' ? 'হাঁটুন' : `${leg.mode === 'metro' ? 'মেট্রো' : 'বাস'} · ${leg.name}`;
+    const modeTitle = leg.mode === 'walk' ? 'হাঁটুন' : (leg.mode==='bus'?'বাস · ':'')+leg.name;
     const detail = leg.mode === 'walk'
       ? `প্রায় ${bn(Math.round(leg.km * 1000))} মিটার · ${bn(leg.minutes)} মিনিট`
-      : `আনুমানিক ৳${bn(leg.fare)} · ${bn(leg.minutes)} মিনিট (${leg.stops[1]?.bn || ''} অভিমুখে)`;
+      : `আনুমানিক ${price(leg)} · ${bn(leg.minutes)} মিনিট (${leg.stops[1]?.bn || ''} অভিমুখে)`;
 
     ctx.fillStyle = '#ffffff';
     ctx.strokeStyle = '#e2e8f0';

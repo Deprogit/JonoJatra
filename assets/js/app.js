@@ -180,7 +180,7 @@ function applyHighContrast() {
 function updateSavedNavBadge() {
   if (!els.navSavedBadge) return;
   let total = state.savedIds.length;
-  for (const key of ['jonojatra.routes.1', 'jonojatra.trips.1', 'jonojatra.district-trips.1']) {
+  for (const key of ['jonojatra.routes.1', 'jonojatra.trips.1', 'jonojatra.district-trips.1', 'jonojatra.citySaved.v1']) {
     try {
       const parsed = JSON.parse(readRaw(key, '[]'));
       if (Array.isArray(parsed)) total += parsed.length;

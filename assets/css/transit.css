@@ -45,6 +45,18 @@ body:is([data-page=metro],[data-page=local],[data-page=intercity]) :is(.intro-ba
 .quick-actions svg{width:16px;height:16px}
 #save-trip[aria-pressed=true] svg{fill:currentColor}
 #near-result{font-size:.85rem;margin-bottom:1rem}
+#station-query{box-sizing:border-box;width:100%;border:1px solid var(--border-strong);border-radius:11px;background:var(--surface);color:var(--text);font:inherit;padding:9px 12px;margin-bottom:8px}
+#station-matches{max-height:190px;overflow:auto;font-size:.84rem}
+#station-matches>div,#metro-board>div{display:flex;align-items:center;gap:7px;justify-content:space-between}
+#station-matches span{flex:1}
+#station-matches button,#metro-refresh{border:0;border-radius:8px;background:var(--accent-soft);color:var(--accent-ink);padding:7px 10px;margin:3px 0;font-weight:600}
+#metro-board{padding:12px;border:1px solid var(--border);border-radius:13px;background:var(--surface-subtle);font-size:.83rem;line-height:1.55}
+#metro-next{font-size:.94rem;color:var(--accent-ink)}
+#metro-clock{white-space:nowrap;font-variant-numeric:tabular-nums}
+#metro-window{margin:5px 0}
+#metro-source{display:block;color:var(--text-muted);font-size:.76rem}
+#metro-board a{color:var(--accent-ink)}
+.navigating :is(#station-query,#station-matches){display:none}
 #itinerary{padding:19px;border:1px solid var(--border);border-radius:17px;box-shadow:0 3px 16px #16395408}
 .line-heading,.leg,.controls{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .line-heading span{background:var(--accent-soft);color:var(--accent-ink);border-radius:7px;font:700 .8rem system-ui;display:inline-flex;align-items:center;gap:6px;padding:6px 10px}
@@ -71,6 +83,9 @@ body:is([data-page=metro],[data-page=local],[data-page=intercity]) :is(.intro-ba
 #city,#area-plan{position:relative;min-width:0;overflow:hidden;background:#edf0ed;isolation:isolate}
 #streets,#pins{position:absolute;width:100%;height:100%;inset:0;touch-action:none;cursor:grab}
 #pins{pointer-events:none}
+#gps-marker{position:absolute;z-index:5;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;background:#2563eb25;border:1px solid #2563eb70}
+#gps-marker::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:13px;height:13px;border:3px solid white;border-radius:50%;background:#1565ea;box-shadow:0 0 0 2px #155bc6}
+#nearby-stops-btn[aria-pressed=true],#nearby[aria-pressed=true],#current-place[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-ink)}
 .map-pin{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #718398;width:13px;height:13px;padding:0;background:white;pointer-events:auto;color:#21343c}
 .map-pin.along{border:3px solid #00776c;width:14px;height:14px}
 .map-pin.terminal,.map-pin.active{width:23px;height:23px;background:var(--brand);border:4px solid white;box-shadow:0 1px 6px #16353255;z-index:2}
@@ -683,3 +698,21 @@ html[data-contrast-high] .btn,
 html[data-contrast-high] .endpoints,
 html[data-contrast-high] .record-card,
 html[data-contrast-high] #choices button{border-width:2px}
+
+#map-state{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:4px 0 10px;font-size:.8rem;color:var(--text-muted)}
+#map-retry{background:var(--accent-soft);border:1px solid var(--border);color:var(--accent-ink);border-radius:8px;padding:5px 9px}
+#network-layer{font:600 .84rem var(--font-sans);max-width:190px;min-width:0;border:1px solid #dfe6e6;border-radius:10px;padding:6px;background:white;color:#233945;box-shadow:0 2px 10px #16344314}
+.map-bar{max-width:calc(100% - 30px)}
+.map-bar button{flex-shrink:0;white-space:nowrap}
+#map-legend.overview span:nth-child(n+3),.navigating #network-layer,.navigating #map-state{display:none}
+#city .network-bus{border-color:#345ed5}
+#city .network-rail{border-color:white;background:#007e74;z-index:1}
+#point-info{max-height:calc(100% - 48px);overflow:auto;z-index:8}
+#map-coverage{font-size:.85rem;color:var(--text-muted);margin:.4rem 0}
+#show-network{font-size:.84rem;padding:.35rem .75rem}
+#map path:focus-visible{stroke:#111827;stroke-width:3;outline:none}
+@media(max-width:540px){
+  #network-layer{font-size:.74rem;max-width:36vw;padding:4px}
+  .map-bar{gap:4px;max-width:calc(100% - 16px)}
+  .map-bar button{gap:3px}
+}

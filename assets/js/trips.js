@@ -1,4 +1,9 @@
-import {network,findTrips,distance} from './router.js';
+import {track,tracking,stopGPS,nearby,nearbyText,precision,formatDistance} from './gps.js';
+import {compare,range,renderCityGuide} from './compare.js';
+import {renderCitySafety} from './safety.js';
+import {localOptions} from './options.js';
+import {cities,busNames} from '../../data/cities/local.js';
+import {network,findTrips,distance,transferMinutes} from './router.js';
 import {toBengaliDigits as bn} from './data-engine.js';
 import {
   readRaw,
@@ -7,7 +12,9 @@ import {
   setPinnedStop,
   getRecentTrips,
   pushRecentTrip,
-  clearRecentTrips
+  clearRecentTrips,
+  getLastLocalTrip,
+  setLastLocalTrip
 } from './storage.js';
 import {
   normalizeQuery,
@@ -52,12 +59,7 @@ function element(tag,text,action){
   return node;
 }
 function label(leg){
-  return leg.mode==='walk'?'হাঁটুন':(leg.mode==='bus'?'বাস · ':'মেট্রো · ')+leg.name;
-}
-function tripChainSummary(trip){
-  const rides=trip.legs.filter(l=>l.mode!=='walk');
-  if(!rides.length)return 'হাঁটা';
-  return rides.map(l=>l.mode==='metro'?'মেট্রো':l.name).join(' → ');
+  return leg.mode==='walk'?'হাঁটুন':(leg.mode==='bus'?'বাস · ':leg.mode==='metro'?'মেট্রো · ':'')+leg.name;
 }
 function stepsFor(trip){
   const steps=[];
@@ -79,17 +81,29 @@ function stepsFor(trip){
 }
 
 export function setupTrips(city,open) {
-  let net,places=[],shown=false,steps=[],index=-1,watch=null,activeTrip=null;
-  let activeField=1,isSample=true,autoSpeak=false;
+  let net,places=[],shown=false,steps=[],index=-1,activeTrip=null;
+  let activeField=0,autoSpeak=false;
   const stopLines=new Map();
   const fields=[$('from-place'),$('to-place')],clears=[$('clear-from'),$('clear-to')],selected=[null,null];
   const voiceBtns=[$('voice-from'),$('voice-to')];
   const options=$('place-options'),status=$('route-status'),choices=$('choices');
   const key='jonojatra.routes.1';
   let saved=[];
-  const view={points:[],legs:[],active:null,choose:(s,start)=>{isSample=false;setPlace(start?0:1,s);}};
+  const view={points:[],legs:[],active:null,choose:(s,start)=>{setPlace(start?0:1,s);}};
   const pair=()=>selected.map(s=>s?.key);
   const savedIndex=()=>saved.findIndex(ids=>ids.join()===pair().join());
+
+  function serializePlace(p){
+    if(!p)return null;
+    if(p.key&&net?.stops.has(p.key))return {key:p.key};
+    if(Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&typeof p.bn==='string'){
+      return {bn:p.bn,en:p.en||'',lat:p.lat,lon:p.lon};
+    }
+    return null;
+  }
+  function persistSelected(){
+    setLastLocalTrip(serializePlace(selected[0]),serializePlace(selected[1]));
+  }
 
   function updateClearButtons(){
     fields.forEach((f,i)=>{
@@ -124,7 +138,6 @@ export function setupTrips(city,open) {
       homeBtn.querySelector('span').textContent=homeStop?'বাসা: '+homeStop.bn:'বাসা সেট করুন';
       homeBtn.onclick=()=>{
         if(!homeStop){openPinDialog();return;}
-        isSample=false;
         if(workStop && selected[0]?.key===homeStop.key){
           setPlace(0,homeStop);setPlace(1,workStop);
         } else if(workStop && (!selected[0] || selected[0].key===workStop.key)){
@@ -140,7 +153,6 @@ export function setupTrips(city,open) {
       workBtn.querySelector('span').textContent=workStop?'অফিস: '+workStop.bn:'অফিস সেট করুন';
       workBtn.onclick=()=>{
         if(!workStop){openPinDialog();return;}
-        isSample=false;
         if(homeStop){
           setPlace(0,homeStop);setPlace(1,workStop);
         } else {
@@ -202,7 +214,6 @@ export function setupTrips(city,open) {
       btn.className='popular-chip recent-chip';
       btn.textContent=sa.bn+' → '+sb.bn;
       btn.onclick=()=>{
-        isSample=false;
         setPlace(0,sa);
         setPlace(1,sb);
       };
@@ -229,7 +240,6 @@ export function setupTrips(city,open) {
       btn.className='popular-chip';
       btn.textContent=stop.bn;
       btn.onclick=()=>{
-        isSample=false;
         const target=!selected[0]?0:!selected[1]?1:activeField;
         setPlace(target,stop);
         activeField=target===0?1:0;
@@ -260,7 +270,6 @@ export function setupTrips(city,open) {
           if(parsed.from && parsed.to){
             const s1=findBestStop(parsed.from),s2=findBestStop(parsed.to);
             if(s1 && s2){
-              isSample=false;
               setPlace(0,s1);setPlace(1,s2);
               showToast('পাওয়া গেছে: '+s1.bn+' → '+s2.bn);
               return;
@@ -269,12 +278,12 @@ export function setupTrips(city,open) {
           const targetText=parsed.single||transcript;
           const match=findBestStop(targetText);
           if(match){
-            isSample=false;
             setPlace(i,match);
             showToast('নির্বাচিত: '+match.bn);
           } else {
             fields[i].value=targetText;
             selected[i]=null;
+            persistSelected();
             updateClearButtons();
             suggestions(i);
             showToast('“'+targetText+'” — তালিকা থেকে কাছের স্টপ বাছুন');
@@ -305,7 +314,6 @@ export function setupTrips(city,open) {
         const row=document.createElement('div');
         row.className='saved-chip-item';
         const openBtn=element('button',net.stops.get(a).bn+' → '+net.stops.get(b).bn,()=>{
-          isSample=false;
           open('local');
           $('vehicle').value='all';
           setPlace(0,net.stops.get(a));setPlace(1,net.stops.get(b));
@@ -350,7 +358,7 @@ export function setupTrips(city,open) {
       return bn(i+1)+'. '+(l.mode==='walk'?a+' → '+b+' (হাঁটুন, প্রায় '+bn(Math.round(l.km*1000))+' মি)':label(l)+': '+a+' → '+b);
     }).join('\n');
     const text='জনযাত্রা রুট: '+selected[0].bn+' → '+selected[1].bn+
-      '\nপ্রায় '+money(activeTrip.fare)+' · '+time(activeTrip.minutes)+'\n'+summary;
+      '\nআনুমানিক '+range(activeTrip)+' · '+time(activeTrip.minutes)+'\n'+summary;
     try{
       if(navigator.share) await navigator.share({title:'জনযাত্রা রুট',text});
       else {
@@ -385,12 +393,13 @@ export function setupTrips(city,open) {
     $('pick-note').hidden=true;
     city.picking(null);
   }
-  function setPlace(i,p){
-    if(p.en==='Map point')p={...p,bn:i===0?'ম্যাপে যাত্রা শুরু':'ম্যাপে গন্তব্য'};
-    selected[i]=p;
-    fields[i].value=p.bn;
-    fields[i].title=p.en||p.bn;
-    options.hidden=true;cancelPick();updateClearButtons();search();
+  function setPlace(i,p,{persist=true,recordRecent=true}={}){
+    if(p?.en==='Map point')p={...p,bn:i===0?'ম্যাপে যাত্রা শুরু':'ম্যাপে গন্তব্য'};
+    selected[i]=p||null;
+    fields[i].value=p?.bn||'';
+    fields[i].title=p?.en||p?.bn||'';
+    if(persist)persistSelected();
+    options.hidden=true;cancelPick();updateClearButtons();search({recordRecent});
   }
   function suggestions(i){
     const raw=fields[i].value.trim();
@@ -413,7 +422,7 @@ export function setupTrips(city,open) {
       const tag=element('span',kindLabel);
       tag.className='place-kind kind-'+kindCls;
       btn.append(main,tag);
-      btn.onclick=()=>{isSample=false;setPlace(i,s);};
+      btn.onclick=()=>{setPlace(i,s);};
       return btn;
     });
     options.replaceChildren(...items);
@@ -425,8 +434,8 @@ export function setupTrips(city,open) {
     field.onfocus=()=>{activeField=i;updateClearButtons();field.select();suggestions(i);};
     field.onclick=()=>{activeField=i;updateClearButtons();suggestions(i);};
     field.oninput=()=>{
-      isSample=false;
       selected[i]=null;
+      persistSelected();
       updateClearButtons();
       search();suggestions(i);
     };
@@ -444,7 +453,7 @@ export function setupTrips(city,open) {
       if(options.matches(':hover')||options.contains(e.relatedTarget))return;
       if(selected[i])return;
       const match=findBestStop(field.value);
-      if(match){isSample=false;setPlace(i,match);}
+      if(match){setPlace(i,match);}
     };
   });
   clears.forEach((btn,i)=>{
@@ -452,11 +461,11 @@ export function setupTrips(city,open) {
     btn.onclick=e=>{
       e.preventDefault();
       e.stopPropagation();
-      isSample=false;
       selected[i]=null;
       fields[i].value='';
       fields[i].title='';
       activeField=i;
+      persistSelected();
       updateClearButtons();
       search();
       fields[i].focus();
@@ -470,9 +479,9 @@ export function setupTrips(city,open) {
   options.onmousedown=e=>e.preventDefault();
   document.addEventListener('click',e=>{if(!fields.includes(e.target)&&!options.contains(e.target))options.hidden=true;});
   $('flip-places').onclick=()=>{
-    isSample=false;
     selected.reverse();
     fields.forEach((f,i)=>{f.value=selected[i]?.bn||'';f.title=selected[i]?.en||'';});
+    persistSelected();
     updateClearButtons();
     search();
   };
@@ -483,7 +492,7 @@ export function setupTrips(city,open) {
       ...['শুরু','গন্তব্য'].map((name,i)=>{
         const b=element('button',name,()=>{
           note.replaceChildren(element('span','ম্যাপে '+name+'-এর জায়গায় ট্যাপ করুন'),element('button','বাতিল',cancelPick));
-          city.picking(s=>{isSample=false;setPlace(i,s);});
+          city.picking(s=>{setPlace(i,s);});
         });
         b.type='button';
         return b;
@@ -492,67 +501,78 @@ export function setupTrips(city,open) {
     );
     $('city').scrollIntoView({block:'nearest'});
   };
-  $('current-place').onclick=()=>{
-    const fail=()=>{status.textContent='অবস্থান পাওয়া যায়নি। ফোনের Location চালু করুন অথবা স্টপের নাম লিখুন।';};
-    if(!navigator.geolocation)return fail();
-    status.textContent='আপনার অবস্থান খোঁজা হচ্ছে…';
-    navigator.geolocation.getCurrentPosition(({coords:c})=>{
-      if(!shown)return;
-      if(c.accuracy>500){status.textContent='GPS নির্ভুল নয় (±'+bn(Math.round(c.accuracy))+' মি)। ম্যাপে বা লিখে শুরু বেছে নিন।';return;}
-      isSample=false;
-      setPlace(0,{lat:c.latitude,lon:c.longitude,bn:'আমার অবস্থান',en:'GPS'});
-    },fail,{timeout:12000,enableHighAccuracy:true});
+  const current=$('current-place'), nearbyButton=$('nearby-stops-btn'), box=$('nearby-stops-box');
+  current.onclick=()=>{
+    if(tracking(current))return stopGPS();
+    track(current,point=>{
+      setPlace(0,{lat:point.lat,lon:point.lon,bn:'আমার অবস্থান',en:'GPS'});
+      status.textContent+=' · '+precision(point);
+    },text=>status.textContent=text,()=>{status.textContent='';},true);
   };
-  $('nearby-stops-btn')?.addEventListener('click',()=>{
-    const box=$('nearby-stops-box');
-    if(!box||!net)return;
-    if(!box.hidden){box.hidden=true;return;}
-    const fail=()=>{
+  function closeNearby(){
+    if(tracking(nearbyButton))stopGPS();
+    box.hidden=true;
+    box.replaceChildren();
+  }
+  nearbyButton.onclick=()=>{
+    if(!net)return;
+    if(!box.hidden)return closeNearby();
+    const head=element('div','');
+    head.className='nearby-head';
+    const close=element('button','×',closeNearby);
+    close.className='nearby-close';
+    close.setAttribute('aria-label','GPS বন্ধ করুন');
+    head.append(element('strong','কাছের বাস ও মেট্রো'),close);
+    const note=element('p','');
+    note.className='nearby-msg';
+    note.setAttribute('role','status');
+    const list=element('div','');
+    list.className='nearby-list';
+    function choose(i,stop){
+      closeNearby();
+      setPlace(i,stop);
+    }
+    function reset(text){
       box.hidden=false;
-      box.innerHTML='<div class="nearby-head"><strong>কাছের স্টপ</strong><button type="button" class="nearby-close" aria-label="বন্ধ">×</button></div><p class="nearby-msg">GPS চালু না থাকায় অবস্থান পাওয়া যায়নি। নিচে আপনার এলাকা লিখুন বা ম্যাপে বাছুন।</p>';
-      box.querySelector('.nearby-close').onclick=()=>box.hidden=true;
-    };
-    if(!navigator.geolocation)return fail();
-    box.hidden=false;
-    box.innerHTML='<div class="nearby-head"><strong>আশেপাশের স্টপ খোঁজা হচ্ছে…</strong><button type="button" class="nearby-close" aria-label="বন্ধ">×</button></div>';
-    box.querySelector('.nearby-close').onclick=()=>box.hidden=true;
-    navigator.geolocation.getCurrentPosition(({coords:c})=>{
-      const point={lat:c.latitude,lon:c.longitude};
-      city.locate(point);
-      const nearest5=[...net.stops.values()]
-        .map(s=>({stop:s,km:distance(point,s)}))
-        .sort((a,b)=>a.km-b.km)
-        .slice(0,5);
-      box.replaceChildren();
-      const head=document.createElement('div');
-      head.className='nearby-head';
-      head.append(element('strong','আশেপাশের ৫টি স্টপ (সরল দূরত্ব)'));
-      const closeBtn=element('button','×',()=>box.hidden=true);
-      closeBtn.type='button';closeBtn.className='nearby-close';closeBtn.setAttribute('aria-label','বন্ধ');
-      head.append(closeBtn);
-      box.append(head);
-      const list=document.createElement('div');
-      list.className='nearby-list';
-      for(const {stop,km} of nearest5){
-        const row=document.createElement('div');
-        row.className='nearby-item';
-        const info=document.createElement('div');
-        const distStr=km<1?bn(Math.round(km*1000))+' মি':bn(km.toFixed(1))+' কিমি';
-        const lines=[...(stopLines.get(stop.key)||[])].slice(0,4).join(', ');
-        info.append(element('strong',stop.bn+' · '+distStr),element('small',lines||'মেট্রো/বাস স্টপ'));
-        const actions=document.createElement('div');
-        actions.className='nearby-item-actions';
-        const bStart=element('button','শুরু',()=>{isSample=false;setPlace(0,stop);box.hidden=true;});
-        bStart.type='button';bStart.className='btn btn-sm';
-        const bEnd=element('button','গন্তব্য',()=>{isSample=false;setPlace(1,stop);box.hidden=true;});
-        bEnd.type='button';bEnd.className='btn btn-sm';
-        actions.append(bStart,bEnd);
-        row.append(info,actions);
-        list.append(row);
+      box.replaceChildren(head,note,list);
+      note.textContent=text;
+      list.replaceChildren();
+      city.locate(null);
+    }
+    track(nearbyButton,point=>{
+      const matches=nearby(point,net.stops.values());
+      note.textContent=nearbyText(point,matches);
+      city.locate(point,matches.map(m=>m.stop));
+      const rows=[];
+      for(const {stop,km} of matches){
+        let row=list.querySelector('[data-stop="'+stop.key+'"]');
+        if(!row){
+          row=element('div','');
+          row.className='nearby-item';
+          row.dataset.stop=stop.key;
+          const details=element('div','');
+          const lines=[...stopLines.get(stop.key)];
+          if(stop.id!==undefined)lines.unshift(...lines.splice(lines.indexOf('এমআরটি লাইন ৬'),1));
+          details.append(element('strong',''),element('small',lines.slice(0,4).join(', ')));
+          const actions=element('div','');
+          actions.className='nearby-item-actions';
+          for(const [i,text] of ['শুরু','গন্তব্য'].entries()){
+            const b=element('button',text,()=>choose(i,stop));
+            b.className='btn btn-sm';
+            actions.append(b);
+          }
+          row.append(details,actions);
+        }
+        row.querySelector('strong').textContent=stop.bn+' · '+formatDistance(km);
+        rows.push(row);
       }
-      box.append(list);
-    },fail,{timeout:10000,enableHighAccuracy:true});
-  });
+      if(rows.length!==list.children.length || rows.some((row,i)=>row!==list.children[i]))list.replaceChildren(...rows);
+    },reset,()=>{
+      box.hidden=true;
+      box.replaceChildren();
+      city.locate(null);
+    });
+  };
 
   const speakStepBtn=$('speak-step');
   if(speakStepBtn && supportsSpeechOutput()){
@@ -568,12 +588,12 @@ export function setupTrips(city,open) {
     };
   }
 
-  function stopGPS(){
-    if(watch!==null)navigator.geolocation.clearWatch(watch);
-    watch=null;
-    $('follow').textContent='GPS চালু করুন';
-    $('distance').textContent='';
-    city.locate(null);
+  let lastFix;
+  function updateDistance(point){
+    lastFix=point;
+    city.locate(point);
+    const km=distance(point,steps[index].point);
+    $('distance').textContent='এই ধাপ পর্যন্ত সরল দূরত্ব '+formatDistance(km)+' · '+precision(point)+'। স্টপ নিশ্চিত করে এগিয়ে যান।';
   }
   function step(i){
     index=i;
@@ -592,28 +612,31 @@ export function setupTrips(city,open) {
     $('step-detail').textContent=i===steps.length-1?'আপনি গন্তব্যে পৌঁছেছেন!':s.note;
     $('step-back').disabled=!i;
     $('step-forward').textContent=i===steps.length-1?'পৌঁছেছি ✓':'পরের ধাপ →';
-    $('distance').textContent='';
+    if(lastFix)updateDistance(lastFix);
+    else if(!tracking($('follow')))$('distance').textContent='';
     if(autoSpeak) speakBengali(s.action+'। '+(i===steps.length-1?'আপনি গন্তব্যে পৌঁছেছেন।':s.note));
     if(matchMedia('(max-width:850px)').matches)window.scrollTo(0,0);
     else $('live-step').scrollIntoView({block:'nearest'});
   }
   window.addEventListener('pagehide',()=>{stopGPS();stopSpeaking();});
-  $('go-route').onclick=()=>step(0);
+  $('go-route').onclick=()=>{stopGPS();step(0);};
   $('finish-route').onclick=()=>step(-1);
   $('step-back').onclick=()=>step(index-1);
   $('step-forward').onclick=()=>step(index===steps.length-1?-1:index+1);
   $('follow').onclick=()=>{
-    if(watch!==null)return stopGPS();
-    const fail=()=>{stopGPS();$('distance').textContent='GPS পাওয়া যায়নি। নিজে ধাপ পরিবর্তন করুন।';};
-    if(!navigator.geolocation)return fail();
-    $('follow').textContent='GPS বন্ধ করুন';
-    watch=navigator.geolocation.watchPosition(({coords:c})=>{
-      if(watch===null||index<0)return;
-      const point={lat:c.latitude,lon:c.longitude};
-      city.locate(point);
-      const meters=Math.round(distance(point,steps[index].point)*1000);
-      $('distance').textContent='এই ধাপ পর্যন্ত সরল দূরত্ব '+bn(meters)+' মি · ±'+bn(Math.round(c.accuracy))+' মি। স্টপ নিশ্চিত করে এগিয়ে যান।';
-    },fail,{enableHighAccuracy:true,timeout:20000,maximumAge:4000});
+    const follow=$('follow');
+    if(tracking(follow))return stopGPS();
+    follow.textContent='GPS বন্ধ করুন';
+    track(follow,updateDistance,text=>{
+      lastFix=null;
+      city.locate(null);
+      $('distance').textContent=text;
+    },()=>{
+      follow.textContent='GPS চালু করুন';
+      lastFix=null;
+      $('distance').textContent='';
+      city.locate(null);
+    });
   };
   function display(trip){
     activeTrip=trip;
@@ -624,14 +647,21 @@ export function setupTrips(city,open) {
     view.active=null;
     if(shown)city.journey(view);
     $('instructions').hidden=false;
-    [...choices.children].forEach(b=>b.setAttribute('aria-pressed',String(b.trip===trip)));
     const summary=trip.legs.map(l=>l.mode==='walk'?'হাঁটা':l.name).join(' → ');
-    $('totals').replaceChildren(element('span',summary),element('strong','আনুমানিক '+money(trip.fare)+' · '+time(trip.minutes)));
+    $('totals').replaceChildren(element('span',summary),element('strong','আনুমানিক '+range(trip)+' · '+time(trip.minutes)));
 
     const fareBox=$('fare-helper');
     if(fareBox){
       const fd=estimateFareDetails(trip);
-      const notes=[];
+      const ride=trip.legs.reduce((sum,l)=>sum+(l.ride||0),0);
+      const wait=trip.legs.reduce((sum,l)=>sum+l.wait,0);
+      const walk=trip.legs.reduce((sum,l)=>sum+(l.mode==='walk'?l.minutes:0),0);
+      const parts=['যাত্রা '+bn(ride),'অপেক্ষা '+bn(wait)];
+      if(walk) parts.push('হাঁটা '+bn(walk));
+      if(trip.changes) parts.push('বদল '+bn(trip.changes*transferMinutes));
+      const notes=['<strong>সময় (মিনিট)</strong> '+parts.join(' + ')];
+      if(trip.note)notes.push(trip.note);
+      if(fd.hasMetro && fd.hasBus) notes.push('বাস '+money(fd.busFare)+' + মেট্রো '+money(fd.metroFare));
       if(fd.hasMetro) notes.push('<strong>MRT/Rapid Pass-এ:</strong> প্রায় '+money(fd.totalWithPass)+' (মেট্রোতে ১০% সাশ্রয়)');
       if(fd.hasBus) notes.push('<strong>ছাত্র/শিক্ষার্থী টিপস:</strong> বৈধ আইডি কার্ড থাকলে বাসে হাফ ভাড়া প্রযোজ্য হতে পারে (প্রায় '+money(fd.studentBusEstimate)+')');
       fareBox.hidden=!notes.length;
@@ -642,14 +672,15 @@ export function setupTrips(city,open) {
     let boarded=false;
     trip.legs.forEach((l,legIdx)=>{
       const a=l.stops[0],b=l.stops.at(-1);
-      const item=element('article','');item.className=l.mode;
-      const stepTag=element('span','ধাপ '+bn(legIdx+1));
+      const item=element('details','');item.className=l.mode;
+      item.open=true;
+      const stepTag=element('summary','ধাপ '+bn(legIdx+1)+' · '+label(l));
       stepTag.className='leg-step-badge';
       item.append(stepTag);
-      if(l.mode!=='walk'&&boarded) item.append(element('strong',a.bn+' · এখানে গাড়ি বদল করুন (+৪ মিনিট)'));
-      item.append(element('h3',label(l)),element('p',a.bn+' → '+b.bn));
+      if(l.mode!=='walk'&&boarded) item.append(element('strong',a.bn+' · এখানে গাড়ি বদল করুন (+'+time(transferMinutes)+')'));
+      item.append(element('p',a.bn+' → '+b.bn));
       if(l.mode==='walk'){
-        item.append(element('small','প্রায় '+bn(Math.round(l.km*1000))+' মিটার হাঁটা · '+time(l.minutes)+' (সরল দূরত্ব)'));
+        item.append(element('small','প্রায় '+bn(Math.round(l.km*1000))+' মিটার হাঁটা · '+time(l.minutes)+' (আনুমানিক পথ)'));
         const walkLink=document.createElement('a');
         walkLink.className='walk-maps-link';
         walkLink.href=walkingUrl(a,b);
@@ -659,17 +690,19 @@ export function setupTrips(city,open) {
         item.append(walkLink);
       } else {
         boarded=true;
-        item.append(element('small',l.stops[1].bn+' অভিমুখে · আনুমানিক '+money(l.fare)+' · '+time(l.minutes)+' (অপেক্ষা '+bn(l.wait)+' মি সহ)'));
+        item.append(element('small',l.stops[1].bn+' অভিমুখে · প্রায় '+bn(l.km.toFixed(1))+' কিমি · '+range(l)+' · '+time(l.minutes)+' (যাত্রা '+bn(l.ride)+' + অপেক্ষা '+bn(l.wait)+')'));
         const d=element('details','');
         d.append(element('summary','মাঝের '+bn(Math.max(0,l.stops.length-2))+'টি স্টপ দেখুন'),element('p',l.stops.map(s=>s.bn).join(' → ')));
-        item.append(d);
+        if(l.stops.length>2)item.append(d);
       }
       legs.append(item);
     });
     renderSaved();
   }
-  function search(){
+  function search({recordRecent=true}={}){
     if(!net)return;
+    if(tracking(current)||tracking(nearbyButton))stopGPS();
+    $('traffic').disabled=$('vehicle').value==='metro';
     cancelPick();
     if(index>=0)step(-1);
     activeTrip=null;
@@ -679,48 +712,42 @@ export function setupTrips(city,open) {
     view.points=selected.filter(Boolean);view.legs=[];view.active=null;
     const [a,b]=selected;
     if(!a||!b||distance(a,b)<.015) {
-      status.textContent=a&&b?'আলাদা দুটি স্থান বাছুন।':'উপরে শুরু ও গন্তব্য বেছে নিন, অথবা জনপ্রিয় স্থান ট্যাপ করুন।';
+      status.textContent=a&&b
+        ?'আলাদা দুটি স্থান বাছুন।'
+        :a?'এবার গন্তব্য বেছে নিন।'
+        :b?'এবার শুরুর স্থান বেছে নিন।'
+        :'উপরে শুরু ও গন্তব্য বেছে নিন, অথবা জনপ্রিয় স্থান ট্যাপ করুন।';
       if(shown)city.journey(view);
       return;
     }
-    const trips=findTrips(net,a,b,$('vehicle').value);
+    const vehicle=$('vehicle').value;
+    const trips=findTrips(net,a,b,vehicle==='transit'?'all':vehicle,$('traffic').value);
+    for(const trip of trips){
+      trip.legs=trip.legs.map(l=>({...l,name:l.mode==='metro'?'এমআরটি লাইন ৬':l.name,high:l.mode==='bus'?Math.ceil(l.fare*1.15):l.fare}));
+      trip.high=trip.legs.reduce((sum,l)=>sum+l.high,0);
+    }
+    const covered=p=>net.stops.has(p.key)||[...net.stops.values()].some(s=>distance(p,s)<=1);
+    if(vehicle==='all'&&covered(a)&&covered(b))trips.push(...localOptions('dhaka',a,b,$('traffic').value));
     if(!trips.length){
       status.textContent='এই দুই স্থানের জন্য রুট মেলেনি। কাছের বড় মোড় বাছুন বা “বাস ও মেট্রো” চালু রাখুন।';
       view.points=[];
       if(shown)city.journey(view);
       return;
     }
-    if(!isSample && a.key && b.key && net.stops.has(a.key) && net.stops.has(b.key)){
+    if(recordRecent && a.key && b.key && net.stops.has(a.key) && net.stops.has(b.key)){
       pushRecentTrip(a.key,b.key);
       renderRecents();
     }
     const sort=$('preference').value;
-    trips.sort((a,b)=>a[sort]-b[sort]||a.minutes-b.minutes);
-    status.textContent=isSample
-      ?'নমুনা যাত্রা দেখানো হচ্ছে (মিরপুর ১ → মতিঝিল)। নিজের রুট দেখতে উপরে শুরু ও গন্তব্য বদলান।'
-      :'আনুমানিক ভাড়া ও সময় — ওঠার আগে বাসের নাম ও ভাড়া মিলিয়ে নিন।';
-    const fastest=trips.reduce((x,y)=>x.minutes<=y.minutes?x:y);
-    const cheapest=trips.reduce((x,y)=>x.fare<=y.fare?x:y);
-    const fewest=trips.reduce((x,y)=>x.changes<=y.changes?x:y);
-    const alternatives=[...new Set([trips[0],fastest,cheapest,fewest,...trips])].slice(0,3);
-    for(const trip of alternatives){
-      const btn=element('button','',()=>display(trip));
-      btn.type='button';
-      btn.trip=trip;
-      const badgeText=trip===fastest?'সবচেয়ে দ্রুত':trip===cheapest?'কম ভাড়া':trip.changes===0?'সরাসরি':'কম বদল';
-      const badge=element('em',badgeText);
-      badge.className='choice-tag';
-      const meta=element('span',money(trip.fare)+' · '+(trip.changes?bn(trip.changes)+' বদল':'সরাসরি'));
-      const chain=element('small',tripChainSummary(trip));
-      chain.className='choice-chain';
-      btn.append(badge,element('strong',time(trip.minutes)),meta,chain);
-      choices.append(btn);
-    }
-    display(trips[0]);
+    status.textContent='ভাড়া ও সময় আনুমানিক। ওঠার আগে সেবা যাচাই করুন।';
+    compare(choices,trips,display,sort);
   }
-  $('preference').onchange=$('vehicle').onchange=()=>{isSample=false;search();};
+  $('traffic').onchange=$('preference').onchange=$('vehicle').onchange=()=>search({recordRecent:false});
+  renderCitySafety($('dhaka-safety'),'dhaka',true);
+  renderCityGuide($('dhaka-guide-body'),cities.dhaka);
   setupVoiceSearch();
   fetch('./data/bus-network.json').then(r=>r.json()).then(data=>{
+    data.lines=data.lines.map(([name,ids])=>[busNames[name]||name,ids]);
     net=network(data);places=[...net.stops.values()];
     for(const [lineName,stopKeys] of data.lines||[]){
       for(const sk of stopKeys){
@@ -731,9 +758,10 @@ export function setupTrips(city,open) {
     for(const sk of net.stops.keys()){
       if(sk.startsWith('m')){
         if(!stopLines.has(sk))stopLines.set(sk,new Set());
-        stopLines.get(sk).add('MRT Line 6');
+        stopLines.get(sk).add('এমআরটি লাইন ৬');
       }
     }
+    city.setNetwork(net,data.lines,stopLines);
     city.places.then(items=>{
       for(const s of items) {
         if(!s.bn||!s.en||places.some(p=>normalizeQuery(p.bn)===normalizeQuery(s.bn)||normalizeQuery(p.en)===normalizeQuery(s.en)))continue;
@@ -746,12 +774,26 @@ export function setupTrips(city,open) {
     renderPopularStops();
     renderSaved();
     notifySavedChanged();
-    setPlace(0,net.stops.get('b3'));setPlace(1,net.stops.get('m15'));
+    const resolveCached=entry=>{
+      if(!entry)return null;
+      if(entry.key)return net.stops.get(entry.key)||null;
+      if(Number.isFinite(entry.lat)&&Number.isFinite(entry.lon)&&typeof entry.bn==='string')return entry;
+      return null;
+    };
+    const [cachedFrom,cachedTo]=getLastLocalTrip().map(resolveCached);
+    selected[0]=cachedFrom;
+    selected[1]=cachedTo;
+    fields[0].value=cachedFrom?.bn||'';
+    fields[0].title=cachedFrom?.en||cachedFrom?.bn||'';
+    fields[1].value=cachedTo?.bn||'';
+    fields[1].title=cachedTo?.en||cachedTo?.bn||'';
+    updateClearButtons();
+    search({recordRecent:false});
   }).catch(()=>{status.textContent='রুট ডেটা লোড হয়নি। মেট্রো ট্যাবটি ব্যবহার করুন।';});
   return {visible(value){
     if(value===shown)return;
     shown=value;
-    if(!value){cancelPick();if(index>=0)step(-1);city.journey(null);}
+    if(!value){stopGPS();closeNearby();cancelPick();if(index>=0)step(-1);city.journey(null);}
     else city.journey(view);
   }};
 }

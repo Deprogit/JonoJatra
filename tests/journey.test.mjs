@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
 import {coverage, stations, nearest, route} from '../assets/js/journey.js';
 import {filterRecords} from '../assets/js/data-engine.js';
+import {network} from '../assets/js/router.js';
 
 const load = file => JSON.parse(readFileSync(new URL('../data/'+file+'.json',import.meta.url)));
 const locations=load('locations');
@@ -14,6 +15,32 @@ test('district paths match all 64 locations and fit the compressed map budget',(
   assert.equal(Object.keys(map).length,64);
   for(const {id} of locations.districts) assert.match(map[id],/^M[0-9M ,Z]+Z$/);
   assert.ok(gzipSync(JSON.stringify(map)).length<250000);
+});
+
+test('all planning stops are served, inside Dhaka district and covered by offline tiles',()=>{
+  const {stops,edges}=network(load('bus-network'));
+  const {tiles}=load('dhaka');
+  const rings=load('district-map').dhaka.split('Z').filter(Boolean).map(ring=>
+    [...ring.matchAll(/(\d+),(\d+)/g)].map(([,x,y])=>[Number(x),Number(y)]));
+  for(const s of stops.values()){
+    assert.ok(edges.get(s.key).length,s.en);
+    // Same district projection and even-odd polygon fill as the SVG atlas.
+    const x=(s.lon-88)*910, y=(27-s.lat)*1000;
+    let inside=false;
+    for(const ring of rings){
+      for(let i=0;i<ring.length;i++){
+        const [a,b]=ring[i], [c,d]=ring[(i+1)%ring.length];
+        if((b>y)!==(d>y) && x<a+(c-a)*(y-b)/(d-b))inside=!inside;
+      }
+    }
+    assert.ok(inside,s.en+' outside Dhaka');
+    const u=(4096*(s.lon+180)/360-3074)*1024;
+    const v=(2048*(1-Math.asinh(Math.tan(s.lat*Math.PI/180))/Math.PI)-1767)*1024;
+    assert.ok(tiles.some(({a,b,coarse})=>{
+      const size=coarse?2048:1024;
+      return a<=u && u<a+size && b<=v && v<b+size;
+    }),s.en+' missing offline tile');
+  }
 });
 
 test('national sources can be excluded at any zoom and cannot create local coverage',()=>{
@@ -45,12 +72,51 @@ test('each station is the closest match at its own coordinates',()=>{
 test('blocked storage preserves multiple saves in memory',async()=>{
   globalThis.window=new EventTarget();
   try {
-    const {toggleSavedId,getSavedIds}=await import('../assets/js/storage.js');
+    const {
+      toggleSavedId,
+      getSavedIds,
+      getLastLocalTrip,
+      setLastLocalTrip,
+      getLastCityTrip,
+      setLastCityTrip,
+      getLastMetroTrip,
+      setLastMetroTrip,
+      getLastIntercityTrip,
+      setLastIntercityTrip,
+      getSavedCityTrips,
+      toggleSavedCityTrip,
+      getRecentCityTrips,
+      pushRecentCityTrip,
+      clearRecentCityTrips
+    }=await import('../assets/js/storage.js');
+    assert.deepEqual(getLastLocalTrip(),[null,null]);
+    assert.deepEqual(getLastCityTrip('rajshahi'),['','']);
+    assert.deepEqual(getLastMetroTrip(),[null,null]);
+    assert.deepEqual(getLastIntercityTrip(),['','']);
+    assert.deepEqual(getSavedCityTrips(),[]);
+    assert.deepEqual(getRecentCityTrips('sylhet'),[]);
     toggleSavedId('a');
     toggleSavedId('b');
     assert.deepEqual(getSavedIds(),['a','b']);
     toggleSavedId('a');
     assert.deepEqual(getSavedIds(),['b']);
+    setLastLocalTrip({key:'b3'},{key:'m15'});
+    assert.deepEqual(getLastLocalTrip(),[{key:'b3'},{key:'m15'}]);
+    setLastCityTrip('rajshahi','6','5');
+    assert.deepEqual(getLastCityTrip('rajshahi'),['6','5']);
+    assert.deepEqual(getLastCityTrip('sylhet'),['','']);
+    setLastMetroTrip(5,12);
+    assert.deepEqual(getLastMetroTrip(),[5,12]);
+    setLastIntercityTrip('rajshahi','chattogram');
+    assert.deepEqual(getLastIntercityTrip(),['rajshahi','chattogram']);
+    toggleSavedCityTrip('sylhet','4','1');
+    assert.deepEqual(getSavedCityTrips(),[['sylhet','4','1']]);
+    toggleSavedCityTrip('sylhet','4','1');
+    assert.deepEqual(getSavedCityTrips(),[]);
+    pushRecentCityTrip('barishal','2','13');
+    assert.deepEqual(getRecentCityTrips('barishal'),[['2','13']]);
+    clearRecentCityTrips('barishal');
+    assert.deepEqual(getRecentCityTrips('barishal'),[]);
   } finally {delete globalThis.window;}
 });
 
@@ -63,7 +129,7 @@ test('activation removes only stale caches from this installation',async()=>{
   const handlers={};
   runInNewContext(readFileSync(new URL('../sw.js',import.meta.url),'utf8'),{
     self:{registration:{scope},clients:{claim(){}},addEventListener(name,fn){ handlers[name]=fn; }},
-    caches:{keys:async()=>[stale,prefix+'jonojatra-v0.6.1-local','other-site','jonojatra-https://example.org/other/:old'],
+    caches:{keys:async()=>[stale,prefix+'jonojatra-v0.6.1-local-11','other-site','jonojatra-https://example.org/other/:old'],
       delete:key=>removed.push(key)}
   });
   let work;

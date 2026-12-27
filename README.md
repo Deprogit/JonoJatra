@@ -4,6 +4,8 @@
 
 JonoJatra is a Bangla-first public transport planner for Bangladesh. Compare bus and metro journeys in Dhaka, explore all 64 districts and find links to operator services. The app runs in your browser and can work offline after the first successful load.
 
+Use **লোকাল** for Dhaka or the sample networks in Rajshahi, Chattogram, Sylhet and Khulna. The city selection persists on this device. Switch to **আন্তঃজেলা** for district and terminal search, fare ranges, connections and map comparisons. Try Rajshahi to Chattogram, Rajshahi to Dhaka or Dhaka to Cox’s Bazar. [Travel data and assumptions](docs/TRAVEL.md) explains the sample corridors and distance-based fallback for other pairs.
+
 **Public beta candidate v0.6.1** covers 26 selected bus services and 16 MRT Line 6 stations across 107 planning points. Try Mirpur 1 → Motijheel and switch between the fastest route and the cheaper direct bus.
 
 Times, fares and walking distances are estimates. The network assumes reversible routes and may omit stops. Confirm current operations with the operator. District boundaries and links do not establish nationwide routing or verified timetables. External services need internet access. See [privacy](PRIVACY.md) before sharing a trip.
@@ -11,6 +13,24 @@ Times, fares and walking distances are estimates. The network assumes reversible
 ## Run locally
 
 From a checkout with Node.js 22.13 or newer, run `npm run dev` and open [localhost](http://127.0.0.1:8080/). No install step is needed to serve the app. Alternatively, use `php -S 127.0.0.1:8080` from the project root. Use HTTP on localhost or HTTPS on a host so the service worker can run.
+
+## Use the maps offline
+
+Open the app online and wait for the check mark confirming both maps are stored. Use **আবার চেষ্টা করুন** to retry an interrupted download. Reconnecting also retries missing layers. Clearing browser data or losing cached files requires another online visit.
+
+Under **এলাকা**, select a district to see its boundary and directory coverage. Choose Dhaka and **ঢাকার বাস ও মেট্রো দেখুন** to open all 107 planning points. Use the map menu to isolate a bus service or MRT Line 6, zoom in and tap a stop to see connecting services. Select **যাত্রাপথ** to return to your itinerary. Lines connect listed stops and do not trace exact streets or tracks.
+
+## Plan a metro trip
+
+Open **মেট্রো** and search in English or Bangla. Choose **শুরু** for the start or **গন্তব্য** for the destination. Enter selects the first match, alternating between the start and destination. You can also use the dropdowns, station pins, GPS or saved trips. The selected pair stays in the URL.
+
+The [Line 6 board](docs/METRO_SERVICE.md) estimates departures and arrivals in Dhaka time. It checks the app's schedule file approximately every 30 seconds while visible. The current release has no live operator feed. Confirm disruptions, holiday changes and last trains with DMTCL.
+
+## Find nearby stops
+
+**আমার অবস্থান** takes one location fix for the start of a trip. **কাছের স্টপ · GPS** keeps up to five nearby bus or metro stops current. The metro tab offers up to three stations. Both lists use straight-line distances within 2 km. The blue circle reflects the device's reported uncertainty. Fixes older than 15 seconds or less precise than 100 m are withheld. In metro guidance, a station change requires your confirmation.
+
+Use HTTPS or localhost, allow location access and keep the app visible. Offline updates depend on the device supplying location fixes. Close the list or turn GPS off to stop tracking.
 
 ## Verify a change
 

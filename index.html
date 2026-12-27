@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="./assets/css/styles.css">
   <link rel="stylesheet" href="./assets/css/explore.css">
   <link rel="stylesheet" href="./assets/css/transit.css">
+  <link rel="stylesheet" href="./assets/css/travel.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">মূল বিষয়বস্তুতে যান</a>
@@ -106,6 +107,15 @@
       <div id="operators"></div>
       <div id="emergency-help" class="emergency-section" aria-label="জরুরি হেল্পলাইন ও যাত্রী টিপস"></div>
     </section>
+    <header id="travel-head" hidden>
+      <div id="mode-switch" role="group" aria-label="যাত্রার ধরন">
+        <button type="button" id="local-type"><i data-icon="route"></i>লোকাল</button>
+        <button type="button" id="district-type"><i data-icon="bus"></i>আন্তঃজেলা</button>
+      </div>
+      <label id="city-label"><i data-icon="pin"></i><span>শহর</span><select id="city-select" aria-label="শহর বাছুন"></select></label>
+      <button type="button" id="detect-city" aria-pressed="false" title="GPS দিয়ে আমার কাছের বিভাগীয় শহর বাছুন"><i data-icon="locate"></i><span>আমার শহর</span></button>
+      <button type="button" id="rail-type"><i data-icon="train"></i>মেট্রো</button>
+    </header>
     <div id="workspace" hidden>
       <aside id="sidebar">
         <div id="welcome-strip" class="welcome-strip" role="note" hidden>
@@ -116,11 +126,92 @@
           </div>
         </div>
         <h1>কোথায় যাবেন?</h1>
-        <div id="trip-types">
-          <button type="button" id="local-type"><i data-icon="route"></i>বাস + মেট্রো</button>
-          <button type="button" id="rail-type"><i data-icon="train"></i>মেট্রো</button>
-          <button type="button" id="district-type"><i data-icon="bus"></i>আন্তঃজেলা</button>
+        <div id="map-state">
+          <span id="map-status" role="status">অফলাইন মানচিত্র যাচাই হচ্ছে…</span>
+          <button id="map-retry" type="button" hidden>আবার চেষ্টা করুন</button>
         </div>
+        <section id="sample-local" hidden>
+          <p class="offline-city-pill" role="status">✓ অফলাইনে প্রস্তুত · স্টপেজ, রোড রুট, ভাড়া ও নিরাপত্তা তথ্য</p>
+          <input id="sample-search" class="city-stop-search" type="search" autocomplete="off" placeholder="স্টপেজ খুঁজুন (বাংলা বা English)…" aria-label="শহরের স্টপেজ খুঁজুন" aria-controls="sample-matches">
+          <div id="sample-matches" class="city-stop-matches"></div>
+          <div class="travel-fields">
+            <label>কোথা থেকে<select id="sample-from"></select></label>
+            <button type="button" id="sample-swap" aria-label="শুরু ও গন্তব্য বদলান"><i data-icon="swap"></i></button>
+            <label>গন্তব্য<select id="sample-to"></select></label>
+          </div>
+          <div class="quick-actions sample-quick-actions">
+            <button id="sample-nearby" type="button" aria-pressed="false"><i data-icon="locate"></i>কাছের স্টপ · GPS</button>
+            <button id="sample-save" type="button" disabled><i data-icon="bookmark"></i><span>সংরক্ষণ</span></button>
+            <button id="sample-share" type="button" disabled><i data-icon="share"></i>শেয়ার</button>
+            <button id="sample-card" type="button" disabled title="অফলাইন রুট কার্ড (PNG) সংরক্ষণ করুন"><i data-icon="card"></i>কার্ড</button>
+          </div>
+          <div id="sample-nearby-box" class="nearby-drawer" role="region" aria-label="শহরের কাছের স্টপেজ" hidden></div>
+          <details id="sample-quick" class="sample-quick-stops"><summary>জনপ্রিয় স্টপেজ ও সাম্প্রতিক যাত্রা</summary>
+            <div id="sample-recent-wrap" class="recent-wrap" hidden>
+              <div class="recent-head">
+                <span class="popular-label">সাম্প্রতিক যাত্রা:</span>
+                <button id="sample-clear-recent" class="text-link-btn" type="button">মুছুন</button>
+              </div>
+              <div id="sample-recent" class="popular-stops"></div>
+            </div>
+            <div class="popular-wrap">
+              <span class="popular-label" id="sample-popular-label">দ্রুত বাছুন (শুরু বা গন্তব্য):</span>
+              <div id="sample-popular" class="popular-stops"></div>
+            </div>
+          </details>
+          <div id="sample-filters" class="sample-filters">
+            <select id="sample-preference" aria-label="যাত্রার পছন্দ">
+              <option value="fare">কম ভাড়া</option>
+              <option value="minutes">কম সময়</option>
+              <option value="changes">কম বদল</option>
+            </select>
+            <select id="sample-traffic" aria-label="যানজট অনুমান">
+              <option value="light">কম যানজট</option>
+              <option value="normal" selected>স্বাভাবিক যানজট</option>
+              <option value="heavy">বেশি যানজট</option>
+            </select>
+          </div>
+          <p class="estimate-note">অফলাইন শহর পরিকল্পনা · ভাড়া ও সময় আনুমানিক</p>
+          <div id="sample-options"></div>
+          <section id="sample-fare-calc" class="fare-calc" aria-label="যাত্রী ও ভাড়া হিসাব" hidden>
+            <div class="fare-calc-controls">
+              <div class="pax-group" role="group" aria-label="যাত্রী সংখ্যা">
+                <span>যাত্রী:</span>
+                <button type="button" class="pax-btn" data-pax="1" aria-pressed="true">১</button>
+                <button type="button" class="pax-btn" data-pax="2" aria-pressed="false">২</button>
+                <button type="button" class="pax-btn" data-pax="3" aria-pressed="false">৩</button>
+                <button type="button" class="pax-btn" data-pax="4" aria-pressed="false">৪</button>
+              </div>
+              <label class="student-toggle"><input id="sample-student" type="checkbox"><span>শিক্ষার্থী হাফ ভাড়া</span></label>
+            </div>
+            <div id="sample-fare-summary" class="fare-calc-summary" aria-live="polite"></div>
+          </section>
+          <div id="sample-nav-actions" class="sample-nav-actions" hidden>
+            <button class="btn btn-primary nav-start-btn" id="sample-go" type="button"><i data-icon="nav"></i>ধাপে ধাপে যাত্রা শুরু করুন</button>
+          </div>
+          <section id="sample-live-step" class="sample-live-step" hidden aria-live="polite">
+            <div class="live-head-row">
+              <p class="live-eyebrow">চলমান যাত্রা · অফলাইন ধাপ নির্দেশনা</p>
+              <button id="sample-speak" class="btn btn-sm speak-btn" type="button" aria-pressed="false" hidden><i data-icon="volume"></i>শুনুন</button>
+            </div>
+            <progress id="sample-progress"></progress>
+            <div class="live-focus-card">
+              <span id="sample-step-pill" class="step-counter-pill"></span>
+              <h2 id="sample-instruction"></h2>
+              <p id="sample-step-detail"></p>
+            </div>
+            <div class="controls nav-step-controls">
+              <button class="btn nav-step-btn" id="sample-prev" type="button">← আগের ধাপ</button>
+              <button class="btn btn-primary nav-step-btn" id="sample-next" type="button">পরের ধাপ →</button>
+            </div>
+            <button class="btn" id="sample-follow" type="button"><i data-icon="locate"></i>GPS দূরত্ব দেখুন</button>
+            <p id="sample-distance" role="status"></p>
+            <button class="btn nav-finish-btn" id="sample-finish" type="button">যাত্রা শেষ করুন</button>
+          </section>
+          <section class="travel-panel" id="sample-panel"></section>
+          <section id="city-safety" aria-label="নিরাপত্তা ও ছিনতাই সতর্কতা"></section>
+          <section class="city-guide" id="city-guide" aria-label="স্থানীয় গণপরিবহন ও ভাড়ার তথ্য"></section>
+        </section>
         <section id="local" hidden>
           <p class="planner-hint">নিচে শুরু ও গন্তব্য লিখুন (বাংলা বা Banglish), মুখে বলুন, অথবা <strong>জনপ্রিয় স্থান</strong> থেকে ট্যাপ করুন।</p>
           <div class="endpoints">
@@ -139,11 +230,12 @@
           </div>
           <div class="quick-actions">
             <button id="current-place" type="button"><i data-icon="locate"></i>আমার অবস্থান</button>
-            <button id="nearby-stops-btn" type="button"><i data-icon="pin"></i>কাছের স্টপ</button>
+            <button id="nearby-stops-btn" type="button" aria-pressed="false"><i data-icon="pin"></i>কাছের স্টপ · GPS</button>
             <button id="pick-place" type="button"><i data-icon="map"></i>ম্যাপে বাছুন</button>
             <button id="share-route" type="button" disabled><i data-icon="share"></i>শেয়ার</button>
           </div>
           <div id="nearby-stops-box" class="nearby-drawer" role="region" aria-label="আশেপাশের স্টপ" hidden></div>
+          <details id="quick-stops"><summary>জনপ্রিয় স্থান, বাসা ও সাম্প্রতিক যাত্রা</summary>
           <div id="commuter-shortcuts" class="commuter-shortcuts" aria-label="বাসা ও অফিস শর্টকাট">
             <button id="btn-home-shortcut" class="shortcut-pill" type="button"><i data-icon="home"></i><span>বাসা সেট করুন</span></button>
             <button id="btn-work-shortcut" class="shortcut-pill" type="button"><i data-icon="work"></i><span>অফিস সেট করুন</span></button>
@@ -160,12 +252,18 @@
             <span class="popular-label" id="popular-target-label">দ্রুত বাছুন (শুরু বা গন্তব্য):</span>
             <div id="popular-stops" class="popular-stops"></div>
           </div>
+          </details>
           <div id="route-filters">
             <select id="vehicle" aria-label="যানবাহন">
-              <option value="all">বাস ও মেট্রো</option><option value="bus">শুধু বাস</option><option value="metro">শুধু মেট্রো</option>
+              <option value="all">সব বাহন</option><option value="transit">বাস ও মেট্রো</option><option value="bus">শুধু বাস</option><option value="metro">শুধু মেট্রো</option>
             </select>
             <select id="preference" aria-label="পছন্দ">
               <option value="minutes">কম সময়</option><option value="fare">কম ভাড়া</option><option value="changes">কম বদল</option>
+            </select>
+            <select id="traffic" aria-label="বাসের যানজট অনুমান">
+              <option value="light">কম যানজট</option>
+              <option value="normal" selected>স্বাভাবিক</option>
+              <option value="heavy">বেশি যানজট</option>
             </select>
           </div>
           <p id="route-status" role="status">রুট লোড হচ্ছে…</p>
@@ -199,45 +297,63 @@
             </div>
             <div id="legs"></div>
           </section>
+          <section id="dhaka-safety" aria-label="ঢাকা নিরাপত্তা ও ছিনতাই সতর্কতা"></section>
+          <details id="dhaka-guide" class="city-guide-details">
+            <summary>ঢাকার স্থানীয় পরিবহন, ভাড়া ও টার্মিনাল তথ্য</summary>
+            <div id="dhaka-guide-body" class="city-guide"></div>
+          </details>
           <details id="assumptions">
             <summary>কভারেজ, ভাড়া ও সময়ের হিসাব</summary>
             <p>ঢাকার নির্বাচিত বাস রুট ও এমআরটি লাইন ৬। বাসের দুই দিকেই একই স্টপ ধরা হয়েছে। কিছু স্টপ বাদ আছে। ওঠার আগে বাসের নাম, দিক ও ভাড়া নিশ্চিত করুন।</p>
-            <p>ডিজেল বাসে আনুমানিক ২.৭০ টাকা/কিমি, প্রতি বাসে ন্যূনতম ১০ টাকা। মেট্রোতে ৫ টাকা/কিমি ধরে ১০ টাকায় রাউন্ড করা, ২০–১০০ টাকা। স্টপগুলোর সরল দূরত্বে বাসে ১৮% ও মেট্রোতে ১০% যোগ করা হয়েছে। প্রকৃত ভাড়া আলাদা হতে পারে।</p>
-            <p>বাসে ঘণ্টায় ১০ কিমি, মেট্রোতে প্রতি স্টপে ২.৫ মিনিট, প্রতিবার বাসের জন্য ১০ ও মেট্রোর জন্য ৬ মিনিট অপেক্ষা এবং বদলাতে ৪ মিনিট ধরা হয়েছে। হাঁটার জন্য সরল দূরত্বে ২৫% যোগ করে ঘণ্টায় ৪ কিমি ধরা হয়েছে। যানজট, বন্ধ ও লাইভ সময় অন্তর্ভুক্ত নেই।</p>
+            <p>ডিজেল বাসে স্টপগুলোর সরল দূরত্বে ১৮% যোগ করে প্রতি কিমি ২.৭০ টাকা, প্রতি বাসে ন্যূনতম ১০ টাকা। মেট্রোর ভাড়া স্টেশন অনুযায়ী ২০–১০০ টাকা। প্রকৃত ভাড়া মিলিয়ে নিন।</p>
+            <p>কম, স্বাভাবিক ও বেশি যানজটে বাসের গতি যথাক্রমে ঘণ্টায় ১৫, ১০ ও ৬ কিমি ধরা হয়েছে। মেট্রোর পুরো পথে আনুমানিক ৩৫ মিনিট, আংশিক পথে দূরত্ব ও স্টপ অনুযায়ী সময়। প্রতি বাসে ১০ ও মেট্রোতে ৬ মিনিট অপেক্ষা, প্রতি বদলে ৪ মিনিট অতিরিক্ত। এগুলো সরাসরি যানজট বা সময়সূচির তথ্য নয়।</p>
+            <p>কাছের বাস স্টপ ও মেট্রো স্টেশনের মধ্যে সরল দূরত্ব ৫০০ মিটার পর্যন্ত হাঁটার সংযোগ দেখানো হয়। হাঁটার দূরত্বে ২৫% যোগ করে ঘণ্টায় ৪ কিমি ধরা হয়েছে। নিরাপদে রাস্তা পার হওয়ার পথ নিজে যাচাই করুন।</p>
             <a href="https://github.com/muhtashimshahrier/dhaka-bus-access-heatmap" target="_blank" rel="noopener">বাসের তথ্য · Muhtashim Shahrier ↗</a>
             <a href="https://www.bssnews.net/news/427466" target="_blank" rel="noopener">বাসের হার ↗</a>
             <a href="https://dmtcl.gov.bd/pages/static-pages/6922df5a933eb65569e2169f" target="_blank" rel="noopener">মেট্রোর ভাড়া ↗</a>
           </details>
         </section>
     <section id="intercity" hidden>
-      <div class="trip-box">
-
-        <div class="field"><label for="start-district">কোথা থেকে · From</label><select id="start-district"></select></div>
+      <div class="travel-fields">
+        <div><label for="start-district">কোথা থেকে</label><select id="start-district"></select>
+          <input type="search" id="find-from" autocomplete="off" aria-label="শুরুর জেলা বা টার্মিনাল" placeholder="জেলা বা টার্মিনাল খুঁজুন"><div class="district-results"></div></div>
         <button class="btn" id="swap-district" aria-label="জেলা বদলান"><i data-icon="swap"></i></button>
-        <div class="field"><label for="end-district">গন্তব্য · To</label><select id="end-district"></select></div>
-        <a id="district-directions" class="btn btn-primary" target="_blank" rel="noopener">Google Maps-এ রুট দেখুন ↗</a>
+        <div><label for="end-district">গন্তব্য</label><select id="end-district"></select>
+          <input type="search" id="find-to" autocomplete="off" aria-label="গন্তব্য জেলা বা টার্মিনাল" placeholder="জেলা বা টার্মিনাল খুঁজুন"><div class="district-results"></div></div>
+      </div>
+      <h2 id="pair-title" aria-live="polite"></h2>
+      <div id="pair-info">
+        <p id="pair-note" class="estimate-note"></p>
+        <div id="inter-options"></div>
+        <section class="travel-panel" id="inter-panel"></section>
+        <h3>টিকিট ও যাত্রার তথ্য</h3>
+        <div class="book-links">
+          <a href="https://eticket.railway.gov.bd/" target="_blank" rel="noopener">রেলওয়ে ই-টিকিট ↗</a>
+          <a href="https://www.biman-airlines.com/" target="_blank" rel="noopener">বিমান বাংলাদেশ ↗</a>
+          <a href="https://www.shohoz.com/bus-tickets" target="_blank" rel="noopener">বাসের টিকিট ↗</a>
+        </div>
+        <a id="district-directions" class="btn btn-primary" target="_blank" rel="noopener">Google Maps-এ সড়কপথ দেখুন ↗</a>
         <div class="intercity-actions">
           <button id="save-pair" class="btn" type="button">যাত্রা সংরক্ষণ করুন</button>
           <button id="share-pair" class="btn" type="button"><i data-icon="share"></i>শেয়ার করুন</button>
         </div>
-      </div>
-      <div class="line-box">
-        <h2 id="pair-title" aria-live="polite"></h2>
-        <div id="pair-info">
-          <p>এই দুই জেলার মধ্যে সরাসরি যানবাহন, ভাড়া বা সময়সূচি নিশ্চিত করা যায়নি। নিচের জাতীয় উৎসগুলোতে রুট যাচাই করুন।</p>
+        <details><summary>আরও তথ্য ও জেলা নির্দেশিকা</summary>
           <div id="pair-links"></div>
           <h2>জেলার স্থানীয় তথ্য</h2><div id="pair-areas"></div>
-        </div>
+        </details>
       </div>
+      <section id="intercity-safety" aria-label="মহাসড়ক ও আন্তঃজেলা নিরাপত্তা সতর্কতা"></section>
     </section>
     <section id="metro" hidden>
+      <input id="station-query" type="search" autocomplete="off" placeholder="শুরু খুঁজুন · From" aria-label="স্টেশন খুঁজুন · বাংলা বা English" aria-controls="station-matches">
+      <div id="station-matches"></div>
       <div class="endpoints">
         <label class="stop-field"><i class="origin-dot"></i><span>যাত্রা শুরু · From</span><select id="origin"></select></label>
         <button id="swap" aria-label="শুরু ও গন্তব্য বদলান"><i data-icon="swap"></i></button>
         <label class="stop-field"><i data-icon="pin"></i><span>গন্তব্য · To</span><select id="destination"></select></label>
       </div>
       <div class="quick-actions">
-        <button id="nearby"><i data-icon="locate"></i>কাছের স্টেশন</button>
+        <button id="nearby" aria-pressed="false"><i data-icon="locate"></i>কাছের স্টেশন · GPS</button>
         <button id="share-trip"><i data-icon="share"></i>শেয়ার</button>
         <button id="save-trip" aria-label="যাত্রা সংরক্ষণ"><i data-icon="bookmark"></i><span>সংরক্ষণ</span></button>
       </div>
@@ -245,6 +361,13 @@
       <section id="itinerary">
         <div class="line-heading"><span><i data-icon="train"></i>MRT Line 6</span><small>ঢাকা মেট্রোরেল</small></div>
         <h2 id="trip-summary" aria-live="polite"></h2>
+        <section id="metro-board" aria-label="মেট্রোর সময়সূচি">
+          <div><strong id="metro-next" role="status"></strong><span id="metro-clock"></span></div>
+          <p id="metro-window"></p>
+          <small id="metro-source"></small>
+          <div><a href="https://dmtcl.gov.bd/pages/static-pages/6922df5f933eb65569e218ed" target="_blank" rel="noopener">DMTCL সময়সূচি ↗</a>
+            <button type="button" id="metro-refresh">↻ হালনাগাদ</button></div>
+        </section>
         <div id="metro-fare-helper" class="fare-helper" hidden></div>
         <div id="trip-steps"></div>
         <button class="btn btn-primary nav-start-btn" id="start" type="button"><i data-icon="nav"></i>যাত্রা শুরু করুন</button>
@@ -264,6 +387,7 @@
           <button id="end" class="btn nav-finish-btn" type="button">যাত্রা শেষ করুন</button>
         </section>
       </section>
+      <section id="metro-safety" aria-label="মেট্রোরেল নিরাপত্তা সতর্কতা"></section>
       <div class="operator-box">
         <div class="operator">
           <a href="https://dmtcl.gov.bd/pages/static-pages/6922df5a933eb65569e2169f" target="_blank" rel="noopener">ভাড়া ↗</a>
@@ -275,12 +399,27 @@
       </div>
     </section>
     </aside>
-    <section id="area-plan" hidden><h2>বাংলাদেশ</h2><svg viewBox="-170 120 5520 6320"></svg><p>সীমানা © BBS, OCHA ROAP · geoBoundaries 2020 · <a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a></p></section>
+    <section id="area-plan" class="route-map" hidden><h2>বাংলাদেশ</h2><div id="road-caption"></div>
+      <svg viewBox="-170 120 5520 6320" aria-label="আন্তঃজেলা যাত্রাপথ"></svg>
+      <output></output>
+      <div class="route-zoom"><button data-zoom="1.3" aria-label="বড় করুন">+</button><button data-zoom=".77" aria-label="ছোট করুন">−</button><button data-fit>পুরো পথ</button></div>
+      <p>সড়ক © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · সীমানা © BBS, OCHA ROAP · geoBoundaries 2020 · <a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a></p></section>
+    <section id="sample-map" class="route-map" hidden>
+      <h2 id="sample-title"></h2><svg aria-label="শহরের যাত্রাপথ"></svg><output></output>
+      <div class="route-zoom"><button data-zoom="1.35" aria-label="বড় করুন">+</button><button data-zoom=".74" aria-label="ছোট করুন">−</button><button data-fit>পুরো পথ</button></div>
+      <p>সড়ক ও মানচিত্র © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · জুম করে বিস্তারিত রাস্তা দেখুন</p>
+    </section>
     <section id="city" aria-label="ঢাকার যাত্রার মানচিত্র">
       <div id="pick-note" hidden></div>
       <canvas id="streets" aria-label="ঢাকার রাস্তা ও স্টেশনের ক্রম"></canvas>
       <div id="pins"></div>
+      <div id="gps-marker" aria-hidden="true" hidden></div>
       <div class="map-bar">
+        <select id="network-layer" aria-label="ঢাকার বাস ও মেট্রো নেটওয়ার্ক" hidden>
+          <option value="">যাত্রাপথ</option>
+          <option value="all">সব রুট</option>
+          <option value="metro">MRT Line 6</option>
+        </select>
         <button id="layer" type="button" aria-pressed="false"><i data-icon="layers"></i>রেল ও ঘাট</button>
         <button id="fit" type="button"><i data-icon="fit"></i>পুরো রুট</button>
       </div>
@@ -304,8 +443,12 @@
       </div>
       <div class="saved-groups">
         <div class="saved-group">
-          <h2>বাস + মেট্রো রুট</h2>
+          <h2>বাস + মেট্রো রুট (ঢাকা)</h2>
           <div id="saved-routes"></div>
+        </div>
+        <div class="saved-group">
+          <h2>বিভাগীয় শহরের রুট</h2>
+          <div id="saved-city-routes"></div>
         </div>
         <div class="saved-group">
           <h2>ঢাকা মেট্রোরেল যাত্রা</h2>
@@ -321,6 +464,7 @@
     <div id="explore">
       <div class="headline"><h1>যাতায়াতের তথ্য খুঁজুন</h1>
       <button id="map-toggle" class="btn" aria-pressed="true">তালিকা দেখুন</button></div>
+      <div id="area-map-state"></div>
     <!-- Commuter-First Unified Search & Area/Mode Selector (Immediately Visible) -->
     <section class="search-card" aria-label="এলাকা ও পরিবহন অনুসন্ধান">
       <div class="filter-row">
@@ -379,7 +523,9 @@
     <div id="layout">
       <section id="atlas" aria-label="জেলার মানচিত্র" hidden>
         <div class="atlas-head"><strong id="area">বাংলাদেশ</strong><button id="country" class="btn">পুরো দেশ</button></div>
-        <svg id="map" viewBox="-150 100 5550 6350" aria-label="জেলা বেছে নিন" role="img"></svg>
+        <div id="map-coverage"></div>
+        <button id="show-network" type="button" class="btn">ঢাকার বাস ও মেট্রো দেখুন</button>
+        <svg id="map" viewBox="-150 100 5550 6350" aria-label="জেলা বেছে নিন" role="group"></svg>
         <div class="zoom"><button class="btn" aria-label="বড় করুন" id="plus">+</button><button class="btn" aria-label="ছোট করুন" id="minus">−</button></div>
         <div class="legend"><span>জেলার তথ্য</span><span>● যাচাইকৃত</span><span>◆ যাচাই বাকি</span><span>○ তথ্য নেই</span></div>
         <small>সীমানা © BBS, OCHA ROAP · <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a> 2020 · <a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a> · সরলীকৃত</small>
@@ -621,6 +767,7 @@
           <div>
             <h3>না লিখেই অবস্থান বা ম্যাপ ব্যবহার করুন</h3>
             <p><strong>আমার অবস্থান</strong> চাপলে ফোনের GPS আপনার জায়গা খুঁজে নেবে। আর <strong>ম্যাপে বাছুন</strong> চেপে মানচিত্রে আঙুল ছুঁয়ে শুরু বা গন্তব্য বেছে নিতে পারবেন।</p>
+            <p><strong>কাছের স্টপ · GPS</strong> বা <strong>কাছের স্টেশন · GPS</strong> চাপলে চলার সঙ্গে সঙ্গে ২ কিমির মধ্যে তালিকাভুক্ত স্টপের সরল দূরত্ব বদলাবে। নীল বৃত্তটি অবস্থানের আনুমানিক নির্ভুলতা দেখায়। × বা GPS বন্ধ করুন চাপলে বা অন্য ট্যাবে গেলে ট্র্যাকিং থামবে।</p>
           </div>
         </article>
         <article class="help-step-card">

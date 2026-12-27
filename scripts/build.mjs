@@ -12,6 +12,7 @@ for (const file of files.toSorted()) {
 }
 const worker = readFileSync('sw.js', 'utf8');
 const revision = hash.digest('hex').slice(0, 16);
-if (!worker.includes("CACHE_VERSION + '-local'")) throw new Error('Missing cache revision marker');
-writeFileSync('dist/sw.js', worker.replace("CACHE_VERSION + '-local'", "CACHE_VERSION + '-" + revision + "'"));
+const marker = /CACHE_VERSION \+ '-local(?:-\d+)?'/;
+if (!marker.test(worker)) throw new Error('Missing cache revision marker');
+writeFileSync('dist/sw.js', worker.replace(marker, "CACHE_VERSION + '-" + revision + "'"));
 console.log('Built', files.length, 'files, cache revision', revision);
