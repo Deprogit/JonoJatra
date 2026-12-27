@@ -53,6 +53,8 @@ test('every record and every guidance item exposes organization, title, link, pu
     assert.ok('lastVerifiedDate' in record, `${record.id} missing lastVerifiedDate`);
     assert.match(record.lastDataUpdatedDate, /^\d{4}-\d{2}-\d{2}$/, `${record.id} invalid lastDataUpdatedDate`);
     assert.ok(record.coverage && record.coverage.labelBn && record.coverage.gapsBn.length > 0, `${record.id} missing coverage gaps`);
+    assert.ok(record.scheduleInfo && record.scheduleInfo.status === 'unavailable' && Array.isArray(record.scheduleInfo.entries), `${record.id} missing honest scheduleInfo`);
+    assert.equal(record.scheduleInfo.entries.length, 0, `${record.id} should not contain fabricated schedules without reuse clearance`);
 
     assert.ok(record.guidanceItems.length >= 1, `${record.id} must include guidanceItems`);
     for (const item of record.guidanceItems) {
@@ -152,6 +154,32 @@ test('validator rejects fabricated fares or unverified records claiming verified
           ]
         },
         routes: { status: 'gap', summaryBn: 'Gap', summaryEn: 'Gap', entries: [] },
+        scheduleInfo: {
+          status: 'verified',
+          summaryBn: 'Fake',
+          summaryEn: 'Fake',
+          officialPortalLabelBn: 'Test',
+          officialPortalUrl: 'https://brta.gov.bd',
+          publicationOrEffectiveDate: null,
+          lastVerifiedDate: null,
+          lastDataUpdatedDate: '2026-12-26',
+          entries: [
+            {
+              id: 's1',
+              labelBn: 'Fake departure',
+              timingBn: '08:00',
+              verificationStatus: 'verified',
+              sourceOrganizationBn: 'Test',
+              sourceOrganizationEn: 'Test',
+              sourceTitleBn: 'Test',
+              sourceTitleEn: 'Test',
+              originalUrl: 'https://brta.gov.bd',
+              publicationOrEffectiveDate: null,
+              lastVerifiedDate: null,
+              lastDataUpdatedDate: '2026-12-26'
+            }
+          ]
+        },
         guidanceItems: []
       }
     ]

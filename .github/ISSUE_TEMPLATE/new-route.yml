@@ -1,0 +1,25 @@
+name: "New route · নতুন রুট"
+description: "Propose a route for review"
+title: "[new-route] "
+body:
+  - type: markdown
+    attributes:
+      value: "English or বাংলা welcome. Omit private locations, tickets and credentials. Report vulnerabilities privately via SECURITY.md."
+  - type: textarea
+    id: detail0
+    attributes:
+      label: "District, operator and service · জেলা ও সার্ভিস"
+    validations:
+      required: true
+  - type: textarea
+    id: detail1
+    attributes:
+      label: "Ordered stops in each direction · দুই দিকের স্টপের ক্রম"
+    validations:
+      required: true
+  - type: textarea
+    id: detail2
+    attributes:
+      label: "Source, observation date and reuse terms if known · উৎস ও তারিখ"
+    validations:
+      required: true

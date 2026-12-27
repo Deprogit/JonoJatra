@@ -1,0 +1,15 @@
+# JonoJatra credits · উৎস ও লাইসেন্স
+
+The [MIT license](LICENSE) covers original JonoJatra code and documentation. Keep the following notices with the corresponding material. See [map sources and modifications](docs/MAP_SOURCES.md) for source snapshots and transformation details.
+
+| Material | Credit and terms |
+| --- | --- |
+| [Dhaka map](data/dhaka.json) | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Tiles from [OpenFreeMap](https://openfreemap.org/) and [OpenMapTiles](https://openmaptiles.org/). Converted and clipped paths. |
+| [Bus network](data/bus-network.json) | Selected and adapted from Muhtashim Shahrier's 2025 dataset, [MIT notice](docs/BUS-LICENSE.txt). Includes OpenStreetMap geocoding. Modified database under ODbL 1.0 with that notice. |
+| [District boundaries](data/district-map.json) | Bangladesh Bureau of Statistics and OCHA ROAP via geoBoundaries, [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/). Simplified, projected and relabeled. |
+| [Station reference data](assets/js/journey.js) | [Wikipedia contributors](https://en.wikipedia.org/wiki/MRT_Line_6), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Rounded coordinates. Bijoy Sarani uses [OpenStreetMap node 10294553601](https://www.openstreetmap.org/node/10294553601), ODbL 1.0. |
+| Bengali font | © 2022 The Noto Project Authors, [SIL OFL 1.1](assets/fonts/OFL.txt). |
+
+The linked JSON files contain the distributed derived databases. Government pages and operator documents retain their own terms. A directory link gives no permission to republish a fare chart.
+
+মূল কোড ও নিজস্ব নথির জন্য MIT প্রযোজ্য। মানচিত্র, স্টেশন, বাসের তথ্য ও ফন্টের আলাদা শর্ত উপরে দেওয়া হয়েছে। পুনর্বিতরণের সময় সংশ্লিষ্ট স্বীকৃতি ও লাইসেন্স রাখুন।

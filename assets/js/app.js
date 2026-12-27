@@ -1,3 +1,5 @@
+import { setupExplorer } from './explore.js';
+let explorer;
 import {
   APP_VERSION,
   STATUS_META,
@@ -21,8 +23,15 @@ import {
   setThemePreference,
   getBilingualPreference,
   setBilingualPreference,
+  getTextSizePreference,
+  setTextSizePreference,
+  getHighContrastPreference,
+  setHighContrastPreference,
+  isWelcomeDismissed,
+  dismissWelcome,
   isIosBannerDismissed,
-  dismissIosBanner
+  dismissIosBanner,
+  readRaw
 } from './storage.js';
 
 const state = {
@@ -42,6 +51,8 @@ const state = {
   savedIds: getSavedIds(),
   theme: getThemePreference(),
   bilingual: getBilingualPreference(),
+  textSize: getTextSizePreference(),
+  highContrast: getHighContrastPreference(),
   deferredInstallPrompt: null,
   activeDetailId: null
 };
@@ -49,6 +60,7 @@ const state = {
 const els = {
   headerAppVersion: document.getElementById('header-app-version'),
   headerDataUpdated: document.getElementById('header-data-updated'),
+  honestySummaryText: document.getElementById('honesty-summary-text'),
   heroAppVersion: document.getElementById('hero-app-version'),
   heroDatasetVersion: document.getElementById('hero-dataset-version'),
   heroDataUpdated: document.getElementById('hero-data-updated'),
@@ -63,6 +75,20 @@ const els = {
   btnFooterInstall: document.getElementById('btn-footer-install'),
   btnToggleLang: document.getElementById('btn-toggle-lang'),
   btnToggleTheme: document.getElementById('btn-toggle-theme'),
+  btnToggleTextSize: document.getElementById('btn-toggle-text-size'),
+  btnToggleContrast: document.getElementById('btn-toggle-contrast'),
+  btnOpenHelp: document.getElementById('btn-open-help'),
+  btnSettingsHelp: document.getElementById('btn-settings-help'),
+  helpDialog: document.getElementById('help-dialog'),
+  pinStopDialog: document.getElementById('pin-stop-dialog'),
+  btnCloseHelp: document.getElementById('btn-close-help'),
+  btnHelpDone: document.getElementById('btn-help-done'),
+  btnHelpTextSize: document.getElementById('btn-help-text-size'),
+  welcomeStrip: document.getElementById('welcome-strip'),
+  btnWelcomeGuide: document.getElementById('btn-welcome-guide'),
+  btnWelcomeDismiss: document.getElementById('btn-welcome-dismiss'),
+  navSavedBadge: document.getElementById('nav-saved-badge'),
+  districtTravelHelper: document.getElementById('district-travel-helper'),
   iosBanner: document.getElementById('ios-safari-banner'),
   btnIosBannerGuide: document.getElementById('btn-ios-banner-guide'),
   btnIosBannerDismiss: document.getElementById('btn-ios-banner-dismiss'),
@@ -86,6 +112,9 @@ const els = {
   resultsCount: document.getElementById('results-count'),
   activeLocationNote: document.getElementById('active-location-note'),
   recordsGrid: document.getElementById('records-grid'),
+
+  schedulesResultsCount: document.getElementById('schedules-results-count'),
+  schedulesGrid: document.getElementById('schedules-grid'),
 
   divisionsGrid: document.getElementById('divisions-grid'),
   sourcesTableBody: document.getElementById('sources-table-body'),
@@ -124,15 +153,57 @@ function applyTheme() {
 function applyBilingualMode() {
   document.body.classList.toggle('show-en', state.bilingual);
   els.btnToggleLang.setAttribute('aria-pressed', String(state.bilingual));
-  els.btnToggleLang.textContent = state.bilingual ? 'বাংলা + EN ✓' : 'বাংলা / EN';
+  els.btnToggleLang.textContent = state.bilingual ? 'English labels ✓' : 'English labels';
+}
+
+function applyTextSize() {
+  const isLarge = state.textSize === 'large';
+  document.documentElement.toggleAttribute('data-text-large', isLarge);
+  if (els.btnToggleTextSize) {
+    els.btnToggleTextSize.setAttribute('aria-pressed', String(isLarge));
+    els.btnToggleTextSize.textContent = isLarge ? 'বড় লেখা (অ+): চালু ✓' : 'বড় লেখা (অ+): বন্ধ';
+  }
+  if (els.btnHelpTextSize) {
+    els.btnHelpTextSize.textContent = isLarge ? 'স্বাভাবিক লেখা করুন' : 'বড় লেখা চালু করুন (অ+)';
+  }
+}
+
+function applyHighContrast() {
+  const active = Boolean(state.highContrast);
+  document.documentElement.toggleAttribute('data-contrast-high', active);
+  if (els.btnToggleContrast) {
+    els.btnToggleContrast.setAttribute('aria-pressed', String(active));
+    els.btnToggleContrast.textContent = active ? 'রোদে পড়ার মোড: চালু ✓' : 'রোদে পড়ার মোড: বন্ধ';
+  }
+}
+
+function updateSavedNavBadge() {
+  if (!els.navSavedBadge) return;
+  let total = state.savedIds.length;
+  for (const key of ['jonojatra.routes.1', 'jonojatra.trips.1', 'jonojatra.district-trips.1']) {
+    try {
+      const parsed = JSON.parse(readRaw(key, '[]'));
+      if (Array.isArray(parsed)) total += parsed.length;
+    } catch {
+      // Ignore malformed cache
+    }
+  }
+  els.navSavedBadge.hidden = total === 0;
+  els.navSavedBadge.textContent = total > 9 ? '৯+' : toBengaliDigits(total);
+}
+
+function setupWelcomeStrip() {
+  if (!els.welcomeStrip) return;
+  if (!isWelcomeDismissed()) {
+    els.welcomeStrip.hidden = false;
+  }
 }
 
 function updateNetworkStatus() {
   const online = navigator.onLine !== false;
+  document.getElementById('offline-info').hidden=online;
   els.networkStatus.classList.toggle('is-offline', !online);
-  els.networkStatusText.textContent = online
-    ? 'অনলাইন (বান্ডেল্ড ডেটা)'
-    : 'অফলাইন মোড — সংরক্ষিত বান্ডেল্ড ডেটা';
+  els.networkStatusText.textContent = online ? 'অনলাইন' : 'অফলাইন মোড';
 }
 
 function setupIosGuidance() {
@@ -155,10 +226,10 @@ function setupIosGuidance() {
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
-      console.warn('Service worker registration failed:', err);
-    });
+  navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
+    console.warn('Service worker registration failed:', err);
+    document.getElementById('offline-info').hidden=false;
+    document.getElementById('offline-info').textContent='অফলাইন কপি তৈরি হয়নি। সংযোগ পরীক্ষা করে পাতা আবার খুলুন।';
   });
 }
 
@@ -187,7 +258,7 @@ async function triggerPwaInstall() {
   try {
     await state.deferredInstallPrompt.userChoice;
   } catch {
-    // Ignore dismissed prompt errors
+    // Ignore dismissed prompt
   }
   state.deferredInstallPrompt = null;
   els.btnInstallPwa.hidden = true;
@@ -218,7 +289,14 @@ function getModeById(modeId) {
 
 function renderStatusBadge(statusId, compact = false) {
   const meta = STATUS_META[statusId] || STATUS_META.unverified;
-  const label = compact ? meta.shortBn : meta.labelBn;
+  const friendlyCompact = {
+    verified: 'যাচাইকৃত',
+    'source-linked': 'সরকারি লিংক আছে',
+    stale: 'পুরনো তথ্য · যাচাই করুন',
+    unverified: 'যাচাই বাকি',
+    gap: 'স্থানীয় তথ্য এখনো নেই'
+  };
+  const label = compact ? (friendlyCompact[statusId] || meta.shortBn) : meta.labelBn;
   return `<span class="status-badge status-${escapeHtml(meta.tone)}"><span aria-hidden="true">${escapeHtml(meta.symbol)}</span> ${escapeHtml(label)}</span>`;
 }
 
@@ -226,6 +304,17 @@ function renderCoverageBadge(coverage) {
   const level = coverage?.level || 'none';
   const meta = COVERAGE_META[level] || COVERAGE_META.none;
   return `<span class="coverage-pill">${escapeHtml(coverage?.labelBn || meta.labelBn)}</span>`;
+}
+
+function renderScheduleBadge(scheduleInfo) {
+  const status = scheduleInfo?.status || 'unavailable';
+  if (status === 'verified') {
+    return '<span class="status-badge status-verified">✓ যাচাইকৃত সময়সূচি</span>';
+  }
+  if (status === 'stale') {
+    return '<span class="status-badge status-stale">⏱ পুরোনো সময়সূচি</span>';
+  }
+  return '<span class="status-badge status-gap">! সময়সূচি অনুপলব্ধ</span>';
 }
 
 function renderOriginalLinkHtml(url) {
@@ -253,57 +342,50 @@ function renderItemProvenanceGrid(item) {
         ${renderOriginalLinkHtml(item.originalUrl)}
       </div>
       <div>
-        <strong>প্রকাশ / কার্যকর তারিখ (Publication / Effective)</strong>
+        <strong>প্রকাশ / কার্যকর তারিখ</strong>
         ${escapeHtml(formatDateBn(item.publicationOrEffectiveDate, 'অজানা'))}
       </div>
       <div>
-        <strong>সর্বশেষ যাচাই তারিখ (Last Verified)</strong>
+        <strong>সর্বশেষ যাচাই তারিখ</strong>
         ${escapeHtml(formatDateBn(item.lastVerifiedDate, 'অযাচাইকৃত'))}
       </div>
       <div>
-        <strong>ডেটা হালনাগাদ তারিখ (Last Data Update)</strong>
+        <strong>ডেটা হালনাগাদ তারিখ</strong>
         ${escapeHtml(formatDateBn(item.lastDataUpdatedDate, 'অজানা'))}
       </div>
     </div>
     ${
       item.sourceNoteBn
-        ? `<p style="margin:0.5rem 0 0;font-size:0.79rem;color:var(--text-muted);"><strong>নোট:</strong> ${escapeHtml(item.sourceNoteBn)}</p>`
+        ? `<p style="margin:0.45rem 0 0;font-size:0.78rem;color:var(--text-muted);"><strong>নোট:</strong> ${escapeHtml(item.sourceNoteBn)}</p>`
         : ''
     }`;
 }
 
 function renderMetrics() {
   const summary = computeCoverageSummary(state.dataset.records, state.locations);
+  els.honestySummaryText.textContent =
+    `বর্তমানে ${toBengaliDigits(summary.verifiedFareEntriesCount)} যাচাইকৃত ভাড়া • ${toBengaliDigits(summary.verifiedRouteEntriesCount)} যাচাইকৃত রুট • ${toBengaliDigits(summary.verifiedScheduleEntriesCount)} যাচাইকৃত সময়সূচি • ${toBengaliDigits(summary.districtsWithVerifiedRecord)}/${toBengaliDigits(summary.totalDistricts)} জেলায় যাচাইকৃত ডেটা (সর্বশেষ ডেটা হালনাগাদ: ${formatDateBn(state.dataset.lastDataUpdatedDate, 'অজানা')})।`;
+
   const items = [
     {
-      label: 'মোট তথ্য রেকর্ড',
-      value: toBengaliDigits(summary.totalRecords),
-      sub: `${toBengaliDigits(summary.guidanceItemsCount)}টি উৎস-ট্যাগকৃত নির্দেশিকা`
+      label: 'যাচাইকৃত ভাড়া / রুট / সময়সূচি',
+      value: `${toBengaliDigits(summary.verifiedFareEntriesCount)} / ${toBengaliDigits(summary.verifiedRouteEntriesCount)} / ${toBengaliDigits(summary.verifiedScheduleEntriesCount)}`,
+      sub: 'পুনর্ব্যবহার শর্ত নিশ্চিত না হওয়া পর্যন্ত ০'
     },
     {
-      label: 'যাচাইকৃত ভাড়া / রুট',
-      value: `${toBengaliDigits(summary.verifiedFareEntriesCount)} / ${toBengaliDigits(summary.verifiedRouteEntriesCount)}`,
-      sub: 'পুনর্ব্যবহার শর্ত যাচাইয়ের আগে ০'
+      label: 'যাচাইকৃত তথ্যসহ জেলা',
+      value: `${toBengaliDigits(summary.districtsWithVerifiedRecord)} / ${toBengaliDigits(summary.totalDistricts)}`,
+      sub: '৬৪ জেলা কাঠামো কেবল প্রসারণ তালিকা, কভারেজ নয়'
     },
     {
-      label: 'সরাসরি পোর্টাল যাচাইকৃত',
-      value: toBengaliDigits(summary.recordsWithVerifiedDateCount),
-      sub: 'HTTPS সক্রিয়তা ও শিরোনাম যাচাইকৃত'
+      label: 'অফিসিয়াল উৎস লিংক যুক্ত',
+      value: toBengaliDigits(summary.countsByStatus['source-linked']),
+      sub: `${toBengaliDigits(summary.recordsWithVerifiedDateCount)}টি পোর্টাল সরাসরি HTTPS যাচাইকৃত`
     },
     {
-      label: 'পুরনো / অযাচাইকৃত',
-      value: toBengaliDigits(summary.countsByStatus.stale + summary.countsByStatus.unverified),
-      sub: '২০২২ মেট্রো নোটিশসহ'
-    },
-    {
-      label: 'স্পষ্ট ডেটা গ্যাপ',
-      value: toBengaliDigits(summary.countsByStatus.gap),
-      sub: 'কোনো কাল্পনিক তথ্য নেই'
-    },
-    {
-      label: 'সরাসরি জেলা রেকর্ড',
-      value: `${toBengaliDigits(summary.districtsWithDirectRecord)} / ${toBengaliDigits(summary.totalDistricts)}`,
-      sub: `${toBengaliDigits(summary.totalDivisions)}টি বিভাগে প্রসারণযোগ্য`
+      label: 'পুরনো / অযাচাইকৃত / গ্যাপ',
+      value: toBengaliDigits(summary.countsByStatus.stale + summary.countsByStatus.unverified + summary.countsByStatus.gap),
+      sub: `মোট ${toBengaliDigits(summary.totalRecords)}টি রেকর্ড ও ${toBengaliDigits(summary.guidanceItemsCount)}টি নির্দেশিকা`
     }
   ];
 
@@ -334,7 +416,7 @@ function populateDistrictOptions() {
   const allLabel =
     state.filters.divisionId === 'all'
       ? `সকল জেলা (${toBengaliDigits(districts.length)}টি)`
-      : `এই বিভাগের সকল জেলা (${toBengaliDigits(districts.length)}টি)`;
+      : `এই বিভাগের জেলা (${toBengaliDigits(districts.length)}টি)`;
 
   const options = [`<option value="all">${escapeHtml(allLabel)}</option>`];
   for (const dist of districts) {
@@ -397,48 +479,75 @@ function formatLocationLabel(record) {
   return area || div?.nameBn || 'বাংলাদেশ';
 }
 
-function renderRecords() {
-  els.savedCount.textContent = toBengaliDigits(state.savedIds.length);
-  const savedSet = new Set(state.savedIds);
-
-  const matched = filterRecords(state.dataset.records, state.locations, {
+function getFilteredRecords() {
+  return filterRecords(state.dataset.records, state.locations, {
     ...state.filters,
     savedIds: state.savedIds
   });
+}
 
-  els.resultsCount.textContent = `মোট ${toBengaliDigits(matched.length)}টি রেকর্ড পাওয়া গেছে (সর্বমোট ${toBengaliDigits(state.dataset.records.length)}টির মধ্যে)`;
+function renderRecordsAndSchedules() {
+  els.savedCount.textContent = toBengaliDigits(state.savedIds.length);
+  const savedSet = new Set(state.savedIds);
+  if (!state.dataset) return;
+  explorer?.sync();
+  const group = r => r.districtIds.length ? 0 : r.scope === 'division' ? 1 : 2;
+  const matched = getFilteredRecords().sort((a,b)=>group(a)-group(b));
+
+  els.resultsCount.textContent = `মোট ${toBengaliDigits(matched.length)}টি রেকর্ড (সর্বমোট ${toBengaliDigits(state.dataset.records.length)}টির মধ্যে)`;
 
   const selectedDistrict = findDistrictById(state.locations, state.filters.districtId);
   const selectedDivision = findDivisionById(state.locations, state.filters.divisionId);
   if (selectedDistrict) {
-    const hasDirect = matched.some((r) => (r.districtIds || []).includes(selectedDistrict.id));
+    const hasDirect = state.dataset.records.some(r=>r.districtIds.includes(selectedDistrict.id) && r.verificationStatus !== 'gap');
     els.activeLocationNote.textContent = hasDirect
-      ? `নির্বাচিত জেলা: ${selectedDistrict.nameBn}`
-      : `নির্বাচিত জেলা: ${selectedDistrict.nameBn} — সরাসরি জেলা-পর্যায়ের ডেটা এখনো নেই (গ্যাপ); নিচে প্রযোজ্য বিভাগীয়/জাতীয় উৎস দেখানো হচ্ছে।`;
+      ? `জেলা: ${selectedDistrict.nameBn}`
+      : `জেলা: ${selectedDistrict.nameBn} — স্থানীয় তথ্য এখনো যোগ করা হয়নি।`;
+    if (els.districtTravelHelper) {
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selectedDistrict.nameEn + ', Bangladesh')}`;
+      els.districtTravelHelper.hidden = false;
+      els.districtTravelHelper.innerHTML = `
+        <div class="dth-text">
+          <strong>${escapeHtml(selectedDistrict.nameBn)} জেলায় যেতে চান?</strong>
+          <span>${hasDirect ? 'আন্তঃজেলা রুট বা Google Maps দিয়ে দ্রুত দিকনির্দেশনা দেখুন।' : 'এই জেলার স্থানীয় ভাড়া এখনো যোগ হয়নি, তবে আন্তঃজেলা পরিকল্পনা ও জাতীয় সরকারি লিংক থেকে রুট দেখতে পারবেন।'}</span>
+        </div>
+        <div class="dth-actions">
+          <button class="btn btn-primary btn-sm" type="button" data-plan-district="${escapeHtml(selectedDistrict.id)}">আন্তঃজেলা যাত্রা পরিকল্পনা →</button>
+          <a class="btn btn-sm" href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>
+        </div>`;
+    }
   } else if (selectedDivision) {
-    els.activeLocationNote.textContent = `নির্বাচিত বিভাগ: ${selectedDivision.nameBn}`;
+    els.activeLocationNote.textContent = `বিভাগ: ${selectedDivision.nameBn}`;
+    if (els.districtTravelHelper) els.districtTravelHelper.hidden = true;
   } else {
-    els.activeLocationNote.textContent = 'সারাদেশের সকল রেকর্ড প্রদর্শিত হচ্ছে';
+    els.activeLocationNote.textContent = '';
+    if (els.districtTravelHelper) els.districtTravelHelper.hidden = true;
   }
+  updateSavedNavBadge();
 
   if (matched.length === 0) {
-    els.recordsGrid.innerHTML = `
-      <div class="empty-state" style="grid-column: 1 / -1;">
+    const emptyMarkup = document.getElementById('bookmarks').hidden === false ?
+      '<div class="empty-state">এখনো কোনো তথ্য সংরক্ষণ করা হয়নি।</div>' : `
+      <div class="empty-state">
         <h3>নির্বাচিত ফিল্টারে কোনো রেকর্ড পাওয়া যায়নি</h3>
-        <p>অন্য জেলা বা মাধ্যম চেষ্টা করুন, অথবা "জাতীয় উৎস অন্তর্ভুক্ত রাখুন" চালু করে আবার দেখুন।</p>
-        <button id="btn-empty-reset" class="btn btn-primary btn-sm" type="button">সব রেকর্ড দেখুন</button>
+        <p>অন্য এলাকা বা পরিবহন মাধ্যম চেষ্টা করুন, অথবা "জাতীয় উৎসসহ দেখান" চালু করুন।</p>
+        <button class="btn btn-primary btn-sm" type="button" data-action="reset-empty">ফিল্টার মুছুন</button>
       </div>`;
-    document.getElementById('btn-empty-reset')?.addEventListener('click', resetFilters);
+    els.recordsGrid.innerHTML = emptyMarkup;
+    els.schedulesResultsCount.textContent = 'নির্বাচিত ফিল্টারে কোনো সময়সূচি রেকর্ড নেই।';
+    els.schedulesGrid.innerHTML = emptyMarkup;
     return;
   }
 
+  // Render Tab 1: Transport & Source Records
   els.recordsGrid.innerHTML = matched
-    .map((record) => {
+    .map((record,index) => {
       const mode = getModeById(record.modeId);
       const isSaved = savedSet.has(record.id);
       const hasUrl = Boolean(record.source?.originalUrl);
 
       return `
+        ${!index || group(matched[index-1])!==group(record) ? '<h2 class="group-label">'+['জেলার তথ্য','বিভাগীয় তথ্য','জাতীয় উৎস'][group(record)]+'</h2>' : ''}
         <article class="record-card" data-record-id="${escapeHtml(record.id)}">
           <div class="card-top">
             <span class="mode-tag">${escapeHtml(mode?.shortBn || record.modeId)}</span>
@@ -454,26 +563,27 @@ function renderRecords() {
             <span class="en-sub-block">${escapeHtml(record.titleEn)}</span>
           </h3>
 
-          <p class="card-location">অবস্থান: ${escapeHtml(formatLocationLabel(record))}</p>
+          <p class="card-location">${escapeHtml(formatLocationLabel(record))}</p>
 
           <p class="card-summary">
             ${escapeHtml(record.fareInfo.summaryBn)}
             <span class="en-sub-block">${escapeHtml(record.fareInfo.summaryEn)}</span>
           </p>
 
-          <div class="card-meta">
+          ${record.modeId==='metro' ? '<button class="btn metro-shortcut" data-metro>মেট্রো যাত্রা পরিকল্পনা →</button>' : ''}
+          <details class="source-details"><summary>উৎস ও তারিখ</summary><div class="card-meta">
             <div><strong>উৎস সংস্থা:</strong> ${escapeHtml(record.source.organizationBn)}</div>
             <div><strong>উৎস শিরোনাম:</strong> ${escapeHtml(record.source.titleBn)}</div>
-            <div><strong>প্রকাশ/কার্যকর তারিখ:</strong> ${escapeHtml(formatDateBn(record.source.publicationOrEffectiveDate, 'অজানা'))}</div>
-            <div><strong>সর্বশেষ যাচাই:</strong> ${escapeHtml(formatDateBn(record.lastVerifiedDate, 'অযাচাইকৃত'))}</div>
-            <div><strong>ডেটা হালনাগাদ:</strong> ${escapeHtml(formatDateBn(record.lastDataUpdatedDate, 'অজানা'))}</div>
+            <div><strong>প্রকাশ/কার্যকর:</strong> ${escapeHtml(formatDateBn(record.source.publicationOrEffectiveDate, 'অজানা'))} • <strong>যাচাই:</strong> ${escapeHtml(formatDateBn(record.lastVerifiedDate, 'অযাচাইকৃত'))}</div>
+            <div><strong>ডেটা হালনাগাদ:</strong> ${escapeHtml(formatDateBn(record.lastDataUpdatedDate, 'অজানা'))} • <strong>সময়সূচি:</strong> ${record.scheduleInfo?.status === 'verified' ? 'যাচাইকৃত' : 'অনুপলব্ধ'}</div>
           </div>
 
+          </details>
           <div class="card-actions">
             <button class="btn btn-primary btn-sm" type="button" data-action="detail" data-id="${escapeHtml(record.id)}">
-              বিস্তারিত ও উৎস তথ্য
+              বিস্তারিত ও উৎস
             </button>
-            <div style="display:flex;gap:0.4rem;align-items:center;">
+            <div class="card-action-group">
               ${
                 hasUrl
                   ? `<a class="btn btn-sm" href="${escapeHtml(record.source.originalUrl)}" target="_blank" rel="noopener noreferrer">মূল লিংক ↗</a>`
@@ -487,6 +597,87 @@ function renderRecords() {
                 aria-pressed="${String(isSaved)}"
                 title="${isSaved ? 'সংরক্ষিত তালিকা থেকে সরান' : 'অফলাইনে দ্রুত দেখার জন্য সংরক্ষণ করুন'}"
               >${isSaved ? '★ সংরক্ষিত' : '☆ সংরক্ষণ'}</button>
+            </div>
+          </div>
+        </article>`;
+    })
+    .join('');
+
+  // Render Tab 2: Travel Time / Schedules View
+  const verifiedScheduleCount = matched.reduce(
+    (sum, r) => sum + (r.scheduleInfo?.entries || []).filter((e) => e.verificationStatus === 'verified').length,
+    0
+  );
+  els.schedulesResultsCount.textContent = `${toBengaliDigits(matched.length)}টি প্রাসঙ্গিক রেকর্ডে যাচাইকৃত ও পুনর্ব্যবহারযোগ্য সময়সূচি: ${toBengaliDigits(verifiedScheduleCount)}টি`;
+
+  els.schedulesGrid.innerHTML = matched
+    .map((record) => {
+      const mode = getModeById(record.modeId);
+      const sched = record.scheduleInfo || {};
+      const entries = sched.entries || [];
+
+      const entriesHtml =
+        entries.length > 0
+          ? `<div class="item-cards" style="margin-bottom:0.75rem;">
+              ${entries
+                .map(
+                  (e) => `
+                  <div class="item-provenance-card">
+                    <div class="item-provenance-head">
+                      <strong>${escapeHtml(e.labelBn)}</strong>
+                      ${e.isStale ? '<span class="status-badge status-stale">⏱ পুরোনো</span>' : renderStatusBadge(e.verificationStatus, true)}
+                    </div>
+                    <p class="item-main-text">${escapeHtml(e.timingBn)}</p>
+                    ${renderItemProvenanceGrid(e)}
+                  </div>`
+                )
+                .join('')}
+            </div>`
+          : '';
+
+      return `
+        <article class="record-card" data-schedule-record-id="${escapeHtml(record.id)}">
+          <div class="card-top">
+            <span class="mode-tag">${escapeHtml(mode?.shortBn || record.modeId)}</span>
+            ${renderScheduleBadge(sched)}
+          </div>
+
+          <h3 class="card-title">
+            ${escapeHtml(record.titleBn)}
+            <span class="en-sub-block">${escapeHtml(record.titleEn)}</span>
+          </h3>
+
+          <p class="card-location">${escapeHtml(formatLocationLabel(record))}</p>
+
+          <p class="card-summary">
+            ${escapeHtml(sched.summaryBn || 'যাচাইকৃত সময়সূচি বর্তমানে অনুপলব্ধ।')}
+            <span class="en-sub-block">${escapeHtml(sched.summaryEn || '')}</span>
+          </p>
+
+          ${entriesHtml}
+
+          <div class="card-meta">
+            <div><strong>সরকারি উৎস:</strong> ${escapeHtml(record.source.organizationBn)}</div>
+            <div><strong>কার্যকর/প্রকাশ তারিখ:</strong> ${escapeHtml(formatDateBn(sched.publicationOrEffectiveDate, 'অজানা'))}</div>
+            <div><strong>সর্বশেষ যাচাই:</strong> ${escapeHtml(formatDateBn(sched.lastVerifiedDate, 'অযাচাইকৃত'))} • <strong>ডেটা হালনাগাদ:</strong> ${escapeHtml(formatDateBn(sched.lastDataUpdatedDate, 'অজানা'))}</div>
+            ${sched.staleNoteBn ? `<div><strong>সতর্কতা:</strong> ${escapeHtml(sched.staleNoteBn)}</div>` : ''}
+          </div>
+
+          <div class="card-actions">
+            <button class="btn btn-sm" type="button" data-action="detail" data-id="${escapeHtml(record.id)}">
+              সম্পূর্ণ উৎস বিবরণ
+            </button>
+            <div class="card-action-group">
+              ${
+                sched.officialPortalUrl
+                  ? `<a class="btn btn-primary btn-sm" href="${escapeHtml(sched.officialPortalUrl)}" target="_blank" rel="noopener noreferrer">সরকারি উৎসে সময় দেখুন ↗</a>`
+                  : '<span class="coverage-pill">সরকারি লিংক নেই</span>'
+              }
+              ${
+                sched.secondaryPortalUrl
+                  ? `<a class="btn btn-sm" href="${escapeHtml(sched.secondaryPortalUrl)}" target="_blank" rel="noopener noreferrer">বিকল্প পোর্টাল ↗</a>`
+                  : ''
+              }
             </div>
           </div>
         </article>`;
@@ -520,7 +711,7 @@ function renderDistrictDirectory() {
         <section class="division-card" aria-label="${escapeHtml(div.nameBn)}">
           <div class="division-header">
             <h3>${escapeHtml(div.nameBn)} <span class="en-sub">(${escapeHtml(div.nameEn)})</span></h3>
-            <span style="font-size:0.8rem;color:var(--text-muted);">${toBengaliDigits(div.districtCount)}টি জেলা</span>
+            <span style="font-size:0.78rem;color:var(--text-muted);">${toBengaliDigits(div.districtCount)}টি জেলা • ${toBengaliDigits(div.verifiedRecordCount)} যাচাইকৃত</span>
           </div>
           <div class="district-chips">${chips}</div>
         </section>`;
@@ -537,22 +728,22 @@ function renderSourcesTable() {
         <tr>
           <td data-label="রেকর্ড, এলাকা ও কভারেজ">
             <strong>${escapeHtml(record.titleBn)}</strong><br>
-            <span style="color:var(--text-muted);font-size:0.82rem;">${escapeHtml(formatLocationLabel(record))}</span><br>
-            <div style="margin-top:0.35rem;">${renderCoverageBadge(record.coverage)}</div>
+            <span style="color:var(--text-muted);font-size:0.8rem;">${escapeHtml(formatLocationLabel(record))}</span><br>
+            <div style="margin-top:0.3rem;">${renderCoverageBadge(record.coverage)}</div>
           </td>
           <td data-label="উৎস সংস্থা, শিরোনাম ও মূল লিংক">
             <strong>${escapeHtml(record.source.organizationBn)}</strong><br>
             <span>${escapeHtml(record.source.titleBn)}</span><br>
             ${renderOriginalLinkHtml(record.source.originalUrl)}
           </td>
-          <td data-label="তারিখসমূহ (প্রকাশ • যাচাই • ডেটা হালনাগাদ)">
+          <td data-label="তারিখ (প্রকাশ • যাচাই • ডেটা হালনাগাদ)">
             প্রকাশ/কার্যকর: <strong>${escapeHtml(formatDateBn(record.source.publicationOrEffectiveDate, 'অজানা'))}</strong><br>
             সর্বশেষ যাচাই: <strong>${escapeHtml(formatDateBn(record.lastVerifiedDate, 'অযাচাইকৃত'))}</strong><br>
             ডেটা হালনাগাদ: <strong>${escapeHtml(formatDateBn(record.lastDataUpdatedDate, 'অজানা'))}</strong>
           </td>
           <td data-label="পুনর্ব্যবহার শর্ত ও অবস্থা">
             ${renderStatusBadge(record.verificationStatus, true)}<br>
-            <span style="display:inline-block;margin-top:0.35rem;font-size:0.8rem;color:var(--text-muted);">
+            <span style="display:inline-block;margin-top:0.3rem;font-size:0.78rem;color:var(--text-muted);">
               ${escapeHtml(reuseMeta.labelBn)}
             </span>
           </td>
@@ -572,7 +763,7 @@ function openRecordDetail(recordId) {
   const isSaved = state.savedIds.includes(record.id);
 
   els.detailBadges.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.45rem;">
+    <div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-bottom:0.45rem;">
       <span class="mode-tag">${escapeHtml(mode?.nameBn || record.modeId)}</span>
       ${renderStatusBadge(record.verificationStatus, false)}
       ${renderCoverageBadge(record.coverage)}
@@ -581,9 +772,9 @@ function openRecordDetail(recordId) {
 
   const additionalSourcesHtml =
     (record.source.additionalSources || []).length > 0
-      ? `<div style="margin-top:0.75rem;">
+      ? `<div style="margin-top:0.7rem;">
            <strong>অতিরিক্ত অফিসিয়াল উৎস:</strong>
-           <ul class="guidance-list" style="margin-top:0.35rem;">
+           <ul class="guidance-list" style="margin-top:0.3rem;">
              ${record.source.additionalSources
                .map(
                  (src) =>
@@ -610,7 +801,7 @@ function openRecordDetail(recordId) {
             )
             .join('')}
          </div>`
-      : `<p style="margin:0;"><strong>কোনো স্থানীয় ভাড়ার সংখ্যা বান্ডেল করা হয়নি।</strong> ${escapeHtml(record.fareInfo.summaryBn)}</p>`;
+      : `<p style="margin:0;font-size:0.88rem;"><strong>কোনো স্থানীয় ভাড়ার সংখ্যা বান্ডেল করা হয়নি।</strong> ${escapeHtml(record.fareInfo.summaryBn)}</p>`;
 
   const routesBlockHtml =
     (record.routes?.entries || []).length > 0
@@ -629,7 +820,32 @@ function openRecordDetail(recordId) {
             )
             .join('')}
          </div>`
-      : `<p style="margin:0;">${escapeHtml(record.routes?.summaryBn || 'যাচাইকৃত রুট বা দিকনির্দেশনা এখনো যোগ করা হয়নি (ডেটা গ্যাপ)।')}</p>`;
+      : `<p style="margin:0;font-size:0.88rem;">${escapeHtml(record.routes?.summaryBn || 'যাচাইকৃত রুট বা দিকনির্দেশনা এখনো যোগ করা হয়নি (ডেটা গ্যাপ)।')}</p>`;
+
+  const sched = record.scheduleInfo || {};
+  const schedulesBlockHtml =
+    (sched.entries || []).length > 0
+      ? `<div class="item-cards">
+          ${sched.entries
+            .map(
+              (entry) => `
+              <article class="item-provenance-card">
+                <div class="item-provenance-head">
+                  <strong>${escapeHtml(entry.labelBn)}</strong>
+                  ${entry.isStale ? '<span class="status-badge status-stale">⏱ পুরোনো</span>' : renderStatusBadge(entry.verificationStatus, true)}
+                </div>
+                <p class="item-main-text">${escapeHtml(entry.timingBn)}</p>
+                ${renderItemProvenanceGrid(entry)}
+              </article>`
+            )
+            .join('')}
+         </div>`
+      : `<p style="margin:0;font-size:0.88rem;">${renderScheduleBadge(sched)} ${escapeHtml(sched.summaryBn || 'যাচাইকৃত সময়সূচি অনুপলব্ধ।')}</p>
+         ${
+           sched.officialPortalUrl
+             ? `<p style="margin:0.5rem 0 0;font-size:0.84rem;"><strong>সরকারি সময়সূচি উৎস:</strong> ${renderOriginalLinkHtml(sched.officialPortalUrl)}</p>`
+             : ''
+         }`;
 
   const guidanceCardsHtml = (record.guidanceItems || [])
     .map(
@@ -654,29 +870,29 @@ function openRecordDetail(recordId) {
 
   els.detailBody.innerHTML = `
     <section class="detail-section">
-      <h3>রেকর্ডের প্রাথমিক উৎস, তারিখ ও পুনর্ব্যবহার তথ্য (Record Provenance)</h3>
+      <h3>রেকর্ডের প্রাথমিক উৎস, তারিখ ও পুনর্ব্যবহার শর্ত (Provenance)</h3>
       <dl class="meta-dl">
         <div>
-          <dt>উৎস সংস্থা (Source Organization)</dt>
+          <dt>উৎস সংস্থা</dt>
           <dd>${escapeHtml(record.source.organizationBn)}<span class="en-sub-block">${escapeHtml(record.source.organizationEn)}</span></dd>
         </div>
         <div>
-          <dt>উৎস শিরোনাম (Source Title)</dt>
+          <dt>উৎস শিরোনাম</dt>
           <dd>${escapeHtml(record.source.titleBn)}<span class="en-sub-block">${escapeHtml(record.source.titleEn)}</span></dd>
         </div>
         <div>
-          <dt>মূল লিংক (Original Link)</dt>
+          <dt>মূল লিংক</dt>
           <dd>${renderOriginalLinkHtml(record.source.originalUrl)}</dd>
         </div>
         <div>
-          <dt>প্রকাশ / কার্যকর তারিখ (Publication / Effective)</dt>
+          <dt>প্রকাশ / কার্যকর তারিখ</dt>
           <dd>
             <strong>${escapeHtml(formatDateBn(record.source.publicationOrEffectiveDate, 'অজানা'))}</strong><br>
             <small>${escapeHtml(record.source.publicationDateNoteBn)}</small>
           </dd>
         </div>
         <div>
-          <dt>সর্বশেষ যাচাই তারিখ (Last Verification Date)</dt>
+          <dt>সর্বশেষ যাচাই তারিখ</dt>
           <dd>
             <strong>${escapeHtml(formatDateBn(record.lastVerifiedDate, 'অযাচাইকৃত'))}</strong><br>
             <small>${escapeHtml(record.lastVerificationNoteBn)}</small>
@@ -686,7 +902,7 @@ function openRecordDetail(recordId) {
           <dt>ডেটা হালনাগাদ তারিখ (অ্যাপ সংস্করণ থেকে আলাদা)</dt>
           <dd>
             <strong>${escapeHtml(formatDateBn(record.lastDataUpdatedDate, 'অজানা'))}</strong><br>
-            <small>অ্যাপ সংস্করণ: ${escapeHtml(APP_VERSION)} • ডেটাসেট: ${escapeHtml(state.dataset.datasetVersion)} (বান্ডেল্ড, লাইভ নয়)</small>
+            <small>অ্যাপ: ${escapeHtml(APP_VERSION)} • ডেটাসেট: ${escapeHtml(state.dataset.datasetVersion)} (বান্ডেল্ড, লাইভ নয়)</small>
           </dd>
         </div>
         <div>
@@ -706,28 +922,33 @@ function openRecordDetail(recordId) {
     </section>
 
     <section class="detail-section">
-      <h3>কভারেজ সীমাবদ্ধতা ও স্পষ্ট ডেটা গ্যাপ (Coverage &amp; Gaps)</h3>
-      <p style="margin:0 0 0.5rem;"><strong>${escapeHtml(record.coverage?.labelBn || '')}</strong></p>
+      <h3>কভারেজ সীমাবদ্ধতা ও ডেটা গ্যাপ</h3>
+      <p style="margin:0 0 0.45rem;font-size:0.88rem;"><strong>${escapeHtml(record.coverage?.labelBn || '')}</strong></p>
       <ul class="guidance-list">${gapsListHtml}</ul>
     </section>
 
     <section class="detail-section">
-      <h3>ভাড়ার তথ্য ও উৎস (Fares)</h3>
+      <h3>ভাড়ার তথ্য (Fares)</h3>
       ${fareBlockHtml}
     </section>
 
     <section class="detail-section">
-      <h3>রুট ও দিকনির্দেশনা (Routes &amp; Directions)</h3>
+      <h3>যাত্রার সময়সূচি (Schedules)</h3>
+      ${schedulesBlockHtml}
+    </section>
+
+    <section class="detail-section">
+      <h3>রুট ও দিকনির্দেশনা (Routes)</h3>
       ${routesBlockHtml}
     </section>
 
     <section class="detail-section">
-      <h3>যাত্রী নির্দেশিকা ও প্রতিটির উৎস তথ্য (Guidance Items &amp; Provenance)</h3>
+      <h3>যাত্রী নির্দেশিকা ও প্রতিটির উৎস তথ্য (Guidance Provenance)</h3>
       <div class="item-cards">${guidanceCardsHtml}</div>
     </section>
   `;
 
-  els.btnDetailSave.textContent = isSaved ? '★ সংরক্ষিত থেকে সরান' : '☆ অফলাইনে সংরক্ষণ করুন';
+  els.btnDetailSave.textContent = isSaved ? '★ সংরক্ষিত থেকে সরান' : '☆ সংরক্ষণ করুন';
   if (record.source.originalUrl) {
     els.btnDetailSourceLink.href = record.source.originalUrl;
     els.btnDetailSourceLink.hidden = false;
@@ -765,7 +986,21 @@ function resetFilters() {
   els.toggleIncludeNational.checked = true;
   els.toggleOnlySaved.checked = false;
   renderFilterChips();
-  renderRecords();
+  renderRecordsAndSchedules();
+}
+
+function handleGridClick(event) {
+  const btn = event.target.closest('button[data-action]');
+  if (!btn) return;
+  const { action, id } = btn.dataset;
+  if (action === 'detail') {
+    openRecordDetail(id);
+  } else if (action === 'save') {
+    state.savedIds = toggleSavedId(id);
+    renderRecordsAndSchedules();
+  } else if (action === 'reset-empty') {
+    explorer.clearFilters();
+  }
 }
 
 function bindEvents() {
@@ -785,9 +1020,70 @@ function bindEvents() {
     applyBilingualMode();
   });
 
+  const toggleTextSize = () => {
+    state.textSize = state.textSize === 'large' ? 'normal' : 'large';
+    setTextSizePreference(state.textSize);
+    applyTextSize();
+  };
+  els.btnToggleTextSize?.addEventListener('click', toggleTextSize);
+  els.btnHelpTextSize?.addEventListener('click', toggleTextSize);
+
+  els.btnToggleContrast?.addEventListener('click', () => {
+    state.highContrast = !state.highContrast;
+    setHighContrastPreference(state.highContrast);
+    applyHighContrast();
+  });
+
+  els.btnWelcomeGuide?.addEventListener('click', () => {
+    dismissWelcome();
+    if (els.welcomeStrip) els.welcomeStrip.hidden = true;
+    openDialog(els.helpDialog);
+  });
+  els.btnWelcomeDismiss?.addEventListener('click', () => {
+    dismissWelcome();
+    if (els.welcomeStrip) els.welcomeStrip.hidden = true;
+  });
+
+  window.addEventListener('jonojatra-saved-changed', updateSavedNavBadge);
+
+  els.districtTravelHelper?.addEventListener('click', (event) => {
+    const btn = event.target.closest('button[data-plan-district]');
+    if (!btn) return;
+    window.dispatchEvent(new CustomEvent('jonojatra-plan-district', { detail: btn.dataset.planDistrict }));
+  });
+
+  const openHelp = () => {
+    const settingsEl = document.getElementById('settings');
+    settingsEl?.hidePopover?.();
+    settingsEl?.classList.remove('is-open');
+    openDialog(els.helpDialog);
+  };
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    const settingsTrigger = document.querySelector('[popovertarget="settings"]');
+    const settingsEl = document.getElementById('settings');
+    if (settingsTrigger && settingsEl) {
+      settingsTrigger.addEventListener('click', (event) => {
+        event.stopPropagation();
+        settingsEl.classList.toggle('is-open');
+      });
+      document.addEventListener('click', (event) => {
+        if (!settingsEl.contains(event.target) && event.target !== settingsTrigger) {
+          settingsEl.classList.remove('is-open');
+        }
+      });
+    }
+  }
+  els.btnOpenHelp?.addEventListener('click', openHelp);
+  els.btnSettingsHelp?.addEventListener('click', openHelp);
+  els.btnCloseHelp?.addEventListener('click', () => closeDialog(els.helpDialog));
+  els.btnHelpDone?.addEventListener('click', () => closeDialog(els.helpDialog));
+
   els.btnInstallPwa.addEventListener('click', triggerPwaInstall);
   els.btnDialogInstallNow.addEventListener('click', triggerPwaInstall);
-  els.btnOpenInstallGuide.addEventListener('click', () => openDialog(els.installDialog));
+  els.btnOpenInstallGuide.addEventListener('click', () => {
+    document.getElementById('settings').hidePopover?.();
+    openDialog(els.installDialog);
+  });
   els.btnFooterInstall.addEventListener('click', () => openDialog(els.installDialog));
   els.btnIosBannerGuide.addEventListener('click', () => openDialog(els.installDialog));
   els.btnIosBannerDismiss.addEventListener('click', () => {
@@ -800,18 +1096,27 @@ function bindEvents() {
   els.btnCloseDetail.addEventListener('click', () => closeDialog(els.detailDialog));
   els.btnDetailDone.addEventListener('click', () => closeDialog(els.detailDialog));
 
-  for (const dialog of [els.detailDialog, els.installDialog]) {
-    dialog.addEventListener('click', (event) => {
-      if (event.target === dialog) closeDialog(dialog);
-    });
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    for (const dialog of [els.detailDialog, els.installDialog, els.helpDialog, els.pinStopDialog].filter(Boolean)) {
+      dialog.addEventListener('click', (event) => {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        const inside =
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width;
+        if (!inside) closeDialog(dialog);
+      });
+    }
   }
 
   els.btnDetailSave.addEventListener('click', () => {
     if (!state.activeDetailId) return;
     state.savedIds = toggleSavedId(state.activeDetailId);
     const isSaved = state.savedIds.includes(state.activeDetailId);
-    els.btnDetailSave.textContent = isSaved ? '★ সংরক্ষিত থেকে সরান' : '☆ অফলাইনে সংরক্ষণ করুন';
-    renderRecords();
+    els.btnDetailSave.textContent = isSaved ? '★ সংরক্ষিত থেকে সরান' : '☆ সংরক্ষণ করুন';
+    renderRecordsAndSchedules();
   });
 
   for (const btn of els.tabButtons) {
@@ -823,19 +1128,22 @@ function bindEvents() {
 
   els.searchInput.addEventListener('input', (event) => {
     state.filters.query = event.target.value;
-    renderRecords();
+    renderRecordsAndSchedules();
   });
 
   els.divisionSelect.addEventListener('change', (event) => {
+    els.searchInput.value = state.filters.query = '';
     state.filters.divisionId = event.target.value;
     state.filters.districtId = 'all';
     populateDistrictOptions();
-    renderRecords();
+    renderRecordsAndSchedules();
   });
 
   els.districtSelect.addEventListener('change', (event) => {
+    els.searchInput.value = state.filters.query = '';
     state.filters.districtId = event.target.value;
-    renderRecords();
+    switchTab('records');
+    renderRecordsAndSchedules();
   });
 
   els.modeChips.addEventListener('click', (event) => {
@@ -843,7 +1151,7 @@ function bindEvents() {
     if (!btn) return;
     state.filters.modeId = btn.dataset.modeId;
     renderFilterChips();
-    renderRecords();
+    renderRecordsAndSchedules();
   });
 
   els.statusChips.addEventListener('click', (event) => {
@@ -851,36 +1159,27 @@ function bindEvents() {
     if (!btn) return;
     state.filters.status = btn.dataset.statusId;
     renderFilterChips();
-    renderRecords();
+    renderRecordsAndSchedules();
   });
 
   els.toggleIncludeNational.addEventListener('change', (event) => {
     state.filters.includeNational = event.target.checked;
-    renderRecords();
+    renderRecordsAndSchedules();
   });
 
   els.toggleOnlySaved.addEventListener('change', (event) => {
     state.filters.onlySaved = event.target.checked;
-    renderRecords();
+    renderRecordsAndSchedules();
   });
 
   els.btnResetFilters.addEventListener('click', resetFilters);
-
-  els.recordsGrid.addEventListener('click', (event) => {
-    const btn = event.target.closest('button[data-action]');
-    if (!btn) return;
-    const { action, id } = btn.dataset;
-    if (action === 'detail') {
-      openRecordDetail(id);
-    } else if (action === 'save') {
-      state.savedIds = toggleSavedId(id);
-      renderRecords();
-    }
-  });
+  els.recordsGrid.addEventListener('click', handleGridClick);
+  els.schedulesGrid.addEventListener('click', handleGridClick);
 
   els.divisionsGrid.addEventListener('click', (event) => {
     const btn = event.target.closest('button[data-jump-district]');
     if (!btn) return;
+    els.searchInput.value = state.filters.query = '';
     state.filters.divisionId = btn.dataset.jumpDivision;
     els.divisionSelect.value = state.filters.divisionId;
     populateDistrictOptions();
@@ -889,7 +1188,7 @@ function bindEvents() {
     state.filters.onlySaved = false;
     els.toggleOnlySaved.checked = false;
     switchTab('records');
-    renderRecords();
+    renderRecordsAndSchedules();
     els.resultsCount.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 }
@@ -905,11 +1204,15 @@ async function loadJson(path) {
 async function init() {
   applyTheme();
   applyBilingualMode();
+  applyTextSize();
+  applyHighContrast();
+  setupWelcomeStrip();
+  updateSavedNavBadge();
   updateNetworkStatus();
   setupIosGuidance();
   setupInstallPrompt();
   registerServiceWorker();
-  bindEvents();
+
 
   els.headerAppVersion.textContent = APP_VERSION;
   els.heroAppVersion.textContent = APP_VERSION;
@@ -952,8 +1255,9 @@ async function init() {
     renderMetrics();
     populateDivisionOptions();
     populateDistrictOptions();
-    renderFilterChips();
-    renderRecords();
+    bindEvents();
+    explorer = setupExplorer({state, els, populateDistrictOptions, renderFilterChips, switchTab, render:renderRecordsAndSchedules});
+    explorer.restore();
     renderDistrictDirectory();
     renderSourcesTable();
   } catch (error) {

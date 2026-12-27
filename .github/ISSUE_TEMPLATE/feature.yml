@@ -1,0 +1,19 @@
+name: "Feature request · প্রস্তাব"
+description: "Suggest an improvement"
+title: "[feature] "
+body:
+  - type: markdown
+    attributes:
+      value: "English or বাংলা welcome. Omit private locations, tickets and credentials. Report vulnerabilities privately via SECURITY.md."
+  - type: textarea
+    id: detail0
+    attributes:
+      label: "Who needs this and why? · কার কী সমস্যা?"
+    validations:
+      required: true
+  - type: textarea
+    id: detail1
+    attributes:
+      label: "Proposed behavior · প্রস্তাবিত সমাধান"
+    validations:
+      required: true

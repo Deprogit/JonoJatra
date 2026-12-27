@@ -5,7 +5,7 @@
 
 const BENGALI_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
 
-export const APP_VERSION = '0.2.0-mvp';
+export const APP_VERSION = '0.6.1';
 
 export const VALID_SCOPES = ['national', 'interdistrict', 'division', 'district', 'city'];
 export const VALID_STATUSES = ['verified', 'source-linked', 'stale', 'unverified', 'gap'];
@@ -13,6 +13,7 @@ export const VALID_COVERAGE_LEVELS = ['none', 'limited', 'partial', 'verified-sc
 export const VALID_REUSE_STATUSES = ['cleared', 'unverified', 'not-cleared', 'restricted', 'not-applicable'];
 export const VALID_FARE_STATUSES = ['verified', 'not-imported', 'unverified-stale', 'gap'];
 export const VALID_ROUTE_STATUSES = ['verified', 'partial', 'gap'];
+export const VALID_SCHEDULE_STATUSES = ['verified', 'stale', 'unavailable'];
 
 export const STATUS_META = {
   verified: {
@@ -179,6 +180,7 @@ export function findDivisionById(locations, divisionId) {
 export function recordAppliesToLocation(record, locations, { divisionId = 'all', districtId = 'all', includeNational = true } = {}) {
   const isNational = record.scope === 'national' || record.scope === 'interdistrict';
 
+  if (isNational && !includeNational) return false;
   if (districtId && districtId !== 'all') {
     const district = findDistrictById(locations, districtId);
     const parentDivisionId = district?.divisionId || null;
@@ -242,6 +244,8 @@ export function filterRecords(records, locations, filters = {}) {
         record.fareInfo?.summaryBn,
         record.fareInfo?.summaryEn,
         record.routes?.summaryBn,
+        record.scheduleInfo?.summaryBn,
+        record.scheduleInfo?.summaryEn,
         record.coverage?.labelBn,
         division?.nameBn,
         division?.nameEn,
@@ -280,6 +284,7 @@ export function computeCoverageSummary(records, locations) {
 
   let verifiedFareEntriesCount = 0;
   let verifiedRouteEntriesCount = 0;
+  let verifiedScheduleEntriesCount = 0;
   let guidanceItemsCount = 0;
   let recordsWithVerifiedDateCount = 0;
   const directDistrictIds = new Set();
@@ -297,6 +302,9 @@ export function computeCoverageSummary(records, locations) {
     }
     for (const route of record.routes?.entries || []) {
       if (route.verificationStatus === 'verified') verifiedRouteEntriesCount += 1;
+    }
+    for (const sched of record.scheduleInfo?.entries || []) {
+      if (sched.verificationStatus === 'verified') verifiedScheduleEntriesCount += 1;
     }
     guidanceItemsCount += (record.guidanceItems || []).length;
 
@@ -354,6 +362,7 @@ export function computeCoverageSummary(records, locations) {
     countsByStatus,
     verifiedFareEntriesCount,
     verifiedRouteEntriesCount,
+    verifiedScheduleEntriesCount,
     guidanceItemsCount,
     recordsWithVerifiedDateCount,
     totalDivisions: divisions.length,
@@ -517,6 +526,19 @@ export function validateDataset({ locations, modes, dataset }) {
     if (!record.routes || !VALID_ROUTE_STATUSES.includes(record.routes.status) || !Array.isArray(record.routes.entries)) {
       errors.push(`${prefix}: invalid routes structure.`);
     }
+    if (
+      !record.scheduleInfo ||
+      !VALID_SCHEDULE_STATUSES.includes(record.scheduleInfo.status) ||
+      !Array.isArray(record.scheduleInfo.entries) ||
+      !isIsoDate(record.scheduleInfo.lastDataUpdatedDate)
+    ) {
+      errors.push(`${prefix}: invalid scheduleInfo structure.`);
+    }
+    if (record.scheduleInfo?.officialPortalUrl !== null && record.scheduleInfo?.officialPortalUrl !== undefined) {
+      if (typeof record.scheduleInfo.officialPortalUrl !== 'string' || !/^https:\/\//.test(record.scheduleInfo.officialPortalUrl)) {
+        errors.push(`${prefix}: scheduleInfo.officialPortalUrl must be null or https:// URL.`);
+      }
+    }
     if (!Array.isArray(record.guidanceItems) || record.guidanceItems.length === 0) {
       errors.push(`${prefix}: must contain at least one guidanceItem with provenance.`);
     } else {
@@ -531,8 +553,11 @@ export function validateDataset({ locations, modes, dataset }) {
     for (const route of record.routes?.entries || []) {
       validateItemProvenance(route, `${prefix} routeItem "${route.id || '?'}"`, errors);
     }
+    for (const sched of record.scheduleInfo?.entries || []) {
+      validateItemProvenance(sched, `${prefix} scheduleItem "${sched.id || '?'}"`, errors);
+    }
 
-    // Strict honesty rule: cannot claim verified status or import numeric fares without cleared reuse terms, official URL, and verified date
+    // Strict honesty rule: cannot claim verified status or import numeric fares/schedules without cleared reuse terms, official URL, and verified date
     if (record.verificationStatus === 'verified') {
       if (!src?.originalUrl || src?.reuseTermsStatus !== 'cleared' || !src?.publicationOrEffectiveDate || !record.lastVerifiedDate) {
         errors.push(`${prefix}: verificationStatus="verified" requires originalUrl, reuseTermsStatus="cleared", publicationOrEffectiveDate, and lastVerifiedDate.`);
@@ -540,6 +565,9 @@ export function validateDataset({ locations, modes, dataset }) {
     }
     if ((record.fareInfo?.entries?.length || 0) > 0 && src?.reuseTermsStatus !== 'cleared') {
       errors.push(`${prefix}: fareInfo.entries cannot be populated while reuseTermsStatus is "${src?.reuseTermsStatus}".`);
+    }
+    if ((record.scheduleInfo?.entries?.length || 0) > 0 && src?.reuseTermsStatus !== 'cleared') {
+      errors.push(`${prefix}: scheduleInfo.entries cannot be populated while reuseTermsStatus is "${src?.reuseTermsStatus}".`);
     }
   }
 
