@@ -132,7 +132,7 @@ const RIVER_DISTRICTS = new Set([
 ]);
 
 export function getIntercitySafety(fromId, toId, trip) {
-  const hasWater = trip?.legs?.some((l) => l.mode === 'water') || RIVER_DISTRICTS.has(fromId) || RIVER_DISTRICTS.has(toId);
+  const hasWater = trip?.legs.some(l=>l.mode==='water')||RIVER_DISTRICTS.has(fromId)||RIVER_DISTRICTS.has(toId);
   const hasTrain = trip?.legs?.some((l) => l.mode === 'train');
   const points = [
     'রাতের মহাসড়কে ডাকাতি ও ছিনতাই এড়াতে মাঝরাস্তা থেকে অচিহ্নিত বাসে উঠবেন না—সরাসরি পরিচিত কাউন্টার থেকে টিকিট ও রসিদ নিয়ে উঠুন।',
@@ -140,14 +140,16 @@ export function getIntercitySafety(fromId, toId, trip) {
     'যাত্রাবিরতির হাইওয়ে রেস্তোরাঁয় ব্যাগ ও মূল্যবান জিনিস আসনে ফেলে যাবেন না এবং অপরিচিত কারও দেওয়া খাবার বা পানি খাবেন না (অজ্ঞান পার্টি সতর্কতা)।',
     'মহাসড়কে কোনো সন্দেহজনক থামানো, ডাকাতি বা দুর্ঘটনার ঝুঁকি দেখলে অবিলম্বে ৯৯৯-এ কল করে অবস্থান ও মহাসড়কের নাম জানান।'
   ];
+  if(trip&&!trip.legs.some(l=>l.mode==='bus'))points.length=0;
+  if(trip?.legs.some(l=>l.mode==='air'))points.push('বিমানবন্দরে নিজের ব্যাগ নজরে রাখুন। অন্যের লাগেজ বহন করবেন না।');
   if (hasTrain) {
     points.push('ট্রেনে স্টেশন বা আউটার সিগন্যালের কাছে গতি কমলে জানালা খোলা রাখবেন না (জানালা দিয়ে ছিনতাই ও পাথর নিক্ষেপের ঝুঁকি থাকে) এবং লাগেজ নিরাপদে রাখুন।');
   }
   if (hasWater) {
-    points.push('নৌপথ/ফেরি/লঞ্চ যাত্রায় আবহাওয়া সংকেত যাচাই করুন, অতিরিক্ত বোঝাই নৌযানে উঠবেন না, লাইফজ্যাকেটের অবস্থান দেখুন এবং ডেকে অপরিচিত খাবার এড়িয়ে চলুন।');
+    points.push('নৌপথে গেলে আবহাওয়া সংকেত যাচাই করুন, অতিরিক্ত বোঝাই নৌযানে উঠবেন না, লাইফজ্যাকেটের অবস্থান দেখুন এবং ডেকে অপরিচিত খাবার এড়িয়ে চলুন।');
   }
   return {
-    headline: 'মহাসড়ক ও আন্তঃজেলা যাত্রায় ডাকাতি, ছিনতাই ও নিরাপত্তা সতর্কতা',
+    headline: 'আন্তঃজেলা যাত্রায় নিরাপত্তা',
     points
   };
 }

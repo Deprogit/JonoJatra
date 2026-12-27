@@ -174,7 +174,7 @@ function planner(open) {
     if(index()>=0) saved.splice(index(),1);
     else saved.push(pair());
     writeRaw(key,JSON.stringify(saved));
-    draw();
+    draw(true);
     window.dispatchEvent(new Event('jonojatra-saved-changed'));
   };
   const nearbyButton=$('nearby'),result=$('near-result');
@@ -246,14 +246,43 @@ function intercity(locations,records,open,choose,travel) {
     if(persist)setLastIntercityTrip(start.value,end.value);
     draw();
   }
-  function draw() {
+  function shortcuts(a,b){
+    const box=$('district-quick');
+    box.replaceChildren();
+    if(a||b){
+      const reset=button('নতুন যাত্রা',()=>{
+        select('','');
+        $('find-from').focus();
+      });
+      reset.type='button';
+      box.append(reset);
+      if(a&&b&&a!==b)return;
+    }
+    const title=document.createElement('span');
+    title.textContent=a?'গন্তব্য বাছুন':b?'শুরুর জেলা বাছুন':'দ্রুত বাছুন';
+    box.prepend(title);
+    const pairs=a||b?['dhaka','chattogram','rajshahi','sylhet','coxs-bazar'].filter(id=>id!==(a||b))
+      .map(id=>[a||id,b||id]):[...saved.slice(-2).reverse(),['rajshahi','chattogram'],['dhaka','coxs-bazar'],['rajshahi','dhaka']];
+    const seen=new Set();
+    for(const [x,y] of pairs){
+      if(seen.has(x+'/'+y))continue;
+      seen.add(x+'/'+y);
+      const choice=button(a?name(y):b?name(x):name(x)+' → '+name(y),()=>select(x,y));
+      choice.type='button';
+      choice.classList.add('pair-shortcut');
+      box.append(choice);
+    }
+  }
+  function draw(keepRoute=false) {
     const a=start.value,b=end.value;
+    shortcuts(a,b);
     const valid=Boolean(a&&b&&a!==b);
     $('district-directions').hidden=!valid;
     $('pair-info').hidden=$('save-pair').disabled=$('share-pair').disabled=!valid;
     highlightDistricts();
-    travel.renderPair();
-    $('pair-title').textContent=!a||!b?'শুরু ও গন্তব্য জেলা বেছে নিন':a===b?'আলাদা দুটি জেলা বেছে নিন':name(a)+' → '+name(b);
+    if(!keepRoute)travel.renderPair();
+    $('pair-title').hidden=!a||!b;
+    $('pair-title').textContent=a===b?'আলাদা দুটি জেলা বাছুন':valid?name(a)+' → '+name(b):'';
     $('save-pair').textContent=index()<0?'☆ যাত্রা সংরক্ষণ':'★ সংরক্ষিত (সরান)';
     $('pair-areas').replaceChildren(...[a,b].filter(Boolean).map(id=>button(name(id)+' →',()=>{
       open('explore');
@@ -336,7 +365,7 @@ function intercity(locations,records,open,choose,travel) {
     if(index()>=0) saved.splice(index(),1);
     else saved.push([start.value,end.value]);
     writeRaw(key,JSON.stringify(saved));
-    draw();
+    draw(true);
     window.dispatchEvent(new Event('jonojatra-saved-changed'));
   };
   window.addEventListener('jonojatra-plan-district',e=>{
@@ -350,7 +379,10 @@ function intercity(locations,records,open,choose,travel) {
     const a=start.value,b=end.value;
     if(!a||!b||a===b)return;
     const mapsLink=$('district-directions').href;
-    const text='আন্তঃজেলা যাত্রা: '+name(a)+' → '+name(b)+'\nGoogle Maps: '+mapsLink;
+    const trip=$('area-plan').safetyTrip;
+    const text=[name(a)+' → '+name(b),trip?.name,$('inter-panel').querySelector('strong')?.textContent,
+      ...((trip?.legs||[]).map(l=>l.name+' · '+l.board+' → '+l.drop)),
+      trip?.legs.some(l=>l.mode==='bus')?'সড়কপথ · '+mapsLink:null].filter(Boolean).join('\n');
     const toast=$('toast');
     const flash=msg=>{if(!toast)return;toast.hidden=false;toast.textContent=msg;setTimeout(()=>toast.hidden=true,3600);};
     try{
@@ -544,6 +576,7 @@ export function setupExplorer({state,els,populateDistrictOptions,renderFilterChi
   }
   function open(next) {
     if(view==='explore') filters={...state.filters};
+    if(view!==next&&$('toast'))$('toast').hidden=true;
     setMapExpanded(false);
     $('sidebar').scrollTop=0;
     view=next;

@@ -3,7 +3,7 @@ import {stations,route} from './journey.js';
 import {toBengaliDigits as bn} from './data-engine.js';
 import {metroEstimate} from './router.js';
 import {supportsSpeechOutput,speakBengali,stopSpeaking,normalizeQuery} from './ux-helpers.js';
-import {drawCanvasRoadTiles,expandRoadPoints,fetchLiveRoadRoute} from './map-tiles.js';
+import {drawCanvasRoadTiles,streetEdge,expandRoadPoints,fetchLiveRoadRoute} from './map-tiles.js';
 import {roads,trains,classes as railClasses} from '../../data/intercity/routes.js';
 import {hubs as districtHubs} from '../../data/intercity/hubs.js';
 import {FUTURE_RAIL_LINES,FUTURE_STATUS_META,MONORAIL_MASTERPLAN_SUMMARY} from '../../data/future-rail.js';
@@ -42,7 +42,13 @@ function notify(text) {
 
 const project=({lat,lon})=>[(4096*(lon+180)/360-3074)*1024,
   (2048*(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)-1767)*1024];
-const coords=stations.map(project);
+const coords=stations.map((s,i)=>{
+  const adjacent=stations[i+1]||stations[i-1];
+  const edge=streetEdge('dhaka',s,adjacent,'metro');
+  if(!edge)return project(s);
+  const [lat,lon]=edge[0];
+  return project({lat,lon});
+});
 function walking(s) {
   return 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+s.lat+','+s.lon;
 }
@@ -57,7 +63,9 @@ function cityMap(select) {
   function stopKey(s){
     return s?.key ?? (s?.id!==undefined?'m'+s.id:null);
   }
-  function getRoadEdge(a,b){
+  function getRoadEdge(a,b,mode){
+    const path=streetEdge('dhaka',a,b,mode);
+    if(path||mode==='walk'||mode==='metro')return path;
     if(!roadEdges)return null;
     const ka=stopKey(a),kb=stopKey(b);
     if(!ka||!kb)return null;
@@ -68,10 +76,12 @@ function cityMap(select) {
   }
   function roadPointsFor(stops,leg){
     if(leg?.roadPoints?.length>=2)return leg.roadPoints;
-    const expanded=expandRoadPoints(stops,getRoadEdge);
-    if(leg&&stops.length===2&&expanded.length===2&&!getRoadEdge(stops[0],stops[1])&&!leg._fetchingRoad){
+    const mode=leg?.mode;
+    const edge=(a,b)=>getRoadEdge(a,b,mode);
+    const expanded=expandRoadPoints(stops,edge);
+    if(leg&&mode!=='metro'&&mode!=='walk'&&stops.length===2&&!edge(...stops)&&!leg._fetchingRoad){
       leg._fetchingRoad=true;
-      const profile=leg.mode==='walk'?'foot':'driving';
+      const profile='driving';
       fetchLiveRoadRoute(stops[0],stops[1],profile).then(pts=>{
         if(pts){leg.roadPoints=pts;scheduleDraw();}
       });
@@ -120,6 +130,9 @@ function cityMap(select) {
     if(!w||!h)return;
     const pts=nearbyPoints?.length?[user,...nearbyPoints].map(project):
       overview?overview.points.map(project):multi?.points.length?multi.points.map(project):path.map(s=>coords[s.id]);
+    if(!nearbyPoints?.length&&!overview&&multi){
+      for(const l of multi.legs)pts.push(...roadPointsFor(l.stops,l).map(project));
+    }
     const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
     const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
     cx=(left+right)/2; cy=(top+bottom)/2;
@@ -329,7 +342,8 @@ function cityMap(select) {
       }
     }
     function line(points,color,width,leg=null) {
-      const pts=roadPointsFor(points,leg);
+      const metro=!multi&&!overview||overview?.lines.some(l=>l.key==='metro'&&l.stops===points);
+      const pts=overview?.isFuture?points:roadPointsFor(points,leg||(metro?{mode:'metro'}:null));
       ctx.beginPath();
       pts.forEach(s=>ctx.lineTo(...screen(project(s))));
       ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
@@ -592,6 +606,7 @@ function cityMap(select) {
     showNetwork,
     journey(value){
       multi=value;
+      $('city').safetyTrip=value;
       layer.hidden=!services.length;
       user=null;nearbyPoints=null;pick=null;
       showNetwork('');

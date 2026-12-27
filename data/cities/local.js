@@ -158,7 +158,7 @@ export const cities = {
       ['প্রেমতলী বাজার (গোদাগাড়ী)', 'Premtoli Bazar / Godagari', 24.3939, 88.4052],
       ['নন্দনগাছি রেলস্টেশন (চারঘাট)', 'Nandangachi Railway Station / Charghat', 24.3152, 88.8014],
       ['তাহেরপুর বাজার (বাগমারা)', 'Taherpur Bazar / Bagmara', 24.5171, 88.8465],
-      ['কাকনহাট পৌরসভা (গোদাগাড়ী)', 'Kakonhat Pourashava / Godagari', 24.5200, 88.3520],
+      ['কাকনহাট স্টেশন (গোদাগাড়ী)', 'Kakonhat Station / Godagari', 24.50758, 88.47096],
       ['মুণ্ডুমালা বাজার (তানোর)', 'Mundumala Bazar / Tanore', 24.6081, 88.4728]
     ],
     [
