@@ -75,11 +75,25 @@ try {
   await page.locator('#to-place').fill('Motijheel');
   await page.locator('#to-place').press('Enter');
   await page.locator('#choices .primary-offer').first().waitFor();
+  await page.locator('#choices .featured-metro').waitFor();
+  assert.match(await page.locator('#choices .featured-metro').innerText(),/সহজ মেট্রো পথ/);
   assert.ok(await page.locator('#city').evaluate(el=>el.getBoundingClientRect().height) >= 340, 'Dhaka mobile map should be generous in height');
   await page.locator('#city-route-pill').waitFor();
   await page.locator('#city [data-expand-map]').click();
   assert.equal(await page.locator('#workspace').getAttribute('data-map-expanded'), 'true');
   assert.ok(await page.locator('#city').evaluate(el=>el.getBoundingClientRect().height) >= 500, 'Expanded mobile map should fill viewport');
+  // Verify Dhaka expanded map overlays (route pill, future legend, zoom stack, restore button) never overlap
+  await page.locator('#btn-future-map').click();
+  await page.locator('#future-map-bar').waitFor({ state: 'visible' });
+  const boxes=await page.evaluate(()=>{
+    const r=id=>document.getElementById(id).getBoundingClientRect();
+    return {pill:r('city-route-pill'),legend:r('map-legend'),zoom:r('zoom-stack'),restore:r('map-restore-panel')};
+  });
+  assert.ok(boxes.pill.bottom <= boxes.legend.top + 1, 'Route pill overlapped map legend');
+  assert.ok(boxes.legend.right <= boxes.zoom.left + 1, 'Map legend overlapped zoom controls');
+  assert.ok(boxes.pill.right <= boxes.zoom.left + 1, 'Route pill overlapped zoom controls');
+  assert.ok(boxes.legend.bottom <= boxes.restore.top + 1, 'Map legend overlapped restore panel button');
+  await page.locator('#btn-future-map').click();
   await page.locator('#map-restore-panel').click();
   assert.equal(await page.locator('#workspace').getAttribute('data-map-expanded'), 'false');
   await preview('dhaka');
@@ -228,11 +242,16 @@ try {
   assert.equal(await page.locator('#sample-to').inputValue(),'9');
   await page.locator('#sample-options .tier-0.primary-offer').click();
   assert.equal(await page.locator('#sample-panel details').count(),2);
+  const rajCityText=await page.locator('#sample-options').innerText();
+  assert.match(rajCityText,/শেয়ার ইজিবাইক/);
+  assert.match(rajCityText,/ব্যাটারিচালিত রিকশা/);
+  assert.doesNotMatch(rajCityText,/রাইডশেয়ার|সিএনজি|লেগুনা/);
   assert.ok(await page.locator('#city-guide .cg-mode-card').count()>=4);
   assert.ok(await page.locator('#city-safety .safety-points li').count()>=3);
   assert.ok(await page.locator('#sample-map .route-stroke').first().evaluate(el=>el.points.numberOfItems)>4);
   await page.locator('#sample-fare-calc .pax-btn[data-pax="3"]').click();
   await page.locator('#sample-fare-summary').getByText(/৩ জন/).waitFor();
+  assert.equal(await page.locator('#sample-student').count(),0);
   await page.locator('#sample-save').click();
   await page.locator('#sample-go').click();
   await page.locator('#sample-live-step').waitFor();

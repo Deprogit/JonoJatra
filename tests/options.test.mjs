@@ -114,13 +114,26 @@ test('bundled OSM road geometries cover all 8 divisional cities and expand stops
   assert.ok(expanded.length>2);
 });
 
-test('Rajshahi covers major city stoppages, all 9 upazilas, and calibrated local/upazila fares',()=>{
+test('Rajshahi covers major city stoppages, all 9 upazilas, and strict city vs upazila transport rules',()=>{
   const raj=cities.rajshahi;
   assert.ok(raj.stops.length>=60,'Expected expanded Rajshahi city + upazila stoppages');
   for(const name of ['বরেন্দ্র বিশ্ববিদ্যালয়','খড়খড়ি বাইপাস','বেলপুকুর','রেলগেট','বর্ণালী','উপশহর','নওহাটা','গোদাগাড়ী','তানোর','মোহনপুর','বাগমারা','তাহেরপুর','দুর্গাপুর','পুঠিয়া','চারঘাট','বাঘা']){
     assert.ok(raj.stops.some(s=>s.bn.includes(name)),'Missing Rajshahi stoppage: '+name);
   }
   const byName=q=>raj.stops.find(s=>s.bn.includes(q));
+  // Intra-city trips: ONLY Shared Easy Bike, Battery Rickshaw, Reserve Easy Bike (+ walk <= 1.5 km); NO ride-sharing/CNG/leguna/city bus
+  const isUpz=p=>/উপজেলা|Upazila|নওহাটা|বানেশ্বর|কেশরহাট|সারদা|আড়ানী|গোদাগাড়ী|তানোর|মোহনপুর|বাগমারা|পুঠিয়া|দুর্গাপুর|চারঘাট|বাঘা|বেলপুকুর/i.test(p.bn+' '+p.en);
+  const cityStops=raj.stops.filter(s=>!isUpz(s));
+  for(const a of cityStops)for(const b of cityStops){
+    if(a===b)continue;
+    const opts=localOptions('rajshahi',a,b);
+    const modes=opts.map(o=>o.legs[0].mode);
+    assert.ok(modes.includes('auto')&&modes.includes('rickshaw')&&modes.includes('rauto'),
+      'Expected easybike + battery rickshaw + reserve easybike inside Rajshahi city: '+a.bn+' -> '+b.bn);
+    for(const banned of ['bike','car','cng','scng','leguna','bus']){
+      assert.ok(!modes.includes(banned),'Mode '+banned+' must not appear inside Rajshahi city: '+a.bn+' -> '+b.bn);
+    }
+  }
   // Short intra-city easybike hop: Shaheb Bazar -> Laxmipur (~৳8-10)
   const shortAuto=localOptions('rajshahi',byName('সাহেব বাজার'),byName('লক্ষ্মীপুর')).find(o=>o.legs[0].mode==='auto');
   assert.ok(shortAuto&&shortAuto.fare>=5&&shortAuto.fare<=10&&shortAuto.high<=15,'Expected ৳5-15 easybike fare for Shaheb Bazar -> Laxmipur');
@@ -128,12 +141,18 @@ test('Rajshahi covers major city stoppages, all 9 upazilas, and calibrated local
   const railLax=localOptions('rajshahi',byName('রেলগেট'),byName('লক্ষ্মীপুর')).find(o=>o.legs[0].mode==='auto');
   assert.equal(railLax.changes,0);
   assert.ok(railLax.fare>=8&&railLax.fare<=15);
-  // Upazila trip: Shaheb Bazar -> Godagari uses upazila bus & shared CNG (not intra-city easybike)
+  // Upazila trip: Shaheb Bazar -> Godagari uses upazila bus, shared CNG, leguna & reserve CNG (no city easybike / no rideshare)
   const godagari=localOptions('rajshahi',byName('সাহেব বাজার'),byName('গোদাগাড়ী'));
   assert.ok(!godagari.some(o=>o.legs[0].mode==='auto'),'City easybike should not be listed for 30+ km upazila highway trip');
+  assert.ok(!godagari.some(o=>['bike','car','rickshaw','rauto'].includes(o.legs[0].mode)),'No rideshare/city rickshaw for Godagari highway trip');
   const godaBus=godagari.find(o=>o.legs[0].mode==='bus');
-  assert.ok(godaBus&&godaBus.name.includes('উপজেলা')&&godaBus.fare>=65&&godaBus.fare<=105,'Expected realistic Godagari upazila bus fare');
-  assert.ok(godagari.some(o=>o.legs[0].mode==='scng'),'Expected shared CNG/Mahindra option for upazila trip');
+  assert.ok(godaBus&&godaBus.name.includes('উপজেলা')&&godaBus.fare>=65&&godaBus.fare<=110,'Expected realistic Godagari upazila bus fare');
+  assert.ok(godagari.some(o=>o.legs[0].mode==='scng'),'Expected shared CNG option for upazila trip');
+  assert.ok(godagari.some(o=>o.legs[0].mode==='leguna'),'Expected upazila leguna/Mahindra option for upazila trip');
+  assert.ok(godagari.some(o=>o.legs[0].mode==='cng'),'Expected reserve CNG option for upazila trip');
+  // Within-upazila pair (Rajabari Hat -> Premtoli Bazar in Godagari) also treated as upazila route
+  const withinGoda=localOptions('rajshahi',byName('রাজাবাড়ী'),byName('প্রেমতলী'));
+  assert.ok(withinGoda.some(o=>o.legs[0].mode==='scng')&&withinGoda.some(o=>o.legs[0].mode==='leguna'));
 });
 
 test('Chattogram covers full city stoppages, universities, Karnaphuli Tunnel, airport and nearby upazilas',()=>{

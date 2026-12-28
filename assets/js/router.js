@@ -1,4 +1,4 @@
-import { stations } from './journey.js';
+import { stations, route as metroRoute } from './journey.js';
 
 export const transferMinutes = 4;
 const busSpeeds = { light: 15, normal: 10, heavy: 6 };
@@ -165,4 +165,155 @@ export function findTrips(net, from, to, mode = 'all', traffic = 'normal', {dire
     frontier = [...next.values()].flat();
   }
   return results.sort((a, b) => (lessWalking ? a.walkKm-b.walkKm : 0) || a.minutes - b.minutes || a.fare - b.fare || a.changes - b.changes);
+}
+
+export function easiestMetroRoute(trips) {
+  const metroTrips = (trips || []).filter(t => t.legs?.some(l => l.mode === 'metro'));
+  if (!metroTrips.length) return null;
+  return metroTrips.toSorted((a, b) =>
+    a.changes - b.changes ||
+    (a.walkKm || 0) - (b.walkKm || 0) ||
+    a.minutes - b.minutes ||
+    a.fare - b.fare
+  )[0];
+}
+
+function buildFeederLegs(net, p1, p2, traffic) {
+  const d = distance(p1, p2);
+  if (p1.key && p2.key && p1.key === p2.key || d < 0.05) return [];
+  if (d <= 0.55) return [walk(p1, p2)];
+  const km = d * 1.25;
+  const isShort = km <= 3.5;
+  const speed = isShort
+    ? ({ light: 13, normal: 11, heavy: 9 }[traffic] || 11)
+    : ({ light: 20, normal: 15, heavy: 10 }[traffic] || 15);
+  const wait = isShort ? 3 : 6;
+  const ride = Math.ceil(km * 60 / speed);
+  const fare = isShort
+    ? Math.max(20, Math.round((10 + 14 * km) / 5) * 5)
+    : Math.max(15, Math.round((km * 3.2) / 5) * 5);
+  const high = isShort
+    ? Math.max(fare + 5, Math.ceil((fare * 1.25) / 5) * 5)
+    : Math.max(fare + 10, Math.ceil((fare * 1.4) / 5) * 5);
+  const feeder = {
+    mode: isShort ? 'rickshaw' : 'leguna',
+    name: isShort ? 'রিকশা / অটো ফিডার' : 'ফিডার বাস / লেগুনা / অটো',
+    stops: [p1, p2],
+    km,
+    fare,
+    high,
+    ride,
+    wait,
+    minutes: ride + wait
+  };
+  if (net?.stops?.has(p1.key) && net?.stops?.has(p2.key)) {
+    const directBus = findTrips(net, p1, p2, 'bus', traffic, { directOnly: true })[0];
+    if (directBus && directBus.minutes <= feeder.minutes * 1.35) {
+      return directBus.legs.map(l => ({
+        ...l,
+        high: l.mode === 'bus' ? Math.ceil(l.fare * 1.15) : l.fare
+      }));
+    }
+  }
+  return [feeder];
+}
+
+export function buildMetroAssistedTrip(net, from, to, traffic = 'normal') {
+  if (!net || !from || !to) return null;
+  const dDirect = distance(from, to);
+  if (dDirect < 1.2) return null;
+  const mrtStops = stations.map(s => net.stops.get('m' + s.id)).filter(Boolean);
+  if (mrtStops.length < 2) return null;
+  const HUB_IDS = new Set([0, 3, 5, 8, 10, 12, 14, 15]);
+  const near = pt => mrtStops
+    .map(s => ({ stop: s, km: distance(pt, s), penalty: HUB_IDS.has(s.id) ? 0 : 1.2 }))
+    .sort((a, b) => (a.km + a.penalty) - (b.km + b.penalty))
+    .slice(0, 3);
+  const fromCandidates = near(from);
+  const toCandidates = near(to);
+  let best = null;
+  let bestScore = Infinity;
+  for (const a of fromCandidates) {
+    if (a.km > 18) continue;
+    for (const b of toCandidates) {
+      if (b.km > 18 || a.stop.id === b.stop.id) continue;
+      const dRail = distance(a.stop, b.stop);
+      if (dRail < 1.5) continue;
+      if (a.km + b.km >= dDirect * 1.1) continue;
+      const est = metroEstimate(a.stop.id, b.stop.id);
+      if (!est) continue;
+      const railStops = metroRoute(a.stop.id, b.stop.id).map(s => net.stops.get('m' + s.id)).filter(Boolean);
+      const access = buildFeederLegs(net, from, a.stop, traffic);
+      const egress = buildFeederLegs(net, b.stop, to, traffic);
+      const metroLeg = {
+        mode: 'metro',
+        name: 'এমআরটি লাইন ৬',
+        stops: railStops,
+        direction: railStops.at(-1),
+        ...est,
+        high: est.fare
+      };
+      const legs = [...access, metroLeg, ...egress];
+      const rides = legs.filter(l => l.mode !== 'walk');
+      const changes = Math.max(0, rides.length - 1);
+      const walkKm = legs.reduce((s, l) => s + (l.mode === 'walk' ? l.km : 0), 0);
+      const fare = legs.reduce((s, l) => s + l.fare, 0);
+      const high = legs.reduce((s, l) => s + (l.high ?? l.fare), 0);
+      const minutes = legs.reduce((s, l) => s + l.minutes, 0) + changes * transferMinutes;
+      const km = legs.reduce((s, l) => s + l.km, 0);
+      const candidate = {
+        legs,
+        walkKm,
+        fare,
+        high,
+        minutes,
+        km,
+        changes,
+        group: 1,
+        assistedMetro: true,
+        note: 'নিকটতম চালু এমআরটি লাইন ৬ স্টেশন সংযুক্ত ফিডার + মেট্রো পথ — ঢাকার যানজট এড়িয়ে দ্রুত ও আরামদায়ক যাত্রার জন্য।'
+      };
+      const score = minutes + (HUB_IDS.has(a.stop.id) ? 0 : 6) + (HUB_IDS.has(b.stop.id) ? 0 : 6);
+      if (
+        !best ||
+        score < bestScore ||
+        (score === bestScore && (candidate.changes < best.changes || candidate.fare < best.fare))
+      ) {
+        best = candidate;
+        bestScore = score;
+      }
+    }
+  }
+  return best;
+}
+
+export function matchingFutureRail(a, b, lines, maxKm = 1.6) {
+  if (!a || !b || !Array.isArray(lines) || !lines.length) return null;
+  const statusRank = { 'under-construction': 0, planned: 1, 'proposed-monorail': 2 };
+  let best = null;
+  for (const line of lines) {
+    if (!line?.stops || line.stops.length < 2) continue;
+    let bestA = null, bestB = null;
+    for (let i = 0; i < line.stops.length; i++) {
+      const s = line.stops[i];
+      const da = distance(a, s);
+      const db = distance(b, s);
+      if (!bestA || da < bestA.km) bestA = { stop: s, index: i, km: da };
+      if (!bestB || db < bestB.km) bestB = { stop: s, index: i, km: db };
+    }
+    if (!bestA || !bestB || bestA.index === bestB.index) continue;
+    if (bestA.km > maxKm || bestB.km > maxKm) continue;
+    const candidate = {
+      line,
+      fromStop: bestA.stop,
+      toStop: bestB.stop,
+      stopsCount: Math.abs(bestB.index - bestA.index),
+      accessKm: bestA.km + bestB.km,
+      rank: statusRank[line.status] ?? 3
+    };
+    if (!best || candidate.rank < best.rank || (candidate.rank === best.rank && candidate.accessKm < best.accessKm)) {
+      best = candidate;
+    }
+  }
+  return best;
 }

@@ -5,7 +5,7 @@
 
 const BENGALI_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
 
-export const APP_VERSION = '0.6.6';
+export const APP_VERSION = '0.6.7';
 
 export const VALID_SCOPES = ['national', 'interdistrict', 'division', 'district', 'city'];
 export const VALID_STATUSES = ['verified', 'source-linked', 'stale', 'unverified', 'gap'];

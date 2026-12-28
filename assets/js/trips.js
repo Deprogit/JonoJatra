@@ -6,7 +6,8 @@ import {compare,range,renderCityGuide} from './compare.js';
 import {renderCitySafety} from './safety.js';
 import {localOptions} from './options.js';
 import {cities,busNames} from '../../data/cities/local.js';
-import {network,findTrips,distance,transferMinutes} from './router.js';
+import {FUTURE_RAIL_LINES,FUTURE_STATUS_META} from '../../data/future-rail.js';
+import {network,findTrips,easiestMetroRoute,buildMetroAssistedTrip,matchingFutureRail,distance,transferMinutes} from './router.js';
 import {toBengaliDigits as bn} from './data-engine.js';
 import {
   readRaw,
@@ -708,7 +709,13 @@ export function setupTrips(city,open) {
       if(trip.note)notes.push(trip.note);
       if(fd.hasMetro && fd.hasBus) notes.push('বাস '+money(fd.busFare)+' + মেট্রো '+money(fd.metroFare));
       if(fd.hasMetro) notes.push('<strong>MRT/Rapid Pass-এ:</strong> প্রায় '+money(fd.totalWithPass)+' (মেট্রোতে ১০% সাশ্রয়)');
-      if(fd.hasBus) notes.push('<strong>ছাত্র/শিক্ষার্থী টিপস:</strong> বৈধ আইডি কার্ড থাকলে বাসে হাফ ভাড়া প্রযোজ্য হতে পারে (প্রায় '+money(fd.studentBusEstimate)+')');
+      const isDhakaCityStop=s=>!s?.key||/^[bmd]\d+/.test(s.key);
+      const cityBusLegs=trip.legs.filter(l=>l.mode==='bus'&&isDhakaCityStop(l.stops[0])&&isDhakaCityStop(l.stops.at(-1)));
+      if(cityBusLegs.length){
+        const cityBusFare=cityBusLegs.reduce((sum,l)=>sum+(l.fare||0),0);
+        const studentEst=Math.max(10,Math.round(cityBusFare*0.5));
+        notes.push('<strong>ছাত্র/শিক্ষার্থী হাফ ভাড়া (শুধু ঢাকা সিটি বাস):</strong> বৈধ আইডি কার্ড থাকলে ঢাকা সিটি বাসে হাফ ভাড়া প্রযোজ্য হতে পারে (প্রায় '+money(studentEst)+')');
+      }
       fareBox.hidden=!notes.length;
       fareBox.innerHTML=notes.join('<br>');
     }
@@ -797,8 +804,42 @@ export function setupTrips(city,open) {
       renderRecents();
     }
     const sort=$('preference').value;
+    const formatTrip=trip=>{
+      trip.legs=trip.legs.map(l=>({...l,name:l.mode==='metro'?'এমআরটি লাইন ৬':l.name,high:l.mode==='bus'?Math.ceil(l.fare*1.15):l.fare}));
+      trip.high=trip.legs.reduce((sum,l)=>sum+l.high,0);
+      return trip;
+    };
+    const traffic=$('traffic').value;
+    let metro=easiestMetroRoute(trips);
+    const assisted=(vehicle==='all'||vehicle==='transit')&&!directOnly?buildMetroAssistedTrip(net,a,b,traffic):null;
+    if(assisted&&(!metro||(assisted.minutes+15<=metro.minutes&&assisted.changes<=metro.changes))){
+      trips.push(assisted);
+      metro=assisted;
+    }
+    let altMetro=null;
+    if(!metro&&(vehicle==='bus'||directOnly)){
+      const probe=findTrips(net,a,b,'all',traffic,{directOnly:false,lessWalking:sort==='walk'}).map(formatTrip);
+      altMetro=easiestMetroRoute(probe)||buildMetroAssistedTrip(net,a,b,traffic);
+    }
+    const futureMatch=!metro&&!altMetro?matchingFutureRail(a,b,FUTURE_RAIL_LINES):null;
+    const futureRail=futureMatch?{...futureMatch,meta:FUTURE_STATUS_META[futureMatch.line.status]}:null;
     status.textContent='ভাড়া ও সময় আনুমানিক। ওঠার আগে সেবা যাচাই করুন।';
-    compare(choices,trips,display,sort);
+    compare(choices,trips,display,sort,{
+      metro,
+      altMetro,
+      futureRail,
+      onSwitchMetro(){
+        $('vehicle').value='transit';
+        $('direct-only').checked=false;
+        $('preference').value='metro';
+        search({recordRecent:false});
+      },
+      onPreviewFuture(lineId){
+        city.showNetwork(lineId);
+        if(matchMedia('(max-width:850px)').matches)$('city')?.scrollIntoView({behavior:'smooth',block:'start'});
+        showToast('মানচিত্রে ভবিষ্যৎ মেট্রো/মনোরেল রুট দেখানো হচ্ছে (এখনো চালু নয়)');
+      }
+    });
   }
   $('direct-only').onchange=$('traffic').onchange=$('preference').onchange=$('vehicle').onchange=()=>search({recordRecent:false});
   renderCitySafety($('dhaka-safety'),'dhaka',true);

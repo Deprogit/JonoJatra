@@ -1,7 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {network,findTrips,distance,metroEstimate,busEstimate} from '../assets/js/router.js';
+import {network,findTrips,easiestMetroRoute,buildMetroAssistedTrip,matchingFutureRail,distance,metroEstimate,busEstimate} from '../assets/js/router.js';
+import {FUTURE_RAIL_LINES} from '../data/future-rail.js';
 
 const data=JSON.parse(readFileSync(new URL('../data/bus-network.json',import.meta.url)));
 const net=network(data);
@@ -114,4 +115,34 @@ test('map and GPS access include walking and reject locations beyond coverage',(
   }
   assert.deepEqual(findTrips(net,a,a),[]);
   assert.deepEqual(findTrips(net,{lat:22,lon:91},b),[]);
+});
+
+test('easiestMetroRoute selects the lowest-transfer operational MRT-6 option and matchingFutureRail finds upcoming MRT/Monorail corridors',()=>{
+  const list=trips('b3','m15');
+  const bestMetro=easiestMetroRoute(list);
+  assert.ok(bestMetro && bestMetro.legs.some(l=>l.mode==='metro'));
+  assert.equal(bestMetro.changes,1);
+  assert.equal(bestMetro.minutes,57);
+  const directMetro=easiestMetroRoute(trips('m5','m15'));
+  assert.ok(directMetro && directMetro.changes===0 && directMetro.legs[0].mode==='metro');
+  // Airport -> Kamalapur matches MRT Line 1 (under-construction)
+  const mrt1=matchingFutureRail({lat:23.851,lon:90.408},{lat:23.732,lon:90.426},FUTURE_RAIL_LINES);
+  assert.ok(mrt1 && mrt1.line.id==='mrt1-airport');
+  // Distant / unrelated coordinates return null
+  assert.equal(matchingFutureRail({lat:22.35,lon:91.82},{lat:24.36,lon:88.60},FUTURE_RAIL_LINES),null);
+  // Feeder-assisted MRT Line 6 routes cover Greater Dhaka trips where direct 3-leg bus+metro fails (e.g. Jirabo/Ashulia -> Gulistan/Sayedabad, Gazipur -> Sayedabad, Airport -> Motijheel)
+  for(const [a,b,label] of [
+    ['sv12','b96','Jirabo -> Gulistan'],
+    ['sv13','b131','Ashulia -> Sayedabad'],
+    ['g12','b131','Gazipur -> Sayedabad'],
+    ['b33','m15','Airport -> Motijheel'],
+    ['d1','m0','Sadarghat -> Uttara North'],
+    ['ng9','m5','Narayanganj Chashara -> Mirpur 10']
+  ]){
+    const assisted=buildMetroAssistedTrip(net,stop(a),stop(b),'normal');
+    assert.ok(assisted && assisted.legs.some(l=>l.mode==='metro'),'Expected feeder+MRT-6 option for '+label);
+    assert.ok(assisted.fare>0 && assisted.minutes>0,label);
+  }
+  // Short same-suburb non-metro corridor (Gazipur -> Tongi) must NOT force a backward metro detour
+  assert.equal(buildMetroAssistedTrip(net,stop('g12'),stop('g2'),'normal'),null);
 });
