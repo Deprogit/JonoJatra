@@ -90,19 +90,35 @@ export function localOptions(id,a,b,traffic='normal'){
   const segments=id==='dhaka'?[[a,b]]:cityPath(city,city.stops.indexOf(a),city.stops.indexOf(b));
   const factor=id==='dhaka'?1.32:1.14;
   const directKm=distance(a,b)*1.25;
-  const isUpazila=p=>/উপজেলা|Upazila|বানেশ্বর|কেশরহাট|সারদা|আড়ানী/i.test((p?.bn||'')+' '+(p?.en||''));
-  const regionalTrip=isUpazila(a)||isUpazila(b)||directKm>14;
+  const isRajshahiUpazila=p=>/উপজেলা|Upazila|নওহাটা|বানেশ্বর|কেশরহাট|সারদা|আড়ানী|গোদাগাড়ী|তানোর|মোহনপুর|বাগমারা|পুঠিয়া|দুর্গাপুর|চারঘাট|বাঘা|বেলপুকুর/i.test((p?.bn||'')+' '+(p?.en||''));
+  const isUpazila=id==='rajshahi'?isRajshahiUpazila:p=>/উপজেলা|Upazila|বানেশ্বর|কেশরহাট|সারদা|আড়ানী/i.test((p?.bn||'')+' '+(p?.en||''));
+  const regionalTrip=id==='rajshahi'?(isUpazila(a)||isUpazila(b)):(isUpazila(a)||isUpazila(b)||directKm>14);
   const modes=city.modes.filter(m=>{
+    if(id==='rajshahi'){
+      if(!regionalTrip)return ['auto','rickshaw','rauto'].includes(m);
+      if(m==='auto')return directKm<=12;
+      return ['bus','scng','leguna','cng'].includes(m);
+    }
     if(m==='rickshaw'&&directKm>5)return false;
-    if(id==='rajshahi'&&m==='auto'&&directKm>15)return false;
-    if(id==='rajshahi'&&m==='scng'&&!regionalTrip&&directKm<6)return false;
     return true;
   });
   if(directKm<=1.5)modes.unshift('walk');
   return modes.map(mode=>{
-    const [baseName,,,baseSpeed,wait,group]=vehicles[mode];
-    const name=mode==='bus'&&regionalTrip?'উপজেলা / জেলা বাস':mode==='scng'&&regionalTrip?'শেয়ার সিএনজি / মাহিন্দ্রা':baseName;
-    const speed=regionalTrip&&['bus','scng','cng','car','bike'].includes(mode)?Math.round(baseSpeed*1.45):baseSpeed;
+    const [baseName,,,baseSpeed,baseWait,baseGroup]=vehicles[mode];
+    const name=id==='rajshahi'
+      ?(mode==='auto'?'শেয়ার ইজিবাইক (অটো)'
+        :mode==='rickshaw'?'ব্যাটারিচালিত রিকশা'
+        :mode==='rauto'?'রিজার্ভ ইজিবাইক (অটো)'
+        :mode==='scng'?'শেয়ার সিএনজি (উপজেলা)'
+        :mode==='leguna'?'উপজেলা লেগুনা / মাহিন্দ্রা'
+        :mode==='cng'?'রিজার্ভ সিএনজি (উপজেলা)'
+        :mode==='bus'?'উপজেলা / জেলা বাস':baseName)
+      :(mode==='bus'&&regionalTrip?'উপজেলা / জেলা বাস':mode==='scng'&&regionalTrip?'শেয়ার সিএনজি / মাহিন্দ্রা':baseName);
+    const group=(id==='rajshahi'&&mode==='scng')?1:baseGroup;
+    const wait=(id==='rajshahi'&&mode==='rickshaw')?1:baseWait;
+    const speed=(id==='rajshahi'&&mode==='rickshaw')?16
+      :(id==='rajshahi'&&mode==='rauto')?16
+      :(regionalTrip&&['bus','scng','leguna','cng','car','bike'].includes(mode)?Math.round(baseSpeed*1.45):baseSpeed);
     const fixed=['auto','scng','bus','leguna','express','ac'].includes(mode);
     const parts=fixed?segments:[[a,b]];
     const legs=parts.map(stops=>{
@@ -111,8 +127,17 @@ export function localOptions(id,a,b,traffic='normal'){
       const ride=Math.ceil(km*60/speed*(mode==='walk'?1:({light:.82,heavy:1.5}[traffic]||1)*(id==='dhaka'?1.35:1)));
       return {mode,name,stops,km,fare,high,ride,wait,minutes:ride+wait};
     });
-    const option=total(legs,group,fixed?(regionalTrip?'উপজেলা ও মহাসড়ক রুট · ওঠার আগে বাস কাউন্টার বা সিএনজি স্ট্যান্ডে ভাড়া নিশ্চিত করুন।':'নমুনা পথ ও প্রচলিত ভাড়া। ওঠার আগে স্টপ ও ভাড়া নিশ্চিত করুন।'):
-      mode==='walk'?'নিরাপদ ফুটপাত ও পারাপার দেখে নিন।':'বুকিংয়ের আগে অ্যাপ বা চালকের সঙ্গে ভাড়া মিলিয়ে নিন।');
+    const note=mode==='walk'?'নিরাপদ ফুটপাত ও পারাপার দেখে নিন।'
+      :id==='rajshahi'
+        ?(!regionalTrip
+          ?(mode==='auto'?'রাজশাহী শহরের প্রধান গণপরিবহন (রাসিক নিবন্ধিত মেরুন/সবুজ শিফট) · ওঠার আগে “শেয়ারে” এবং গন্তব্য স্পষ্ট বলুন।'
+            :mode==='rickshaw'?'ব্যাটারিচালিত / চার্জার রিকশা · শহরের ভেতর সরাসরি যাতায়াতে ওঠার আগেই ভাড়া ঠিক করে নিন।'
+            :'শহরের ভেতর সিএনজি, লেগুনা বা রাইডশেয়ার নেই · পরিবার বা লাগেজসহ সরাসরি যেতে পুরো ইজিবাইক রিজার্ভ করুন (সর্বোচ্চ ৪–৫ জন)।')
+          :(fixed?'উপজেলা ও মহাসড়ক রুট · শহরের প্রান্তের স্ট্যান্ড (আমচত্বর/নওদাপাড়া, কাশিয়াডাঙ্গা, শিরোইল বা তালাইমারী–কাটাখালী) থেকে সিএনজি, লেগুনা ও উপজেলা বাস চলে।'
+            :'শুধু উপজেলা রুটে রিজার্ভ সিএনজি · শহরের প্রান্তের স্ট্যান্ডে ওঠার আগে মোট ভাড়া ঠিক করে নিন।'))
+        :(fixed?(regionalTrip?'উপজেলা ও মহাসড়ক রুট · ওঠার আগে বাস কাউন্টার বা সিএনজি স্ট্যান্ডে ভাড়া নিশ্চিত করুন।':'নমুনা পথ ও প্রচলিত ভাড়া। ওঠার আগে স্টপ ও ভাড়া নিশ্চিত করুন।')
+          :'বুকিংয়ের আগে অ্যাপ বা চালকের সঙ্গে ভাড়া মিলিয়ে নিন।');
+    const option=total(legs,group,note);
     option.minutes+=option.changes*4;
     return option;
   });

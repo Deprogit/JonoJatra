@@ -28,7 +28,7 @@
         <div class="brand-text">
           <p class="brand-title">জনযাত্রা <span class="en-sub">(JonoJatra)</span></p>
           <p class="brand-subtitle">
-            <span>অ্যাপ <span id="header-app-version">0.6.6</span></span>
+            <span>অ্যাপ <span id="header-app-version">0.6.7</span></span>
             <span aria-hidden="true">•</span>
             <span>ডেটা হালনাগাদ: <span id="header-data-updated">—</span></span>
           </p>
@@ -116,7 +116,7 @@
         <div class="app-update-card-info">
           <h2 id="app-update-card-title">অ্যাপ আপডেট ও সংস্করণ</h2>
           <p class="app-update-meta">
-            অ্যাপ: <strong id="services-app-version">0.6.6</strong>
+            অ্যাপ: <strong id="services-app-version">0.6.7</strong>
             · ডেটাসেট: <strong id="services-dataset-version">—</strong>
             · হালনাগাদ: <strong id="services-data-updated">—</strong>
           </p>
@@ -212,7 +212,6 @@
                 <button type="button" class="pax-btn" data-pax="3" aria-pressed="false">৩</button>
                 <button type="button" class="pax-btn" data-pax="4" aria-pressed="false">৪</button>
               </div>
-              <label class="student-toggle"><input id="sample-student" type="checkbox"><span>শিক্ষার্থী হাফ ভাড়া</span></label>
             </div>
             <div id="sample-fare-summary" class="fare-calc-summary" aria-live="polite"></div>
           </section>
@@ -289,7 +288,7 @@
               <option value="all">সব বাহন</option><option value="transit">বাস ও মেট্রো</option><option value="bus">শুধু বাস</option><option value="metro">শুধু মেট্রো</option>
             </select>
             <select id="preference" aria-label="পছন্দ">
-              <option value="minutes">কম সময়</option><option value="fare">কম ভাড়া</option><option value="changes">কম বদল</option><option value="walk">কম হাঁটা</option>
+              <option value="minutes">কম সময়</option><option value="metro">সহজ মেট্রো পথ</option><option value="fare">কম ভাড়া</option><option value="changes">কম বদল</option><option value="walk">কম হাঁটা</option>
             </select>
             <select id="traffic" aria-label="বাসের যানজট অনুমান">
               <option value="light">কম যানজট</option>
@@ -485,12 +484,14 @@
       <p>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OSM</a> · BBS / geoBoundaries (<a href="https://creativecommons.org/licenses/by/3.0/igo/" target="_blank" rel="noopener">CC BY 3.0</a>)</p></section>
     <section id="sample-map" class="route-map" hidden>
       <svg aria-label="শহরের যাত্রাপথ"></svg>
-      <div id="sample-legend" class="sample-map-legend" aria-label="মানচিত্রের রঙের নির্দেশিকা">
-        <span><i class="lg-line lg-bus"></i>রুট</span>
-        <span><i class="lg-dot lg-start"></i>শুরু</span>
-        <span><i class="lg-dot lg-end"></i>গন্তব্য</span>
+      <div class="sample-bottom-stack">
+        <output></output>
+        <div id="sample-legend" class="sample-map-legend" aria-label="মানচিত্রের রঙের নির্দেশিকা">
+          <span><i class="lg-line lg-bus"></i>রুট</span>
+          <span><i class="lg-dot lg-start"></i>শুরু</span>
+          <span><i class="lg-dot lg-end"></i>গন্তব্য</span>
+        </div>
       </div>
-      <output></output>
       <div class="route-zoom">
         <button type="button" class="map-expand-btn" data-expand-map aria-pressed="false" aria-label="মানচিত্র বড় করুন" title="মানচিত্র বড় বা ছোট করুন">⛶</button>
         <button type="button" id="sample-map-gps" aria-pressed="false" aria-label="আমার অবস্থান" title="মানচিত্রে আমার অবস্থান দেখুন">◎</button>
@@ -525,17 +526,19 @@
         <button type="button" data-future-layer="future-monorail" aria-pressed="false">মনোরেল</button>
         <button type="button" data-future-layer="" class="future-map-close" aria-label="নির্মাণাধীন ম্যাপ বন্ধ করুন">× যাত্রাপথ</button>
       </div>
-      <button id="city-route-pill" class="map-route-pill" type="button" hidden></button>
-      <div id="map-legend" aria-label="মানচিত্রের রঙের নির্দেশিকা">
-        <span class="lg-normal lg-future"><i class="lg-line lg-metro"></i>চালু MRT-6</span>
-        <span class="lg-normal"><i class="lg-line lg-bus"></i>বাস</span>
-        <span class="lg-normal"><i class="lg-line lg-walk"></i>হাঁটা</span>
-        <span class="lg-normal"><i class="lg-dot lg-start"></i>শুরু</span>
-        <span class="lg-normal"><i class="lg-dot lg-end"></i>গন্তব্য</span>
-        <span class="lg-future-only"><i class="lg-line lg-construction"></i>নির্মাণাধীন MRT</span>
-        <span class="lg-future-only"><i class="lg-line lg-planned"></i>পরিকল্পিত MRT</span>
-        <span class="lg-future-only"><i class="lg-line lg-monorail"></i>মনোরেল</span>
-        <span class="lg-future-only"><i class="lg-dot lg-interchange"></i>ইন্টারচেঞ্জ</span>
+      <div class="map-bottom-left">
+        <button id="city-route-pill" class="map-route-pill" type="button" hidden></button>
+        <div id="map-legend" aria-label="মানচিত্রের রঙের নির্দেশিকা">
+          <span class="lg-normal lg-future"><i class="lg-line lg-metro"></i>চালু MRT-6</span>
+          <span class="lg-normal"><i class="lg-line lg-bus"></i>বাস</span>
+          <span class="lg-normal"><i class="lg-line lg-walk"></i>হাঁটা</span>
+          <span class="lg-normal"><i class="lg-dot lg-start"></i>শুরু</span>
+          <span class="lg-normal"><i class="lg-dot lg-end"></i>গন্তব্য</span>
+          <span class="lg-future-only"><i class="lg-line lg-construction"></i>নির্মাণাধীন MRT</span>
+          <span class="lg-future-only"><i class="lg-line lg-planned"></i>পরিকল্পিত MRT</span>
+          <span class="lg-future-only"><i class="lg-line lg-monorail"></i>মনোরেল</span>
+          <span class="lg-future-only"><i class="lg-dot lg-interchange"></i>ইন্টারচেঞ্জ</span>
+        </div>
       </div>
       <div id="city-right-controls">
         <button type="button" class="map-safety" aria-haspopup="dialog">নিরাপত্তা</button>
@@ -782,7 +785,7 @@
             <span id="bundled-notice-en" class="en-sub-block"></span>
           </p>
           <div class="version-pills">
-            <span class="version-pill">অ্যাপ সংস্করণ: <strong id="hero-app-version">0.6.6</strong></span>
+            <span class="version-pill">অ্যাপ সংস্করণ: <strong id="hero-app-version">0.6.7</strong></span>
             <span class="version-pill">ডেটাসেট সংস্করণ: <strong id="hero-dataset-version">—</strong></span>
             <span class="version-pill">ডেটা হালনাগাদ: <strong id="hero-data-updated">—</strong></span>
             <span class="version-pill">সর্বশেষ পর্যালোচনা: <strong id="hero-dataset-review">—</strong></span>
@@ -800,7 +803,7 @@
         <strong>জনযাত্রা (JonoJatra)</strong> — অফলাইন-সক্ষম, ব্যাকএন্ড-বিহীন গণপরিবহন তথ্য (বান্ডেল্ড ডেটা, লাইভ নয়)।
         <br>
         <span>
-          অ্যাপ সংস্করণ: <strong id="footer-app-version">0.6.6</strong>
+          অ্যাপ সংস্করণ: <strong id="footer-app-version">0.6.7</strong>
           • ডেটাসেট: <strong id="footer-dataset-version">—</strong>
           • ডেটা হালনাগাদ: <strong id="footer-data-updated">—</strong>
         </span>

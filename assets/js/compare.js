@@ -97,7 +97,7 @@ const tierNames=['সবচেয়ে কম ভাড়া','সবচেয
 const title=t=>t.name||t.legs.map(l=>l.mode==='metro'?'মেট্রো':l.mode==='walk'?'হাঁটা':l.name).join(' + ');
 const changes=t=>t.changes?bn(t.changes)+' বদল':t.generic?'সম্ভাব্য পথ':'সরাসরি';
 
-export function compare(box,trips,show,sort='fare'){
+export function compare(box,trips,show,sort='fare',extra=null){
   box.replaceChildren();
   box.classList.add('travel-cards');
   const cheap=trips.toSorted((a,b)=>a.fare-b.fare||a.minutes-b.minutes)[0];
@@ -106,9 +106,60 @@ export function compare(box,trips,show,sort='fare'){
   const comfort=trips.filter(t=>t.group===2).sort((a,b)=>a.changes-b.changes||a.fare-b.fare)[0]||direct;
   const winners=[cheap,fast,comfort];
   const buttons=[];
+  let metroBtn=null;
   function activate(btn){
     for(const item of buttons)item.setAttribute('aria-pressed',String(item===btn));
     show(btn.trip);
+  }
+  if(extra?.metro){
+    const m=extra.metro;
+    const isFastest=m===fast;
+    const b=node('button',null,'offer tier-metro featured-metro'+(isFastest?' primary-offer':''));
+    b.type='button';
+    b.trip=m;
+    const busOnly=trips.filter(t=>t.legs.some(l=>l.mode==='bus')&&!t.legs.some(l=>l.mode==='metro')).sort((a,b)=>a.minutes-b.minutes)[0];
+    const savedMin=busOnly?busOnly.minutes-m.minutes:0;
+    const noteParts=[isFastest?'সবচেয়ে কম সময় · যানজটমুক্ত ও আরামদায়ক':'যানজটমুক্ত ও আরামদায়ক'];
+    if(savedMin>0)noteParts.push('বাসের চেয়ে '+duration(savedMin)+' সাশ্রয়');
+    noteParts.push('MRT/Rapid Pass-এ ১০% ছাড়');
+    b.append(
+      node('span','সহজ মেট্রো পথ · চালু MRT-6','tier-title'),
+      node('strong',range(m),'tier-cost'),
+      node('span',title(m)+' · '+changes(m),'tier-line'),
+      node('span',duration(m.minutes),'tier-time'),
+      node('small',noteParts.join(' · '))
+    );
+    b.onclick=()=>activate(b);
+    buttons.push(b);
+    metroBtn=b;
+    box.append(b);
+  } else if(extra?.altMetro&&extra.onSwitchMetro){
+    const m=extra.altMetro;
+    const b=node('button',null,'offer tier-metro featured-metro is-switch');
+    b.type='button';
+    b.append(
+      node('span','সহজ মেট্রো পথ উপলব্ধ · চালু MRT-6','tier-title'),
+      node('strong',range(m),'tier-cost'),
+      node('span',title(m)+' · '+changes(m),'tier-line'),
+      node('span',duration(m.minutes),'tier-time'),
+      node('small','যানজটমুক্ত ও আরামদায়ক মেট্রো রুট দেখতে ট্যাপ করুন')
+    );
+    b.onclick=()=>extra.onSwitchMetro();
+    box.append(b);
+  } else if(extra?.futureRail&&extra.onPreviewFuture){
+    const {line,fromStop,toStop,meta}=extra.futureRail;
+    const b=node('button',null,'offer tier-future featured-future');
+    b.type='button';
+    const kindLbl=line.kind==='monorail'?'মনোরেল':'মেট্রোরেল';
+    b.append(
+      node('span','ভবিষ্যৎ '+kindLbl+' করিডোর · '+(meta?.labelBn||'পরিকল্পিত'),'tier-title'),
+      node('strong','এখনো চালু নয়','tier-cost'),
+      node('span',line.nameBn+' ('+fromStop.bn+' ↔ '+toStop.bn+')','tier-line'),
+      node('span','মানচিত্রে দেখুন ↗','tier-time'),
+      node('small',line.targetBn+' · এখনো চালু হয়নি — নিচে আজকের চালু পথ দেখুন।')
+    );
+    b.onclick=()=>extra.onPreviewFuture(line.id);
+    box.append(b);
   }
   function offer(t,group,main){
     const b=node('button',null,'offer tier-'+group+(main?' primary-offer':''));
@@ -126,25 +177,29 @@ export function compare(box,trips,show,sort='fare'){
     buttons.push(b);
     return b;
   }
-  winners.forEach((t,i)=>box.append(offer(t,i,true)));
-  const extra=node('details',null,'more-trips');
-  const remaining=trips.filter(t=>!winners.includes(t));
+  winners.forEach((t,i)=>{
+    if(extra?.metro&&t===extra.metro)return;
+    box.append(offer(t,i,true));
+  });
+  const extraList=node('details',null,'more-trips');
+  const featured=extra?.metro?[...winners,extra.metro]:winners;
+  const remaining=trips.filter(t=>!featured.includes(t));
   if(remaining.length){
-    extra.append(node('summary','আরও '+bn(remaining.length)+'টি বিকল্প দেখুন'));
+    extraList.append(node('summary','আরও '+bn(remaining.length)+'টি বিকল্প দেখুন'));
     for(const i of [0,1,2]){
       const rows=remaining.filter(t=>(t.group??(t.legs.some(l=>l.mode==='metro')?1:0))===i);
       if(!rows.length)continue;
-      extra.append(node('h4',['সাশ্রয়ী পথ','দ্রুত যাত্রা','আরামদায়ক যাত্রা'][i]));
-      for(const t of rows)extra.append(offer(t,i,false));
+      extraList.append(node('h4',['সাশ্রয়ী পথ','দ্রুত যাত্রা','আরামদায়ক যাত্রা'][i]));
+      for(const t of rows)extraList.append(offer(t,i,false));
     }
-    box.append(extra);
+    box.append(extraList);
   }
   const surface=t=>t.legs.every(l=>l.geometry||l.mode==='transfer');
   const road=winners.find(surface)||trips.find(surface);
   const leastWalk=sort==='walk' && trips.toSorted((a,b)=>a.walkKm-b.walkKm||a.minutes-b.minutes||a.fare-b.fare)[0];
   const target=leastWalk?leastWalk:sort==='road'&&road?road:sort==='changes'?direct:sort==='minutes'?fast:cheap;
-  const btn=sort==='minutes'?buttons[1]:buttons.find(b=>b.trip===target);
-  if(extra.contains(btn))extra.open=true;
+  const btn=sort==='metro'&&metroBtn?metroBtn:buttons.find(b=>b.trip===target)||buttons[0];
+  if(extraList.contains(btn))extraList.open=true;
   activate(btn);
 }
 
@@ -178,7 +233,7 @@ function describe(panel,trip){
   }
   if(trip.note)panel.append(node('small',trip.note));
   if(trip.legs.some(l=>l.mode==='bus'))panel.append(node('small',trip.legs[0].board?
-    'কাউন্টারে ভাড়া, আসন ও ছাড়ার সময় মিলিয়ে নিন।':'শিক্ষার্থী হলে পরিচয়পত্র দেখিয়ে হাফ ভাড়া প্রযোজ্য কি না জেনে নিন।'));
+    'কাউন্টারে ভাড়া, আসন ও ছাড়ার সময় মিলিয়ে নিন।':'ওঠার আগে বাসের গন্তব্য ও ভাড়া নিশ্চিত করুন।'));
   if(trip.legs.some(l=>l.mode==='air'))panel.append(node('small','ফ্লাইটের আগে চেক-ইন ও সংযোগের সময় মিলিয়ে নিন।'));
 }
 
@@ -724,7 +779,7 @@ function flashToast(msg){
   toastTimer=setTimeout(()=>el.hidden=true,3800);
 }
 
-const RESERVED_MODES=new Set(['cng','car','rickshaw','bike']);
+const RESERVED_MODES=new Set(['cng','car','rickshaw','bike','rauto']);
 
 function sampleStepsFor(trip){
   const steps=[];
@@ -759,7 +814,7 @@ export function setupTravel(locations,openCityTrip){
   for(const [id,c] of Object.entries(cities))city.add(new Option(c.name,id));
   const start=$('start-district'),end=$('end-district');
 
-  let activeCityTrip=null,paxCount=1,studentHalf=false,navSteps=[],navIdx=-1,navSpeak=false,navFix=null,sampleUserPoint=null;
+  let activeCityTrip=null,paxCount=1,navSteps=[],navIdx=-1,navSpeak=false,navFix=null,sampleUserPoint=null;
 
   function renderFareCalc(){
     const box=$('sample-fare-calc'),summary=$('sample-fare-summary');
@@ -774,7 +829,7 @@ export function setupTravel(locations,openCityTrip){
       lines.push('হাঁটার পথ — কোনো ভাড়া নেই।');
     } else if(isReserved){
       const low=activeCityTrip.fare,high=activeCityTrip.high;
-      const maxSeat=mode==='bike'?1:mode==='rickshaw'?2:mode==='cng'?3:4;
+      const maxSeat=mode==='bike'?1:mode==='rickshaw'?2:mode==='cng'?3:mode==='rauto'?5:4;
       const effectivePax=Math.min(paxCount,maxSeat);
       const vehiclesNeeded=Math.ceil(paxCount/maxSeat);
       const totalLow=low*vehiclesNeeded,totalHigh=high*vehiclesNeeded;
@@ -791,20 +846,13 @@ export function setupTravel(locations,openCityTrip){
         lines.push('নোট: ১টি '+activeCityTrip.name+'-এ সাধারণত সর্বোচ্চ '+bn(maxSeat)+' জন বসা যায়।');
       }
     } else {
-      const hasBus=activeCityTrip.legs.some(l=>l.mode==='bus');
-      const discount=studentHalf&&hasBus;
-      const perLow=discount?Math.max(5,Math.round(activeCityTrip.fare*0.5)):activeCityTrip.fare;
-      const perHigh=discount?Math.max(5,Math.round(activeCityTrip.high*0.5)):activeCityTrip.high;
+      const perLow=activeCityTrip.fare;
+      const perHigh=activeCityTrip.high;
       const totalLow=perLow*paxCount,totalHigh=perHigh*paxCount;
       lines.push(
         '<strong>'+bn(paxCount)+' জন যাত্রীর মোট ভাড়া:</strong> ৳'+bn(totalLow)+(totalHigh>totalLow?'–'+bn(totalHigh):'')+
         (paxCount>1?' (জনপ্রতি ৳'+bn(perLow)+(perHigh>perLow?'–'+bn(perHigh):'')+')':'')
       );
-      if(discount){
-        lines.push('ছাত্র/শিক্ষার্থী হাফ ভাড়া প্রয়োগ (বৈধ আইডি কার্ড দেখিয়ে বাসে যাচাই করুন)।');
-      } else if(studentHalf&&!hasBus){
-        lines.push('ইজিবাইক/সিএনজিতে সাধারণত হাফ ভাড়া প্রযোজ্য নয়—শুধু বাসে প্রযোজ্য হতে পারে।');
-      }
     }
     summary.innerHTML=lines.join('<br>');
   }
@@ -818,8 +866,6 @@ export function setupTravel(locations,openCityTrip){
       renderFareCalc();
     };
   }
-  const studentCb=$('sample-student');
-  if(studentCb)studentCb.onchange=()=>{studentHalf=studentCb.checked;renderFareCalc();};
 
   function stopCityNav(){
     if(navIdx>=0){

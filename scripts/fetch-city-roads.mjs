@@ -47,7 +47,7 @@ async function fetchEdge(a, b, attempt = 0) {
   const url = `https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson`;
   try {
     const res = await fetch(url, {
-      headers: { 'User-Agent': 'JonoJatra-Build/0.6.6 (+https://github.com/Deprogit/JonoJatra)' },
+      headers: { 'User-Agent': 'JonoJatra-Build/0.6.7 (+https://github.com/Deprogit/JonoJatra)' },
       signal: AbortSignal.timeout(15000)
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);

@@ -1,6 +1,6 @@
 {
   "name": "jonojatra",
-  "version": "0.6.6",
+  "version": "0.6.7",
   "description": "Bangla-first, offline-capable public transport planner and verified source directory for Bangladesh.",
   "private": true,
   "type": "module",

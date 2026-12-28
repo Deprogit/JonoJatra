@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.6.7] - 2026-12-28
+
+### Added
+- Featured top **Dhaka Easiest Metro / Monorail Option** (`#choices .featured-metro` / `.featured-future`, `easiestMetroRoute`, `buildMetroAssistedTrip`, `matchingFutureRail`, and `#preference` `সহজ মেট্রো পথ` mode) highlighting the lowest-transfer operational MRT Line 6 journey—including smart feeder + MRT Line 6 routing across Greater Dhaka (Ashulia, Savar, Gazipur, Airport, Badda, Gulshan, Old Dhaka, Sayedabad, Narayanganj) to bypass traffic jams—with time saved vs bus, MRT/Rapid Pass 10% note, 1-tap filter switch, and clearly-badged non-operational future MRT/Monorail map previews where MRT-6 does not yet reach.
+- Dedicated **Reserve Easy Bike (`rauto`)** mode (up to 5 passengers) and **Upazila Leguna / Mahindra (`leguna`)** routing for Rajshahi upazilas (`data/cities/local.js`, `assets/js/options.js`, `assets/js/compare.js`).
+
+### Changed
+- Updated Rajshahi public transportation rules to reflect real-world local transit: **inside Rajshahi city** only **Shared Easy Bike** (RCC maroon/green two-shift system), **Battery Rickshaw**, and **Reserve Easy Bike** are offered (removing ride-sharing bike/car, intra-city CNG, leguna, and city bus), while **Upazila CNG, Leguna/Mahindra, Reserve CNG, and Upazila Bus** apply exclusively to Rajshahi's 9 upazila routes (covering all 20 upazila/outer stops) with updated Bangla passenger guides and safety notes (`data/cities/local.js`, `assets/js/options.js`, `data/safety.js`).
+
+### Fixed
+- Fixed overlapping map overlay controls on mobile and expanded maps by stacking `#city-route-pill` + `#map-legend` inside a flex container (`.map-bottom-left`), right-aligning `#city-right-controls` so zoom/GPS buttons never collide with the legend, and stacking `#sample-map` status output + `#sample-legend` inside `.sample-bottom-stack` (`index.html`, `assets/css/travel.css`).
+- Restricted student half-fare guidance and estimates exclusively to Dhaka City bus journeys, removing the student half-fare toggle and prompts from divisional city fare calculators and non-Dhaka / outer-suburban bus legs (`index.html`, `assets/js/compare.js`, `assets/js/trips.js`).
+
 ## [0.6.6] - 2026-12-28
 
 ### Added
@@ -80,7 +93,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Combined selected Dhaka bus services and MRT Line 6 planner with alternative routes, estimated fares, and step-by-step guidance.
 - Offline district and Dhaka map layers, district coverage explorer, and local saved trips.
 
-[Unreleased]: https://github.com/Deprogit/JonoJatra/compare/v0.6.6...HEAD
+[Unreleased]: https://github.com/Deprogit/JonoJatra/compare/v0.6.7...HEAD
+[0.6.7]: https://github.com/Deprogit/JonoJatra/compare/v0.6.6...v0.6.7
 [0.6.6]: https://github.com/Deprogit/JonoJatra/compare/v0.6.5...v0.6.6
 [0.6.5]: https://github.com/Deprogit/JonoJatra/compare/v0.6.4...v0.6.5
 [0.6.4]: https://github.com/Deprogit/JonoJatra/compare/v0.6.3...v0.6.4

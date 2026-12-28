@@ -98,9 +98,13 @@ html:root[data-theme=dark]{
 .offer.tier-0{--tier:#48d7ae}
 .offer.tier-1{--tier:#73b9ff}
 .offer.tier-2{--tier:#c4a5ff}
+.offer.tier-metro{--tier:#00c2a8;background:color-mix(in srgb,var(--tier) 9%,var(--surface-subtle));border-color:color-mix(in srgb,var(--tier) 42%,var(--border))}
+.offer.tier-future{--tier:#f59e0b;border-style:dashed;background:color-mix(in srgb,var(--tier) 8%,var(--surface-subtle));border-color:color-mix(in srgb,var(--tier) 48%,var(--border))}
 html[data-theme=light] .tier-0{--tier:#006b58}
 html[data-theme=light] .tier-1{--tier:#125aaa}
 html[data-theme=light] .tier-2{--tier:#7743ae}
+html[data-theme=light] .tier-metro{--tier:#00695c}
+html[data-theme=light] .tier-future{--tier:#b45309}
 #workspace .travel-cards .offer:before{content:"";position:absolute;inset:15px auto 15px 7px;width:3px;background:var(--tier);border-radius:3px}
 #workspace .travel-cards .offer:is(:hover,[aria-pressed=true]){border-color:var(--tier);background:color-mix(in srgb,var(--tier) 10%,var(--surface))}
 #workspace .offer .tier-title{font-size:.93rem;font-weight:700;color:var(--tier)}
@@ -239,7 +243,7 @@ html[data-theme=dark] #city .map-bar button[aria-pressed=true]{background:var(--
 #sample-map.has-road-tiles .sample-street{stroke:#1c3d5a;stroke-opacity:.42;stroke-width:5}
 #sample-map.has-road-tiles .road-outline{stroke:#0b1726;stroke-width:8;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
 #sample-map.has-road-tiles .route-stroke{stroke:#009c84;stroke-width:4.5}
-#sample-map.has-road-tiles .route-stroke.bus,#sample-map.has-road-tiles .route-stroke.auto,#sample-map.has-road-tiles .route-stroke.scng{stroke:#1f62e0}
+#sample-map.has-road-tiles .route-stroke.bus,#sample-map.has-road-tiles .route-stroke.auto,#sample-map.has-road-tiles .route-stroke.scng,#sample-map.has-road-tiles .route-stroke.leguna{stroke:#1f62e0}
 #sample-map.has-road-tiles h2,#sample-map.has-road-tiles p{background:#0e1a29ea;padding:4px 10px;border-radius:8px;z-index:2}
 #sample-map.has-road-tiles p a{color:#81efd4}
 /* Safety, robbery & awareness panels */
@@ -284,7 +288,6 @@ html[data-theme=dark] .safety-call-pill{color:#fca5a5}
 .pax-group{display:inline-flex;align-items:center;gap:4px;font-size:.8rem;color:var(--text-muted)}
 .pax-btn{min-width:30px;min-height:30px;padding:2px 8px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-weight:700;font-size:.82rem}
 .pax-btn[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}
-.student-toggle{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--text);cursor:pointer}
 .fare-calc-summary{font-size:.82rem;line-height:1.5;color:var(--text)}
 .sample-nav-actions{margin:10px 0}
 .sample-live-step{margin:10px 0;padding:12px;border:1px solid var(--border-strong);border-radius:13px;background:var(--surface-subtle)}
@@ -358,7 +361,7 @@ html[data-theme=dark] .safety-call-pill{color:#fca5a5}
   z-index:7;
   display:flex;
   flex-direction:column;
-  align-items:center;
+  align-items:flex-end;
   gap:9px;
 }
 #city-right-controls #zoom-stack{
@@ -396,13 +399,46 @@ html[data-theme=dark] #city-map-gps[aria-pressed=true]{
   border-color:#3b82f6;
 }
 
+/* Bottom-Left Overlay Stack on Dhaka Map (prevents route pill & legend overlap) */
+.map-bottom-left{
+  position:absolute;
+  inset-inline-start:14px;
+  bottom:28px;
+  z-index:6;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:6px;
+  max-inline-size:calc(100% - 108px);
+  pointer-events:none;
+}
+.map-bottom-left > *{
+  position:static;
+  left:auto;
+  bottom:auto;
+  max-inline-size:100%;
+  max-width:100%;
+}
+.map-bottom-left #map-legend{
+  position:static;
+  left:auto;
+  bottom:auto;
+  max-width:100%;
+  pointer-events:none;
+}
+#city:has(#point-info:not([hidden])) .map-bottom-left{
+  opacity:0;
+  pointer-events:none;
+}
+#workspace[data-map-expanded=true] .map-bottom-left{
+  bottom:78px;
+}
+
 /* Active Route Summary Pill on Dhaka Map */
 .map-route-pill{
-  position:absolute;
-  left:14px;
-  bottom:68px;
-  z-index:6;
-  max-width:calc(100% - 82px);
+  position:static;
+  max-inline-size:100%;
+  min-inline-size:0;
   display:inline-flex;
   align-items:center;
   gap:8px;
@@ -415,6 +451,7 @@ html[data-theme=dark] #city-map-gps[aria-pressed=true]{
   font:700 .8rem var(--font-sans);
   box-shadow:0 4px 16px rgba(8,22,38,.22);
   cursor:pointer;
+  pointer-events:auto;
   text-align:left;
   white-space:nowrap;
   overflow:hidden;
@@ -423,8 +460,14 @@ html[data-theme=dark] #city-map-gps[aria-pressed=true]{
 .map-route-pill .pill-fare{
   color:var(--accent-ink);
   font-weight:800;
+  flex-shrink:0;
 }
-.map-route-pill .pill-sep{opacity:.5}
+.map-route-pill .pill-sep{opacity:.5;flex-shrink:0}
+.map-route-pill .pill-meta{
+  min-inline-size:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
 
 /* Full-Bleed Divisional City Map (#sample-map) */
 #workspace #sample-map{
@@ -481,13 +524,29 @@ html[data-theme=dark] #city-map-gps[aria-pressed=true]{
   border-color:#60a5fa!important;
   color:#fff!important;
 }
-.sample-map-legend{
+.sample-bottom-stack{
   position:absolute;
-  left:12px;
-  bottom:28px;
-  z-index:4;
-  display:inline-flex;
+  inset-inline:12px;
+  bottom:24px;
+  z-index:5;
+  display:flex;
+  flex-direction:column;
   align-items:center;
+  gap:6px;
+  pointer-events:none;
+}
+.sample-bottom-stack > *{
+  position:static;
+  left:auto;
+  bottom:auto;
+  transform:none;
+  max-inline-size:100%;
+}
+.sample-map-legend{
+  display:inline-flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
   gap:8px;
   padding:5px 10px;
   border-radius:999px;
@@ -501,12 +560,7 @@ html[data-theme=dark] #city-map-gps[aria-pressed=true]{
 }
 .sample-map-legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 #workspace #sample-map output{
-  position:absolute;
-  left:50%;
-  transform:translateX(-50%);
-  bottom:26px;
-  z-index:5;
-  max-width:calc(100% - 24px);
+  max-inline-size:100%;
   padding:6px 13px;
   border-radius:999px;
   background:rgba(12,24,39,.92);
@@ -520,8 +574,8 @@ html[data-theme=dark] #city-map-gps[aria-pressed=true]{
   text-overflow:ellipsis;
   box-shadow:0 4px 14px rgba(0,0,0,.3);
 }
-#workspace #sample-map:has(#sample-point-info:not([hidden])) output,
-#workspace #sample-map:has(#sample-point-info:not([hidden])) .sample-map-legend,
+#workspace[data-map-expanded=true] .sample-bottom-stack{bottom:78px}
+#workspace #sample-map:has(#sample-point-info:not([hidden])) .sample-bottom-stack,
 #workspace #area-plan:has(#inter-point-info:not([hidden])) output{
   opacity:0;
   pointer-events:none;
@@ -617,7 +671,8 @@ html[data-theme=dark] #sample-map.has-road-tiles .osm-tile-layer{
 #sample-map.has-road-tiles .route-stroke{stroke:#009680;stroke-width:5}
 #sample-map.has-road-tiles .route-stroke.bus,
 #sample-map.has-road-tiles .route-stroke.auto,
-#sample-map.has-road-tiles .route-stroke.scng{stroke:#2563eb}
+#sample-map.has-road-tiles .route-stroke.scng,
+#sample-map.has-road-tiles .route-stroke.leguna{stroke:#2563eb}
 #sample-map.has-road-tiles .road-outline{stroke:#fff;stroke-width:9;stroke-opacity:.92}
 
 /* Google Maps-Style Rich Interactive Transit Place Cards */
@@ -883,8 +938,9 @@ html[data-theme=dark] .map-place-card .place-actions button.is-dest{
   #city-right-controls{right:8px;bottom:34px;gap:7px}
   #city-map-gps{width:40px;height:40px;min-height:40px}
   #zoom-stack button{width:38px;height:38px;font-size:1.3rem}
-  #map-legend{left:8px;bottom:24px;padding:4px 8px;font-size:.67rem;max-width:calc(100% - 62px)}
-  .map-route-pill{left:8px;bottom:56px;max-width:calc(100% - 62px);padding:6px 11px;font-size:.74rem}
+  .map-bottom-left{inset-inline-start:8px;bottom:24px;gap:5px;max-inline-size:calc(100% - 68px)}
+  .map-bottom-left #map-legend{padding:4px 8px;font-size:.67rem;max-width:100%}
+  .map-route-pill{padding:6px 11px;font-size:.74rem}
   #credit{bottom:20px;right:6px;border-radius:5px;padding:2px 5px;font-size:8px}
   #sample-map .route-zoom,
   #area-plan .route-zoom{top:8px;right:8px;gap:5px}
@@ -892,8 +948,9 @@ html[data-theme=dark] .map-place-card .place-actions button.is-dest{
   #area-plan .route-zoom button{min-width:36px;min-height:36px;padding:4px 7px;font-size:.86rem}
   #sample-map .route-zoom [data-fit],
   #area-plan .route-zoom [data-fit]{font-size:.7rem;min-height:30px;padding:3px 7px}
-  .sample-map-legend{left:8px;bottom:24px;font-size:.65rem;padding:3px 8px;gap:6px}
-  #workspace #sample-map output{bottom:52px;font-size:.75rem;padding:5px 11px}
+  .sample-bottom-stack{inset-inline:8px;bottom:24px;gap:5px}
+  .sample-map-legend{font-size:.65rem;padding:3px 8px;gap:6px}
+  #workspace #sample-map output{font-size:.75rem;padding:5px 11px}
   #workspace #sample-map p,
   #workspace #area-plan p{bottom:20px}
   #workspace #area-plan output{bottom:42px}
@@ -901,11 +958,9 @@ html[data-theme=dark] .map-place-card .place-actions button.is-dest{
   /* Expanded mobile map: clear floating restore pill at bottom */
   #workspace[data-map-expanded=true] #point-info,
   #workspace[data-map-expanded=true] .map-place-card{bottom:66px}
-  #workspace[data-map-expanded=true] #sample-map output,
+  #workspace[data-map-expanded=true] .sample-bottom-stack,
   #workspace[data-map-expanded=true] #area-plan output{bottom:66px}
-  #workspace[data-map-expanded=true] #map-legend,
-  #workspace[data-map-expanded=true] .sample-map-legend{bottom:66px}
-  #workspace[data-map-expanded=true] .map-route-pill{bottom:98px}
+  #workspace[data-map-expanded=true] .map-bottom-left{bottom:66px}
   #workspace[data-map-expanded=true] #city-right-controls{bottom:66px}
   #workspace[data-map-expanded=true] #credit,
   #workspace[data-map-expanded=true] #sample-map p,
@@ -1411,4 +1466,5 @@ html[data-theme=dark] .future-map-bar button[aria-pressed=true]{
 @media(max-width:850px){
   .future-map-bar{left:8px;top:44px;gap:4px;max-width:calc(100% - 16px)}
   .future-map-bar button{padding:4px 8px;min-height:28px;font-size:.69rem}
+  #toast{bottom:calc(126px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 24px);width:max-content;padding:8px 14px;font-size:.8rem;line-height:1.4;text-align:center;box-shadow:0 6px 20px rgba(4,14,28,.35)}
 }

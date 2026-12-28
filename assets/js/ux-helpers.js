@@ -212,19 +212,22 @@ export function estimateFareDetails(trip) {
   const legs = trip?.legs || [];
   let busFare = 0;
   let metroFare = 0;
+  let otherFare = 0;
   for (const leg of legs) {
     if (leg.mode === 'bus') busFare += leg.fare || 0;
     else if (leg.mode === 'metro') metroFare += leg.fare || 0;
+    else if (leg.mode !== 'walk') otherFare += leg.fare || 0;
   }
   const metroPassFare = metroFare ? Math.round(metroFare * 0.9) : 0;
-  const totalSingle = busFare + metroFare;
-  const totalWithPass = busFare + metroPassFare;
+  const totalSingle = busFare + metroFare + otherFare;
+  const totalWithPass = busFare + metroPassFare + otherFare;
   const passSavings = metroFare - metroPassFare;
   const studentBusEstimate = busFare ? Math.max(10, Math.round(busFare * 0.5)) : 0;
 
   return {
     busFare,
     metroFare,
+    otherFare,
     metroPassFare,
     totalSingle,
     totalWithPass,
