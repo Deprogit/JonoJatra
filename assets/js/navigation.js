@@ -32,6 +32,16 @@ const icons={
   expand:'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'
 };
 const svg=id=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[id]+'"/></svg>';
+const SVG_NS='http://www.w3.org/2000/svg';
+function svgEl(id){
+  const el=document.createElementNS(SVG_NS,'svg');
+  el.setAttribute('viewBox','0 0 24 24');
+  el.setAttribute('aria-hidden','true');
+  const path=document.createElementNS(SVG_NS,'path');
+  path.setAttribute('d',Object.hasOwn(icons,id)?icons[id]:'');
+  el.append(path);
+  return el;
+}
 let timer;
 function notify(text) {
   clearTimeout(timer);
@@ -808,7 +818,7 @@ function setupSheetAndExpand() {
 }
 
 export function navigation(select) {
-  document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=svg(el.dataset.icon));
+  document.querySelectorAll('[data-icon]').forEach(el=>el.replaceChildren(svgEl(el.dataset.icon)));
   setupSheetAndExpand();
   const map=cityMap(select);
   let path=[],step=-1,autoSpeak=false;
@@ -1388,7 +1398,13 @@ export function services(records,locations=null,onOpenPair=null) {
     if(!url?.startsWith('https://'))continue;
     const a=document.createElement('a');
     a.href=url;a.target='_blank';a.rel='noopener';
-    a.innerHTML=svg(icon)+'<span><strong>'+title+'</strong><small>'+detail+'</small></span>↗';
+    const wrap=document.createElement('span');
+    const strong=document.createElement('strong');
+    strong.textContent=title;
+    const small=document.createElement('small');
+    small.textContent=detail;
+    wrap.append(strong,small);
+    a.append(svgEl(icon),wrap,'↗');
     $('operators').append(a);
   }
   renderBusDirectory(locations,onOpenPair);
